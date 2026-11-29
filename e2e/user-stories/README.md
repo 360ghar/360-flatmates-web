@@ -2,4 +2,4 @@
 
 Use this folder for Playwright user stories that require routing, real layout, browser APIs, viewport behavior, or auth-wall behavior.
 
-Local authenticated stories should be gated by `E2E_REAL_AUTH` unless a deterministic mocked backend fixture is used. Do not rely on stale `.auth/user.json` state as proof of authenticated behavior.
+Authenticated stories should use the deterministic browser and API fixtures in `e2e/fixtures/`. A real-auth Playwright project is not configured, so do not rely on `.auth/user.json` state as proof of authenticated behavior.

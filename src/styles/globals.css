@@ -115,7 +115,6 @@
   --ease-standard: cubic-bezier(0.2, 0.7, 0.2, 1);   /* paper-out */
   --ease-emphasized: cubic-bezier(0.2, 0.7, 0.2, 1);
   --ease-paper-out: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --ease-paper-settle: cubic-bezier(0.3, 1.3, 0.5, 1);
 
   /* ── Fonts (DESIGN.md §2) ── */
   --font-display: "Gambarino", Georgia, "Times New Roman", serif;
@@ -546,11 +545,6 @@
     transition: stroke-dashoffset 320ms var(--ease-paper-out);
   }
 
-  .animate-scale-in,
-  .match-celebration {
-    animation: paper-settle 320ms var(--ease-paper-settle) both;
-  }
-
   .map-grid-bg {
     background: var(--map-grid-bg);
     background-size: var(--map-grid-bg-size);
@@ -630,11 +624,6 @@
 
 @keyframes paper-rise {
   from { transform: translateY(12px); }
-  to { transform: none; }
-}
-
-@keyframes paper-settle {
-  from { transform: scale(0.94); }
   to { transform: none; }
 }
 

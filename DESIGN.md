@@ -170,7 +170,6 @@ Compact scene (320 x 200) for empty states: `miniSun`, `miniHillsFar`, `miniHill
 | `slow` | 320 ms |
 | `layer-stagger` | 40 ms |
 | `paper-out` | `cubic-bezier(0.2, 0.7, 0.2, 1)` |
-| `paper-settle` | `cubic-bezier(0.3, 1.3, 0.5, 1)` |
 
 - **Entrance**: layers rise 12 px into place, staggered 40 ms, back layers first. Opacity starts at 1.
 - **Press** (buttons, chips): scale 0.98 and shadow `e2` → `e1`. Buttons never move on hover; hover

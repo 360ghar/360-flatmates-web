@@ -73,7 +73,7 @@ Never mirror server state into a Zustand store. Never `useEffect + useState` for
 - Tokens: `--duration-fast` (120ms), `--duration-normal` (200ms), `--duration-slow` (300ms), `--duration-slowest` (400ms).
 - Easings: `--ease-standard`, `--ease-emphasized`, `--ease-spring` (chips and FAB overshoot only).
 - Press: `:active { scale(0.97) }` on buttons, cards, menu items.
-- Reveal: `.stagger-*` classes or `<RevealSection>` + `useInView` (IntersectionObserver). Never `window` scroll listeners.
+- Reveal: `.page-fade` and `.card-appear` CSS utilities. Never `window` scroll listeners.
 - All motion collapses under `prefers-reduced-motion: reduce`, already enforced globally.
 
 ## Commit and PR
