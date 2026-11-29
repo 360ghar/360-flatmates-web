@@ -55,7 +55,15 @@ test("deleting the account needs the word DELETE, and Cancel closes the dialog",
 test("the visits calendar filters the list to the picked day", async ({ page }) => {
   await page.goto("/visits");
   await page.getByRole("radio", { name: "Calendar" }).click();
+  // The fixture schedules the visit relative to today, so it can cross into
+  // the next month near month-end. Wait for the visit to load, then move the
+  // calendar until its month is visible before asserting day selection.
+  await expect(page.locator("article:visible").first()).toBeVisible();
   const day = page.getByRole("button", { name: /visit/ }).first();
+  for (let month = 0; month < 12 && (await day.count()) === 0; month += 1) {
+    await page.getByRole("button", { name: "Next month" }).click();
+  }
+  await expect(day).toBeVisible();
   await day.click();
   await expect(day).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("article:visible").first()).toBeVisible();
