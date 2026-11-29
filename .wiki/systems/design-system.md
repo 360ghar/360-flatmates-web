@@ -86,7 +86,7 @@ Theme is applied via `[data-theme="dark"]` on `<html>`, set before paint by an i
 
 ## Motion tokens and choreography
 
-Durations `fast` 120 ms, `base` 200 ms, `slow` 320 ms, `layer-stagger` 40 ms; curves `paper-out` and `paper-settle` ([DESIGN.md](../../DESIGN.md) section 7). Content is always visible: entrances only translate (never start at opacity 0). Buttons press down (`paper-press`), cards lift 1 px on hover (`paper-lift`), scene layers move with scroll (`PaperScene`). `<MotionConfig reducedMotion="user">` and a global `prefers-reduced-motion` block turn all of it off.
+Durations `fast` 120 ms, `base` 200 ms, `slow` 320 ms, `layer-stagger` 40 ms; curve `paper-out` ([DESIGN.md](../../DESIGN.md) section 7). Content is always visible: entrances only translate (never start at opacity 0). Buttons press down (`paper-press`), cards lift 1 px on hover (`paper-lift`), scene layers move with scroll (`PaperScene`). `<MotionConfig reducedMotion="user">` and a global `prefers-reduced-motion` block turn all of it off.
 
 Shared helpers in `src/components/ui/component-utils.ts`:
 
@@ -95,7 +95,7 @@ Shared helpers in `src/components/ui/component-utils.ts`:
 - `elevation` maps the four shadow tiers (`flat`, `raised`, `overlay`, `modal`).
 - `controlHeight` maps the four canonical control heights (`sm` 42, `md` 48, `lg` 52, `xl` 56), all at or above the 44px `--touch-min`.
 
-Choreography is CSS-driven: press is `:active { scale(0.97) }` (150ms), inputs gain `shadow-focus` + `scale(1.01)` on focus, chips spring `scale(1.03)` on select, and reveals use `.stagger-*` classes or `RevealSection` + `useInView` (IntersectionObserver), never `window` scroll listeners. Named keyframes include `page-fade`, `fade-slide-up`, `drawer-in`, `bottom-sheet-in`, `match-pop`, `shimmer`, `breathe`. See [DESIGN.md](../../DESIGN.md) section 9 for the full list and the reduced-motion contract.
+Choreography is CSS-driven: press is `:active { scale(0.97) }` (150ms), inputs gain `shadow-focus` + `scale(1.01)` on focus, chips spring `scale(1.03)` on select, and page or card entrances use `.page-fade` and `.card-appear`. Named keyframes include `paper-rise`, `paper-pulse`, `drawer-in`, `bottom-sheet-in`, `match-pop`, `shimmer`, `breathe`. See [DESIGN.md](../../DESIGN.md) section 9 for the full list and the reduced-motion contract.
 
 ## Shared primitives
 
@@ -129,7 +129,7 @@ Pages compose these instead of re-implementing chrome or state handling. All liv
 | `OrDivider` | `src/components/ui/OrDivider.tsx` | auth divider |
 | `GoogleIcon` | `src/features/auth/components/GoogleIcon.tsx` | Google Material Symbols glyph for the nav |
 | `Layout`, `FullPageMessage`, `PrefetchLink` | respective files in `src/components/ui/` | page scaffold, full-viewport message, prefetching link |
-| `RevealSection`, `ScrollProgressBar` | respective files in `src/components/ui/` | IntersectionObserver-driven reveal and top reading-progress bar |
+| `ScrollProgressBar` | `src/components/ui/ScrollProgressBar.tsx` | top reading-progress bar |
 
 ### The `FieldWrapper` pattern
 
@@ -154,7 +154,7 @@ Beyond the Tailwind-generated utilities, `src/styles/globals.css` defines these 
 | `.breathing` | slow `breathe` pulse for empty-state icons |
 | `.scrollbar-thin` | thin scrollbar styling |
 | `.sr-only` / `.skip-link` | screen-reader-only and focusable skip link |
-| `.reveal` | scroll-triggered fade and rise, paired with `RevealSection` |
+| `.page-fade`, `.card-appear` | CSS-driven page and card entrances |
 
 [DESIGN.md](../../DESIGN.md) section 11.4 documents the full utility inventory, including the bento, card-glow, accent-pill, noise-texture, and scroll-progress classes.
 
