@@ -19,5 +19,9 @@
   "preview_urls": true,
   // Required by `wrangler preview`, which Workers Builds runs for non-main branches.
   "previews": {},
-  "observability": { "enabled": true }
+  "observability": {
+    "enabled": true,
+    // Keep user query parameters out of persisted Worker logs and traces.
+    "redact_query_string": true
+  }
 }
