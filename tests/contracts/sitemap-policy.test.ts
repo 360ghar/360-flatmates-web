@@ -45,21 +45,35 @@ const staticPaths = new Set(`/
 /cities/gurugram/cyber-city`.split('\n'));
 const sitemap = readFileSync('public/sitemap.xml', 'utf8');
 function check(xml: string) {
+  const ns = 'http://www.sitemaps.org/schemas/sitemap/0.9';
+  const doc = new DOMParser().parseFromString(xml, 'application/xml');
+  assert.equal(doc.getElementsByTagName('parsererror').length, 0, 'invalid XML');
+  const root = doc.documentElement;
+  assert.equal(root.namespaceURI, ns);
+  assert.equal(root.localName, 'urlset');
   const seen = new Set<string>();
-  for (const [, row] of xml.matchAll(/<url>([\s\S]*?)<\/url>/g)) {
-    const locs = [...row.matchAll(/<loc>([^<]+)<\/loc>/g)];
+  for (const node of Array.from(root.childNodes)) {
+    if (node.nodeType === Node.COMMENT_NODE) continue;
+    if (node.nodeType === Node.TEXT_NODE && !node.textContent?.trim()) continue;
+    assert.ok(node instanceof Element, 'unexpected urlset content');
+    assert.equal(node.namespaceURI, ns);
+    assert.equal(node.localName, 'url');
+    const values = (name: string) => Array.from(node.children)
+      .filter(child => child.namespaceURI === ns && child.localName === name)
+      .map(child => child.textContent ?? '');
+    const locs = values('loc');
     assert.equal(locs.length, 1);
-    const loc = locs[0][1];
+    const loc = locs[0];
     const { pathname } = new URL(loc);
     assert.equal(loc, origin + pathname);
     assert.ok(!seen.has(pathname), 'duplicate URL');
     seen.add(pathname);
-    const dates = [...row.matchAll(/<lastmod>([^<]*)<\/lastmod>/g)];
+    const dates = values('lastmod');
     if (staticPaths.has(pathname)) assert.equal(dates.length, 0, 'synthetic static date');
     else {
       assert.match(pathname, /^\/discover\/[1-9]\d*$/);
       assert.ok(dates.length <= 1);
-      if (dates.length) assert.ok(sourceDate(dates[0][1]), 'invalid listing date');
+      if (dates.length) assert.ok(sourceDate(dates[0]), 'invalid listing date');
     }
   }
   for (const path of staticPaths) assert.ok(seen.has(path), 'missing ' + path);
@@ -78,4 +92,16 @@ test('missing, private, duplicate, malformed and incorrectly dated entries are r
     append('/discover/123', '2025-02-30'), sitemap.replace('</loc>', '</loc><lastmod>2026-01-01</lastmod>')]) {
     assert.throws(() => check(xml));
   }
+});
+
+
+test('malformed envelopes and unrecognized root content cannot hide outside parsed URL rows', () => {
+  for (const xml of [
+    sitemap.replace('</urlset>', ''),
+    sitemap + '<urlset/>',
+    sitemap.replace('</urlset>', '<bogus/></urlset>'),
+    sitemap.replace('</urlset>', 'unexpected text</urlset>'),
+    sitemap.replace('</urlset>', '<url xmlns="urn:wrong"><loc>bad</loc></url></urlset>'),
+  ]) assert.throws(() => check(xml));
+  check(sitemap.replace('</urlset>', '<!-- valid XML comment --></urlset>'));
 });
