@@ -31,8 +31,7 @@
  * ──────────────────────────────────────────────────────────────────────────
  *  - `changefreq` / `priority`: Google ignores both, but other crawlers and
  *    some tooling still read them, so they are retained as light hints.
- *  - `lastmod`: uses the build timestamp (`new Date().toISOString()`). If
- *    per-route lastmod matters later, derive it from git/file mtimes here.
+ *  - Omit optional lastmod unless the source supplies a modification date.
  *  - Strict mode: set `SITEMAP_STRICT=1` to make a failed listing fetch
  *    (network/HTTP/parse) exit non-zero — use on deploy builds so an API
  *    outage is surfaced instead of shipping a listings-less sitemap. Local
@@ -108,7 +107,6 @@ function escapeXml(value: string): string {
 
 interface UrlEntry {
   loc: string;
-  lastmod: string;
   changefreq: string;
   priority: string;
   image?: { loc: string; title?: string };
@@ -141,7 +139,6 @@ function renderUrl(entry: UrlEntry): string {
   return `
   <url>
     <loc>${escapeXml(entry.loc)}</loc>
-    <lastmod>${entry.lastmod}</lastmod>
     <changefreq>${entry.changefreq}</changefreq>
     <priority>${entry.priority}</priority>${imageBlock}
   </url>`;
@@ -152,15 +149,12 @@ function renderUrl(entry: UrlEntry): string {
 // ──────────────────────────────────────────────────────────────────────────
 
 async function generateSitemap(): Promise<void> {
-  const lastmod = new Date().toISOString();
-
   const entries: UrlEntry[] = [];
 
   // 1) Static public routes.
   for (const route of STATIC_ROUTES) {
     entries.push({
       loc: `${SITE_URL}${route.path}`,
-      lastmod,
       changefreq: route.changefreq,
       priority: route.priority,
       image: route.image ? { loc: route.image, title: route.imageTitle } : undefined,
@@ -173,7 +167,6 @@ async function generateSitemap(): Promise<void> {
   for (const city of SUPPORTED_CITIES) {
     entries.push({
       loc: `${SITE_URL}/cities/${city.slug}`,
-      lastmod,
       changefreq: "daily",
       priority: "0.85",
       image: { loc: OG_IMAGE, title: `Flatmates & rooms in ${city.name}` },
@@ -184,7 +177,6 @@ async function generateSitemap(): Promise<void> {
   for (const post of BLOG_POSTS) {
     entries.push({
       loc: `${SITE_URL}/blog/${post.slug}`,
-      lastmod,
       changefreq: "monthly",
       priority: "0.6",
     });
@@ -194,7 +186,6 @@ async function generateSitemap(): Promise<void> {
   for (const comp of COMPARISON_PAGES) {
     entries.push({
       loc: `${SITE_URL}/compare/${comp.slug}`,
-      lastmod,
       changefreq: "monthly",
       priority: "0.5",
     });
@@ -206,7 +197,6 @@ async function generateSitemap(): Promise<void> {
     for (const n of city.neighborhoods) {
       entries.push({
         loc: `${SITE_URL}/cities/${city.citySlug}/${n.slug}`,
-        lastmod,
         changefreq: "weekly",
         priority: "0.55",
       });
@@ -232,15 +222,9 @@ async function generateSitemap(): Promise<void> {
       title: listing.title,
     }));
 
-    // `listing.lastmod` comes from `created_at` on the public /properties
-    // payload (see scripts/lib/listings.ts). If the API ever stops sending
-    // created_at, we fall back to the build timestamp so the XML stays valid;
-    // TODO: if/when the backend returns a dedicated `updated_at` on the
-    // listing payload, plumb it through scripts/lib/listings.ts and drop the
-    // fallback here.
+    // The feed supplies creation time, not modification time.
     entries.push({
       loc: `${SITE_URL}/discover/${listing.id}`,
-      lastmod: listing.lastmod ?? lastmod,
       changefreq: "daily",
       priority: "0.7",
       images: listingImages,
@@ -254,7 +238,6 @@ async function generateSitemap(): Promise<void> {
     //
     // entries.push({
     //   loc: `${SITE_URL}/share/${listing.id}`,
-    //   lastmod: listing.lastmod ?? lastmod,
     //   changefreq: "daily",
     //   priority: "0.6",
     //   image: listingImages?.[0] ? { loc: listingImages[0].loc, title: listing.title } : undefined,
