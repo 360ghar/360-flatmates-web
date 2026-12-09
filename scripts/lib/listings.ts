@@ -14,7 +14,7 @@
  */
 export interface DiscoverableListing {
   id: string;
-  /** ISO 8601 last-modified timestamp (best available: created_at). */
+  /** Source-supplied modification date, falling back to the known creation date. */
   lastmod?: string;
   /** Listing image URLs for image-sitemap entries (main + additional). */
   images?: string[];
@@ -66,6 +66,15 @@ const LISTING_MAX_PAGES = 200;
  */
 export function shouldFetchListingData(): boolean {
   return process.env.CONTEXT === "production" || process.env.WORKERS_CI_BRANCH === "main";
+}
+
+/** Keep only calendar-valid, unambiguous ISO dates supplied by the feed. */
+export function sourceDate(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const match = /^(\d{4}-\d{2}-\d{2})(?:T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2}))?$/.exec(value);
+  if (!match || !Number.isFinite(Date.parse(value))) return undefined;
+  const calendar = new Date(match[1] + "T00:00:00Z");
+  return Number.isFinite(calendar.getTime()) && calendar.toISOString().slice(0, 10) === match[1] ? value : undefined;
 }
 
 /**
@@ -131,6 +140,7 @@ export async function fetchDiscoverableListings(): Promise<FetchListingsResult> 
         items: Array<{
           id: number;
           created_at?: string;
+          updated_at?: string;
           main_image_url?: string | null;
           images?: Array<{ image_url: string }> | null;
           title?: string;
@@ -147,7 +157,7 @@ export async function fetchDiscoverableListings(): Promise<FetchListingsResult> 
 
         listings.push({
           id: String(prop.id),
-          lastmod: prop.created_at,
+          lastmod: sourceDate(prop.updated_at) ?? sourceDate(prop.created_at),
           images: uniqueImages.length > 0 ? uniqueImages : undefined,
           title: prop.title,
         });

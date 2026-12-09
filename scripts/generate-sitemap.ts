@@ -106,6 +106,7 @@ function escapeXml(value: string): string {
 }
 
 interface UrlEntry {
+  lastmod?: string;
   loc: string;
   changefreq: string;
   priority: string;
@@ -138,7 +139,7 @@ function renderUrl(entry: UrlEntry): string {
 
   return `
   <url>
-    <loc>${escapeXml(entry.loc)}</loc>
+    <loc>${escapeXml(entry.loc)}</loc>${entry.lastmod ? `\n    <lastmod>${escapeXml(entry.lastmod)}</lastmod>` : ""}
     <changefreq>${entry.changefreq}</changefreq>
     <priority>${entry.priority}</priority>${imageBlock}
   </url>`;
@@ -222,9 +223,10 @@ async function generateSitemap(): Promise<void> {
       title: listing.title,
     }));
 
-    // The feed supplies creation time, not modification time.
+    // Publish the source date only; never substitute the build timestamp.
     entries.push({
       loc: `${SITE_URL}/discover/${listing.id}`,
+      lastmod: listing.lastmod,
       changefreq: "daily",
       priority: "0.7",
       images: listingImages,
