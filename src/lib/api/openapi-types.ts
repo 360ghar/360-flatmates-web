@@ -96,6 +96,175 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/content/manifest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List served content
+         * @description Every served (entity, locale) with its indexable flag and last update. For sitemaps and builds.
+         *
+         *     Returns at most ``limit`` rows (default 5,000). ``truncated`` is true when there are more.
+         */
+        get: operations["content_manifest_api_v1_content_manifest_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/content/{entity_type}/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get generated content */
+        get: operations["get_content_api_v1_content__entity_type___slug__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/content/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Generate content for changed entities (cron)
+         * @description One bounded batch. Entities whose facts are unchanged are skipped, so repeating a call
+         *     is cheap and safe. Call again with ``next_after`` until ``done`` is true. Overlapping calls
+         *     only waste quota: each result is an upsert on (entity, slug, locale).
+         */
+        post: operations["run_content_api_v1_admin_content_run_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/content/market-digest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Write the weekly market digest (cron)
+         * @description Build the digest from data-hub changes in the last 7 days. Skips with fewer than 3 changes.
+         *     Saves a blog post: published when it validates, otherwise a draft tagged needs-review.
+         *     Calling twice in one week saves one post.
+         */
+        post: operations["run_market_digest_api_v1_admin_content_market_digest_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/content/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List content for review (admin)
+         * @description Newest first. Filter by review status, entity type or locale.
+         */
+        get: operations["review_list_api_v1_admin_content_review_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/content/{block_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Approve or reject a content block (admin)
+         * @description Approve serves the block. It is indexable only with enough verified facts. A block whose
+         *     text failed validation cannot be approved: run it again instead.
+         */
+        patch: operations["update_status_api_v1_admin_content__block_id__status_patch"];
+        trace?: never;
+    };
+    "/api/v1/og/{kind}/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Share card image for a property, locality, blog post or city
+         * @description 302 to a 1200x630 card: generated art with the exact title, price and locality as text.
+         *
+         *     This never calls the image model. A subject with no art yet gets the neutral brand card, with a
+         *     short cache time. An unknown subject is 404.
+         */
+        get: operations["og_card_api_v1_og__kind___slug__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/imagery/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Generate house-style art for subjects that have none (cron)
+         * @description One bounded batch, four images at a time. Images already made are skipped, so repeating a
+         *     call is safe. A provider 429 stops the batch: when nothing was made the answer is 429 with
+         *     ``Retry-After``, otherwise 200 with ``retry_after`` set. Call again with a later nightly run.
+         */
+        post: operations["run_imagery_api_v1_admin_imagery_run_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/users/me": {
         parameters: {
             query?: never;
@@ -470,6 +639,30 @@ export interface paths {
          * @description Assign an agent to a user (admin only). Returns the updated user.
          */
         post: operations["assign_agent_to_specific_user_api_v1_users__user_id__assign_agent_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/nl-search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Turn a plain-language search into property filters
+         * @description Public. 20 requests per minute per IP. Answers are cached for 24 hours by normalised query.
+         *
+         *     ``filters`` uses the query parameter names of ``GET /properties``. Send them to that endpoint
+         *     as they are. Unknown keys and invalid values are dropped. When the model is not available the
+         *     answer is 503 ``AI_UNAVAILABLE``: fall back to a keyword search with ``q``.
+         */
+        post: operations["nl_property_search_api_v1_properties_nl_search_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2782,6 +2975,32 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/flatmates/maintenance/pause-stale-listings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pause stale flatmate listings (cron)
+         * @description Auto-pause flatmate/PG listings that have not been updated recently.
+         *
+         *     Cron-only (``X-Cron-Secret``). Runs nightly from
+         *     ``.github/workflows/flatmates-maintenance-nightly.yml``; it used to run
+         *     inline on every property browse/search/recommendation request and on the
+         *     admin moderation queue, which opened a write transaction (and a Supavisor
+         *     client) before the search cache was even checked.
+         */
+        post: operations["pause_stale_listings_api_v1_flatmates_maintenance_pause_stale_listings_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/notifications/devices/register": {
         parameters: {
             query?: never;
@@ -3984,7 +4203,7 @@ export interface paths {
         put?: never;
         /**
          * Generate design image
-         * @description Generate an AI design image. Free, no login required. Powered by Agnes AI.
+         * @description Generate an AI design image. Free, no login required. Powered by 360Ghar AI.
          *
          *     **Rate limit:** 10 requests per minute per IP address.
          *
@@ -4004,6 +4223,34 @@ export interface paths {
          *     and others).
          */
         post: operations["generate_design_image_api_v1_design_studio_generate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/design-studio/stage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Virtually stage a room photo
+         * @description Add furniture to an empty-room photo. Free, no login required. Powered by 360Ghar AI.
+         *
+         *     **Rate limit:** 5 requests per minute per IP address.
+         *
+         *     The room's walls, floor, windows and layout are kept. The returned image always carries a
+         *     visible "Virtually staged" band and the response has ``staged: true``. Show both wherever the
+         *     image is used: a staged photo must not be presented as the real room.
+         *
+         *     ``room_type`` and ``style`` are fixed choices. The image is a JPEG, PNG or WebP of up to 5 MB.
+         */
+        post: operations["stage_room_api_v1_design_studio_stage_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4041,7 +4288,7 @@ export interface paths {
          *     - `right`: North is to the right
          *     - `unknown`: Not sure (AI will attempt to detect)
          *
-         *     **AI Provider:** Agnes AI (`agnes-3.0-flash`).
+         *     **AI Provider:** 360Ghar AI.
          *
          *     **Rate limit:** 5 requests per minute per IP address.
          */
@@ -4918,6 +5165,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/ai/jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List AI jobs
+         * @description List the current user's AI jobs with optional tour and status filters.
+         */
+        get: operations["list_ai_jobs_api_v1_ai_jobs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/ai/jobs/{job_id}": {
         parameters: {
             query?: never;
@@ -4957,6 +5224,57 @@ export interface paths {
          *     409 with code JOB_NOT_CANCELLABLE.
          */
         post: operations["cancel_ai_job_api_v1_ai_jobs__job_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai/listing-draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Draft a listing title and description from photos
+         * @description Sign-in required. Limited to 3 per minute and 20 per hour per IP.
+         *
+         *     Send 1 to 8 photos, each as a Cloudinary URL of this account or as base64 (JPEG, PNG or WebP,
+         *     up to 3 MB decoded). Every photo is checked (size, magic bytes against ``mime_type``, full
+         *     decode) before the model sees any. Returns an editable ``title`` and ``description``, one
+         *     ``rooms`` tag per photo, and ``flags`` for photo problems. Treat the text as a draft: the
+         *     owner reviews it before saving the listing.
+         */
+        post: operations["listing_draft_api_v1_ai_listing_draft_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai/legal-draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Draft a rent agreement or a legal notice
+         * @description Public. Limited to 5 per hour per IP.
+         *
+         *     The clauses are fixed text filled from ``fields``. The model only rewords the free text
+         *     (``additional_terms`` or ``facts``); ``narrative_source`` says whether it did. Every response
+         *     carries the fixed ``disclaimer`` and ends with a Disclaimer section: show both. The fields
+         *     are never written to the logs.
+         */
+        post: operations["legal_draft_api_v1_ai_legal_draft_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5049,7 +5367,10 @@ export interface paths {
          * Send public agent chat message
          * @description Stream an AI agent response for unauthenticated guests via SSE.
          *
-         *     Only property discovery tools are available. No conversation persistence.
+         *     Only property discovery tools are available (all read-only). No conversation persistence.
+         *
+         *     With ``context`` the server loads the page facts itself (404 when the page does not exist),
+         *     the message is at most 500 characters and the call also counts against 40 per day per IP.
          *
          *     The main-pool DB session is released before streaming begins and a
          *     background-pool session is used for tool calls, matching the pattern
@@ -5259,7 +5580,7 @@ export interface paths {
         };
         /**
          * Verify RERA number
-         * @description Verify a RERA number — returns validity, status, and project name.
+         * @description Return verification only when reviewed evidence supports the exact number.
          */
         get: operations["verify_rera_project_api_v1_data_hub_rera_projects_verify__rera_number__get"];
         put?: never;
@@ -5305,6 +5626,320 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/data-hub/projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List projects
+         * @description List projects with cursor paging, ordered by primary key.
+         */
+        get: operations["list_projects_api_v1_data_hub_projects_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/data-hub/projects/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get project detail
+         * @description Return the full filed project. A fixed number of queries; no lazy loads.
+         */
+        get: operations["get_project_api_v1_data_hub_projects__slug__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/data-hub/projects/{slug}/nearby": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List projects near a project
+         * @description Projects in the same district, excluding the project itself, capped at a constant.
+         */
+        get: operations["list_nearby_projects_api_v1_data_hub_projects__slug__nearby_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/data-hub/projects/{slug}/price-history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List project price history
+         * @description Price points for one project, oldest quarter first.
+         */
+        get: operations["list_project_price_history_api_v1_data_hub_projects__slug__price_history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/data-hub/projects/{slug}/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List project documents
+         * @description Documents filed for one project, in filing order.
+         */
+        get: operations["list_project_documents_api_v1_data_hub_projects__slug__documents_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/data-hub/projects/{slug}/faq": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get project FAQ
+         * @description Deterministic FAQ built from filed values. A question without an answer is dropped.
+         */
+        get: operations["get_project_faq_api_v1_data_hub_projects__slug__faq_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/data-hub/developers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List developers
+         * @description List developers with cursor paging, ordered by name or by total score.
+         */
+        get: operations["list_developers_api_v1_data_hub_developers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/data-hub/developers/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get developer detail
+         * @description Return one developer with its score and its filed portfolio.
+         */
+        get: operations["get_developer_api_v1_data_hub_developers__slug__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/data-hub/developers/{slug}/score": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get developer score
+         * @description Return the current five-pillar trust score for one developer.
+         */
+        get: operations["get_developer_score_api_v1_data_hub_developers__slug__score_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/data-hub/micro-markets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List micro-markets
+         * @description List micro-markets, optionally filtered to one city.
+         *
+         *     At most ``MICRO_MARKET_LIMIT`` rows. When more exist, the response carries
+         *     ``X-Result-Truncated: true`` so a client knows the list is not complete and
+         *     can filter by ``city``.
+         */
+        get: operations["list_micro_markets_api_v1_data_hub_micro_markets_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/data-hub/micro-markets/{city}/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get micro-market detail
+         * @description Return one micro-market with the stats for the projects that filed in it.
+         */
+        get: operations["get_micro_market_api_v1_data_hub_micro_markets__city___slug__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/data-hub/market-pulse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List market pulse snapshots
+         * @description Return the latest snapshot per city, optionally limited to one city.
+         */
+        get: operations["list_market_pulse_api_v1_data_hub_market_pulse_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/data-hub/map/projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List project map points
+         * @description Return the project pins inside a bounding box, capped at a constant.
+         */
+        get: operations["list_map_projects_api_v1_data_hub_map_projects_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/data-hub/watchlist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List my watchlist
+         * @description List the current user's watched projects, newest first.
+         */
+        get: operations["list_watchlist_items_api_v1_data_hub_watchlist_get"];
+        put?: never;
+        /**
+         * Add a project to the watchlist
+         * @description Watch a project. Idempotent: watching twice returns the existing row.
+         *
+         *     A project with no slug is refused along with an unknown one. Every other
+         *     project route filters on ``slug IS NOT NULL`` because a slug is the public URL
+         *     key, and a watched row exists to link to that page — accepting one here would
+         *     store a row the list can only render as ``#<id>`` with no name, link or
+         *     figures. Refusing it keeps the watchlist free of entries nothing can display.
+         */
+        post: operations["add_watchlist_item_api_v1_data_hub_watchlist_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/data-hub/watchlist/{project_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove a project from the watchlist
+         * @description Stop watching a project. 404 when it was not watched.
+         */
+        delete: operations["delete_watchlist_item_api_v1_data_hub_watchlist__project_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -5662,6 +6297,11 @@ export interface paths {
         /**
          * Trigger scraper
          * @description Trigger a named scraper manually (admin only).
+         *
+         *     The optional body carries operator arguments, which only ``rera_portal_scan``
+         *     reads: it walks a range of HRERA portal ids and fails without an ``end_id``
+         *     rather than defaulting to an unbounded crawl. Options a scraper does not
+         *     accept are dropped, so the body is safe to send to any scraper.
          */
         post: operations["trigger_scraper_api_v1_data_hub_admin_scraper__scraper_name__trigger_post"];
         delete?: never;
@@ -6333,6 +6973,8 @@ export interface components {
              * @description Existing conversation to continue. Omit to start one.
              */
             conversation_id?: number | null;
+            /** @description Optional page to ground the answer in. With it the message is at most 500 characters. */
+            context?: components["schemas"]["ChatContext"] | null;
         };
         /** AgentCreate */
         AgentCreate: {
@@ -6873,6 +7515,22 @@ export interface components {
             count: number;
             /** Directions */
             directions: string[];
+        };
+        /**
+         * BankAccountResponse
+         * @description Project collection account. The account number and operators are never serialized.
+         */
+        BankAccountResponse: {
+            /** Bank Name */
+            bank_name?: string | null;
+            /** Branch Name */
+            branch_name?: string | null;
+            /** Ifsc */
+            ifsc?: string | null;
+            /** Micr */
+            micr?: string | null;
+            /** Branch Code */
+            branch_code?: string | null;
         };
         /** BankAuctionResponse */
         BankAuctionResponse: {
@@ -8758,6 +9416,30 @@ export interface components {
             /** Error */
             error?: string | null;
         };
+        /**
+         * ChatContext
+         * @description The page the visitor asks about. A closed set: the server loads the facts itself.
+         *
+         *     A property is named by ``id``, a locality by ``slug``. Nothing else is accepted, so a client
+         *     cannot put its own text into the model's context through this field.
+         */
+        ChatContext: {
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "property" | "locality";
+            /**
+             * Id
+             * @description Property id (type property)
+             */
+            id?: number | null;
+            /**
+             * Slug
+             * @description Locality slug (type locality)
+             */
+            slug?: string | null;
+        };
         /** CircleRateResponse */
         CircleRateResponse: {
             /** Id */
@@ -8867,6 +9549,7 @@ export interface components {
             approval_date?: string | null;
             /** Source Url */
             source_url?: string | null;
+            provenance?: components["schemas"]["DataHubProvenanceSummary"] | null;
             /**
              * Created At
              * Format: date-time
@@ -8921,6 +9604,224 @@ export interface components {
          * @enum {string}
          */
         ComplaintNature: "delay" | "quality" | "refund" | "compensation" | "other";
+        /**
+         * ContentBlockOut
+         * @description Public content for one entity and locale. Only served (auto or approved) rows appear.
+         */
+        ContentBlockOut: {
+            /**
+             * Entity Type
+             * @enum {string}
+             */
+            entity_type: "locality" | "property";
+            /** Slug */
+            slug: string;
+            /**
+             * Locale
+             * @enum {string}
+             */
+            locale: "en" | "hi";
+            /** Body */
+            body: {
+                [key: string]: unknown;
+            };
+            /** Sources */
+            sources: {
+                [key: string]: unknown;
+            }[];
+            /** Data As Of */
+            data_as_of: string | null;
+            /** Indexable */
+            indexable: boolean;
+            /**
+             * Generated At
+             * Format: date-time
+             */
+            generated_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** ContentManifest */
+        ContentManifest: {
+            /** Items */
+            items: components["schemas"]["ContentManifestItem"][];
+            /**
+             * Truncated
+             * @description True when more served rows exist than `limit` returned
+             */
+            truncated: boolean;
+        };
+        /** ContentManifestItem */
+        ContentManifestItem: {
+            /**
+             * Entity Type
+             * @enum {string}
+             */
+            entity_type: "locality" | "property";
+            /** Slug */
+            slug: string;
+            /**
+             * Locale
+             * @enum {string}
+             */
+            locale: "en" | "hi";
+            /** Indexable */
+            indexable: boolean;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** ContentReviewItem */
+        ContentReviewItem: {
+            /**
+             * Entity Type
+             * @enum {string}
+             */
+            entity_type: "locality" | "property";
+            /** Slug */
+            slug: string;
+            /**
+             * Locale
+             * @enum {string}
+             */
+            locale: "en" | "hi";
+            /** Body */
+            body: {
+                [key: string]: unknown;
+            };
+            /** Sources */
+            sources: {
+                [key: string]: unknown;
+            }[];
+            /** Data As Of */
+            data_as_of: string | null;
+            /** Indexable */
+            indexable: boolean;
+            /**
+             * Generated At
+             * Format: date-time
+             */
+            generated_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Id */
+            id: number;
+            /**
+             * Review Status
+             * @enum {string}
+             */
+            review_status: "auto" | "needs_review" | "approved" | "rejected" | "failed";
+            /** Dup Score */
+            dup_score: number | null;
+            /** Fact Count */
+            fact_count: number;
+            /** Key Fact */
+            key_fact: boolean;
+            /** Prompt Version */
+            prompt_version: string;
+            /** Model */
+            model: string | null;
+            /** Errors */
+            errors: unknown[];
+        };
+        /** ContentRunItem */
+        ContentRunItem: {
+            /** Slug */
+            slug: string;
+            /** Locale */
+            locale: string;
+            /** Status */
+            status: string;
+            /** Indexable */
+            indexable: boolean;
+            /** Dup Score */
+            dup_score: number;
+            /** Calls */
+            calls: number;
+        };
+        /** ContentRunRequest */
+        ContentRunRequest: {
+            /**
+             * Entity Type
+             * @default locality
+             * @enum {string}
+             */
+            entity_type: "locality" | "property";
+            /** Locales */
+            locales?: ("en" | "hi")[];
+            /**
+             * Max Entities
+             * @default 10
+             */
+            max_entities: number;
+            /**
+             * Max Seconds
+             * @default 240
+             */
+            max_seconds: number;
+            /**
+             * After
+             * @description Cursor from the previous run
+             */
+            after?: string | null;
+            /** Slugs */
+            slugs?: string[] | null;
+            /** City */
+            city?: string | null;
+            /**
+             * Force
+             * @default false
+             */
+            force: boolean;
+            /**
+             * Retry Failed
+             * @default false
+             */
+            retry_failed: boolean;
+        };
+        /** ContentRunResult */
+        ContentRunResult: {
+            /** Generated */
+            generated: number;
+            /** Skipped */
+            skipped: number;
+            /** Thin */
+            thin: number;
+            /** Failed */
+            failed: number;
+            /** Needs Review */
+            needs_review: number;
+            /** Rejected */
+            rejected: number;
+            /** Calls */
+            calls: number;
+            /** Provider Errors */
+            provider_errors: number;
+            /** Done */
+            done: boolean;
+            /** Next After */
+            next_after: string | null;
+            /** Stopped Reason */
+            stopped_reason: string | null;
+            /** Items */
+            items: components["schemas"]["ContentRunItem"][];
+        };
+        /** ContentStatusUpdate */
+        ContentStatusUpdate: {
+            /**
+             * Review Status
+             * @enum {string}
+             */
+            review_status: "approved" | "rejected" | "needs_review";
+        };
         /**
          * ConversationCreate
          * @description Payload for creating (or retrieving) a conversation with a peer.
@@ -9092,6 +9993,25 @@ export interface components {
         CursorPage_AIConversationSummary_: {
             /** Items */
             items: components["schemas"]["AIConversationSummary"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+            /**
+             * Has More
+             * @default false
+             */
+            has_more: boolean;
+            /** Limit */
+            limit: number;
+            /**
+             * Total
+             * @description Set only when the request sets include_total=true; otherwise null.
+             */
+            total: number | null;
+        };
+        /** CursorPage[AIJobBase] */
+        CursorPage_AIJobBase_: {
+            /** Items */
+            items: components["schemas"]["AIJobBase"][];
             /** Next Cursor */
             next_cursor: string | null;
             /**
@@ -9525,6 +10445,25 @@ export interface components {
              */
             total: number | null;
         };
+        /** CursorPage[ContentReviewItem] */
+        CursorPage_ContentReviewItem_: {
+            /** Items */
+            items: components["schemas"]["ContentReviewItem"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+            /**
+             * Has More
+             * @default false
+             */
+            has_more: boolean;
+            /** Limit */
+            limit: number;
+            /**
+             * Total
+             * @description Set only when the request sets include_total=true; otherwise null.
+             */
+            total: number | null;
+        };
         /** CursorPage[ConversationMessageOut] */
         CursorPage_ConversationMessageOut_: {
             /** Items */
@@ -9567,6 +10506,25 @@ export interface components {
         CursorPage_CustomDomainResponse_: {
             /** Items */
             items: components["schemas"]["CustomDomainResponse"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+            /**
+             * Has More
+             * @default false
+             */
+            has_more: boolean;
+            /** Limit */
+            limit: number;
+            /**
+             * Total
+             * @description Set only when the request sets include_total=true; otherwise null.
+             */
+            total: number | null;
+        };
+        /** CursorPage[DeveloperSummaryResponse] */
+        CursorPage_DeveloperSummaryResponse_: {
+            /** Items */
+            items: components["schemas"]["DeveloperSummaryResponse"][];
             /** Next Cursor */
             next_cursor: string | null;
             /**
@@ -9966,6 +10924,25 @@ export interface components {
         CursorPage_PageResponse_: {
             /** Items */
             items: components["schemas"]["PageResponse"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+            /**
+             * Has More
+             * @default false
+             */
+            has_more: boolean;
+            /** Limit */
+            limit: number;
+            /**
+             * Total
+             * @description Set only when the request sets include_total=true; otherwise null.
+             */
+            total: number | null;
+        };
+        /** CursorPage[ProjectSummaryResponse] */
+        CursorPage_ProjectSummaryResponse_: {
+            /** Items */
+            items: components["schemas"]["ProjectSummaryResponse"][];
             /** Next Cursor */
             next_cursor: string | null;
             /**
@@ -10480,6 +11457,39 @@ export interface components {
             storage_limit: number;
         };
         /**
+         * DataHubProvenanceSource
+         * @description Public-safe source metadata; never includes content, artifacts, or reviewer notes.
+         */
+        DataHubProvenanceSource: {
+            /** Authority */
+            authority: string;
+            /** Citation Url */
+            citation_url?: string | null;
+            /** Effective From */
+            effective_from?: string | null;
+            /** Effective To */
+            effective_to?: string | null;
+            /**
+             * Checked At
+             * Format: date-time
+             */
+            checked_at: string;
+        };
+        /**
+         * DataHubProvenanceSummary
+         * @description Public-safe source metadata and explicit verification status.
+         */
+        DataHubProvenanceSummary: {
+            /**
+             * Verification Status
+             * @default unverified
+             * @enum {string}
+             */
+            verification_status: "unverified" | "verified";
+            /** Sources */
+            sources?: components["schemas"]["DataHubProvenanceSource"][];
+        };
+        /**
          * DefectSeverity
          * @description Severity level of a Vastu defect.
          * @enum {string}
@@ -10543,6 +11553,131 @@ export interface components {
         DesignImageOut: {
             /** Image */
             image: string;
+        };
+        /** DeveloperDetailResponse */
+        DeveloperDetailResponse: {
+            /** Id */
+            id: number;
+            /** Slug */
+            slug: string;
+            /** Name */
+            name: string;
+            /** Legal Name */
+            legal_name?: string | null;
+            /** Logo Url */
+            logo_url?: string | null;
+            /** Website Url */
+            website_url?: string | null;
+            /** Headquarters */
+            headquarters?: string | null;
+            /** Founded Year */
+            founded_year?: number | null;
+            /** Is Listed */
+            is_listed?: boolean | null;
+            /** Total Score */
+            total_score?: number | null;
+            /**
+             * Project Count
+             * @default 0
+             */
+            project_count: number;
+            /**
+             * Complaint Count
+             * @default 0
+             */
+            complaint_count: number;
+            /** Summary */
+            summary?: string | null;
+            /** Dossier */
+            dossier?: string | null;
+            /** Cin */
+            cin?: string | null;
+            /** Geographies */
+            geographies?: string[] | null;
+            score?: components["schemas"]["DeveloperScoreResponse"] | null;
+            /** Projects */
+            projects?: components["schemas"]["ProjectSummaryResponse"][];
+        };
+        /**
+         * DeveloperScoreResponse
+         * @description A developer's score as computed at ``computed_at``.
+         *
+         *     The counts here are the inputs the score was computed from, a snapshot at
+         *     ``computed_at``. They can differ from the live counts on the developer itself.
+         */
+        DeveloperScoreResponse: {
+            /** Delivery */
+            delivery?: number | null;
+            /** Regulatory */
+            regulatory?: number | null;
+            /** Complaints */
+            complaints?: number | null;
+            /** Financials */
+            financials?: number | null;
+            /** Market Reception */
+            market_reception?: number | null;
+            /** Total Score */
+            total_score?: number | null;
+            /**
+             * Project Count
+             * @description Projects counted at computed_at (snapshot).
+             * @default 0
+             */
+            project_count: number;
+            /**
+             * Delivered Count
+             * @default 0
+             */
+            delivered_count: number;
+            /**
+             * Under Construction Count
+             * @default 0
+             */
+            under_construction_count: number;
+            /**
+             * Complaint Count
+             * @description Complaints counted at computed_at (snapshot).
+             * @default 0
+             */
+            complaint_count: number;
+            /**
+             * Computed At
+             * Format: date-time
+             */
+            computed_at: string;
+        };
+        /** DeveloperSummaryResponse */
+        DeveloperSummaryResponse: {
+            /** Id */
+            id: number;
+            /** Slug */
+            slug: string;
+            /** Name */
+            name: string;
+            /** Legal Name */
+            legal_name?: string | null;
+            /** Logo Url */
+            logo_url?: string | null;
+            /** Website Url */
+            website_url?: string | null;
+            /** Headquarters */
+            headquarters?: string | null;
+            /** Founded Year */
+            founded_year?: number | null;
+            /** Is Listed */
+            is_listed?: boolean | null;
+            /** Total Score */
+            total_score?: number | null;
+            /**
+             * Project Count
+             * @default 0
+             */
+            project_count: number;
+            /**
+             * Complaint Count
+             * @default 0
+             */
+            complaint_count: number;
         };
         /**
          * DeviceBreakdown
@@ -10923,6 +12058,22 @@ export interface components {
             display_order?: number | null;
             /** Is Active */
             is_active?: boolean | null;
+        };
+        /** FacilityResponse */
+        FacilityResponse: {
+            /** Facility */
+            facility: string;
+            /** Estimated Cost */
+            estimated_cost?: number | null;
+            /** Status */
+            status?: string | null;
+        };
+        /** FaqItemResponse */
+        FaqItemResponse: {
+            /** Question */
+            question: string;
+            /** Answer */
+            answer: string;
         };
         /** FlatmateAdminImage */
         FlatmateAdminImage: {
@@ -11543,6 +12694,8 @@ export interface components {
         GuestChatRequest: {
             /** Message */
             message: string;
+            /** @description Optional page to ground the answer in. With it the message is at most 500 characters and the call is limited to 10 per minute and 40 per day per IP. */
+            context?: components["schemas"]["ChatContext"] | null;
         };
         /**
          * GuestsPolicy
@@ -11783,6 +12936,62 @@ export interface components {
              */
             ratio: string;
         };
+        /** ImageryRunItem */
+        ImageryRunItem: {
+            /** Kind */
+            kind: string;
+            /** Slug */
+            slug: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "skipped" | "failed" | "rate_limited";
+        };
+        /** ImageryRunRequest */
+        ImageryRunRequest: {
+            /** Kinds */
+            kinds?: ("city" | "locality" | "property" | "blog")[];
+            /**
+             * Max Items
+             * @default 8
+             */
+            max_items: number;
+            /**
+             * Max Seconds
+             * @default 240
+             */
+            max_seconds: number;
+            /**
+             * Variant
+             * @description og is 16:9 at 1K, hero is 16:9 at 2K
+             * @default og
+             * @enum {string}
+             */
+            variant: "og" | "hero";
+        };
+        /** ImageryRunResult */
+        ImageryRunResult: {
+            /** Generated */
+            generated: number;
+            /** Skipped */
+            skipped: number;
+            /** Failed */
+            failed: number;
+            /** Rate Limited */
+            rate_limited: number;
+            /** Done */
+            done: boolean;
+            /**
+             * Retry After
+             * @description Seconds to wait before the next call after a provider 429
+             */
+            retry_after?: number | null;
+            /** Stopped Reason */
+            stopped_reason: string | null;
+            /** Items */
+            items: components["schemas"]["ImageryRunItem"][];
+        };
         /**
          * IncomeReport
          * @description start and end are inclusive calendar days in UTC.
@@ -11936,6 +13145,17 @@ export interface components {
          * @enum {string}
          */
         KitchenType: "vegetarian" | "non_vegetarian" | "eggetarian" | "any";
+        /** LandUsageResponse */
+        LandUsageResponse: {
+            /** Particular */
+            particular: string;
+            /** Area Sqm */
+            area_sqm?: number | null;
+            /** Area Acres */
+            area_acres?: number | null;
+            /** Percentage */
+            percentage?: number | null;
+        };
         /** LastMethodRequest */
         LastMethodRequest: {
             method: components["schemas"]["AuthMethod"];
@@ -12224,6 +13444,83 @@ export interface components {
              */
             signed_by_tenant: boolean;
         };
+        /** LegalDraftResponse */
+        LegalDraftResponse: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "rent_agreement" | "legal_notice";
+            /** Title */
+            title: string;
+            /** Sections */
+            sections: components["schemas"]["LegalSection"][];
+            /**
+             * Disclaimer
+             * @description Fixed text. Show it with the draft.
+             * @default This is a draft for general information. It is not legal advice. Have a lawyer review it before you sign it or send it.
+             */
+            disclaimer: string;
+            /**
+             * Original Text
+             * @description Your own wording, returned when the model reworded it. Show it next to the draft.
+             */
+            original_text?: string | null;
+            /**
+             * Narrative Source
+             * @description model when the model reworded your free text, template when your text is used as written
+             * @enum {string}
+             */
+            narrative_source: "model" | "template";
+        };
+        /** LegalNoticeDraft */
+        LegalNoticeDraft: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "legal_notice";
+            fields: components["schemas"]["LegalNoticeFields"];
+        };
+        /** LegalNoticeFields */
+        LegalNoticeFields: {
+            /**
+             * Notice Type
+             * @enum {string}
+             */
+            notice_type: "rent_arrears" | "vacate_premises" | "security_deposit_refund" | "breach_of_agreement";
+            /** Sender Name */
+            sender_name: string;
+            /** Sender Address */
+            sender_address: string;
+            /** Recipient Name */
+            recipient_name: string;
+            /** Recipient Address */
+            recipient_address: string;
+            /** Property Address */
+            property_address: string;
+            /** Agreement Date */
+            agreement_date?: string | null;
+            /**
+             * Amount
+             * @description Rupees. Needed for rent_arrears and security_deposit_refund
+             */
+            amount?: number | null;
+            /**
+             * Compliance Days
+             * @default 15
+             */
+            compliance_days: number;
+            /** Facts */
+            facts?: string | null;
+        };
+        /** LegalSection */
+        LegalSection: {
+            /** Heading */
+            heading: string;
+            /** Body */
+            body: string;
+        };
         /** LinkContent */
         LinkContent: {
             /** Url */
@@ -12237,11 +13534,64 @@ export interface components {
             /** Label */
             label?: string | null;
         };
+        /** ListingDraftRequest */
+        ListingDraftRequest: {
+            /** Photos */
+            photos: components["schemas"]["PhotoIn"][];
+            hints?: components["schemas"]["ListingHints"] | null;
+        };
+        /** ListingDraftResponse */
+        ListingDraftResponse: {
+            /** Title */
+            title: string;
+            /** Description */
+            description: string;
+            /** Rooms */
+            rooms: components["schemas"]["RoomTag"][];
+            /** Flags */
+            flags: components["schemas"]["ListingFlag"][];
+        };
+        /** ListingFlag */
+        ListingFlag: {
+            /**
+             * Code
+             * @enum {string}
+             */
+            code: "blurry" | "dark" | "people_visible" | "text_or_watermark" | "not_a_property" | "duplicate_photo" | "low_resolution" | "few_photos" | "no_exterior_or_entrance";
+            /**
+             * Photo
+             * @description 0-based photo index, or null for the whole set
+             */
+            photo?: number | null;
+            /** Note */
+            note: string;
+        };
         /**
          * ListingGenderPreference
          * @enum {string}
          */
         ListingGenderPreference: "any" | "male" | "female";
+        /**
+         * ListingHints
+         * @description What the owner already knows. Each value is data for the writer, never an instruction.
+         */
+        ListingHints: {
+            property_type?: components["schemas"]["PropertyType"] | null;
+            purpose?: components["schemas"]["PropertyPurpose"] | null;
+            /** City */
+            city?: string | null;
+            /** Locality */
+            locality?: string | null;
+            /** Bedrooms */
+            bedrooms?: number | null;
+            /** Bathrooms */
+            bathrooms?: number | null;
+            /** Area Sqft */
+            area_sqft?: number | null;
+            furnishing?: components["schemas"]["FurnishingLevel"] | null;
+            /** Notes */
+            notes?: string | null;
+        };
         /**
          * ListingModerationAction
          * @description Payload for moderating a flatmates listing (approve, reject, or request edit).
@@ -12852,6 +14202,63 @@ export interface components {
             /** Floor Plans */
             floor_plans?: string[] | null;
         };
+        /** MarketDigestResult */
+        MarketDigestResult: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "published" | "draft" | "skipped" | "exists" | "failed";
+            /** Reason */
+            reason?: string | null;
+            /** Changes */
+            changes: number;
+            /** Post Slug */
+            post_slug?: string | null;
+            /** Errors */
+            errors?: string[];
+            /**
+             * Calls
+             * @default 0
+             */
+            calls: number;
+        };
+        /** MarketPulseResponse */
+        MarketPulseResponse: {
+            /** City */
+            city: string;
+            /**
+             * Captured On
+             * Format: date
+             */
+            captured_on: string;
+            sentiment: components["schemas"]["MarketSentiment"];
+            /** Avg Price Per Sqft */
+            avg_price_per_sqft?: number | null;
+            /** Price Change 90D Pct */
+            price_change_90d_pct?: number | null;
+            /** New Registrations */
+            new_registrations?: number | null;
+            /** New Complaints */
+            new_complaints?: number | null;
+            /**
+             * Computed At
+             * Format: date-time
+             */
+            computed_at: string;
+        };
+        /**
+         * MarketSentiment
+         * @description Direction of a micro-market over the pulse window.
+         *
+         *     ``unknown`` is not a direction: it means no reading could be taken. The
+         *     register publishes no buyer-facing price, so the price move is always absent,
+         *     and the fallback signal (filings inside the window) needs a registration date
+         *     the Delhi register never states. ``neutral`` would claim a flat market on that
+         *     evidence; ``unknown`` says the evidence is missing.
+         * @enum {string}
+         */
+        MarketSentiment: "positive" | "neutral" | "negative" | "unknown";
         /** MarketingNotification */
         MarketingNotification: {
             /**
@@ -13043,6 +14450,55 @@ export interface components {
          * @enum {string}
          */
         MessageType: "text" | "image" | "system" | "visit_request";
+        /** MicroMarketDetailResponse */
+        MicroMarketDetailResponse: {
+            /** Id */
+            id: number;
+            /** City */
+            city: string;
+            /** Name */
+            name: string;
+            /** Slug */
+            slug: string;
+            /** District */
+            district?: string | null;
+            /** Summary */
+            summary?: string | null;
+            /** Latitude */
+            latitude?: number | null;
+            /** Longitude */
+            longitude?: number | null;
+            /**
+             * Project Count
+             * @default 0
+             */
+            project_count: number;
+            /** Avg Price Per Sqft */
+            avg_price_per_sqft?: number | null;
+            /** Stage Breakdown */
+            stage_breakdown?: {
+                [key: string]: number;
+            };
+        };
+        /** MicroMarketResponse */
+        MicroMarketResponse: {
+            /** Id */
+            id: number;
+            /** City */
+            city: string;
+            /** Name */
+            name: string;
+            /** Slug */
+            slug: string;
+            /** District */
+            district?: string | null;
+            /** Summary */
+            summary?: string | null;
+            /** Latitude */
+            latitude?: number | null;
+            /** Longitude */
+            longitude?: number | null;
+        };
         /**
          * ModerationAction
          * @description Actions available when moderating a flatmate listing.
@@ -13055,6 +14511,32 @@ export interface components {
          * @enum {string}
          */
         MoveInTimeline: "immediate" | "within_1_week" | "within_2_weeks" | "this_month" | "next_month" | "within_1_month" | "within_2_months" | "within_3_months" | "flexible";
+        /**
+         * NLSearchRequest
+         * @description Body of POST /properties/nl-search.
+         */
+        NLSearchRequest: {
+            /**
+             * Q
+             * @description The search, in the visitor's own words
+             */
+            q: string;
+        };
+        /**
+         * NLSearchResponse
+         * @description Filters for GET /properties and one sentence saying what was searched.
+         */
+        NLSearchResponse: {
+            /**
+             * Filters
+             * @description Query parameters of GET /properties, as sent
+             */
+            filters: {
+                [key: string]: unknown;
+            };
+            /** Explanation */
+            explanation: string;
+        };
         /**
          * NavigationContent
          * @description Navigation hotspots store no content. The target is target_scene_id.
@@ -13109,6 +14591,17 @@ export interface components {
             created_at: string;
             /** Updated At */
             updated_at?: string | null;
+        };
+        /** NocResponse */
+        NocResponse: {
+            /** Facility */
+            facility: string;
+            /** Provider Agency */
+            provider_agency?: string | null;
+            /** Approved */
+            approved?: boolean | null;
+            /** Approval Reference */
+            approval_reference?: string | null;
         };
         /**
          * NorthDirection
@@ -13629,6 +15122,21 @@ export interface components {
             /** Phone */
             phone: string;
         };
+        /**
+         * PhotoIn
+         * @description One photo: a Cloudinary URL of this account, or base64 with its MIME type.
+         */
+        PhotoIn: {
+            /** Url */
+            url?: string | null;
+            /**
+             * Base64
+             * @description Standard base64, up to 3 MB decoded
+             */
+            base64?: string | null;
+            /** Mime Type */
+            mime_type?: ("image/jpeg" | "image/png" | "image/webp") | null;
+        };
         /** PnLReport */
         PnLReport: {
             /** Total Income */
@@ -13735,6 +15243,18 @@ export interface components {
              * @description Cloudinary delivery type that the signature covers. Null means the default upload type and nothing is sent. Documents return authenticated, and the client must send type as a form field.
              */
             type?: "authenticated" | null;
+        };
+        /** PricePointResponse */
+        PricePointResponse: {
+            /** Quarter */
+            quarter: string;
+            /** Period Start */
+            period_start?: string | null;
+            /** Unit Type */
+            unit_type: string;
+            /** Price Per Sqft */
+            price_per_sqft?: number | null;
+            source: components["schemas"]["ProjectPriceSource"];
         };
         /**
          * PrivacySettings
@@ -13849,6 +15369,259 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+        };
+        /** ProjectCostResponse */
+        ProjectCostResponse: {
+            /** Land Cost */
+            land_cost?: number | null;
+            /** Construction Cost */
+            construction_cost?: number | null;
+            /** Infrastructure Cost */
+            infrastructure_cost?: number | null;
+            /** Other Cost */
+            other_cost?: number | null;
+            /** Total Cost */
+            total_cost?: number | null;
+        };
+        /**
+         * ProjectDetailResponse
+         * @description Every summary field plus the full filing. Contact details are never included.
+         */
+        ProjectDetailResponse: {
+            /** Id */
+            id: number;
+            /** Slug */
+            slug: string;
+            /** Rera Number */
+            rera_number: string;
+            /** Project Name */
+            project_name: string;
+            /** Developer Name */
+            developer_name?: string | null;
+            /** Developer Slug */
+            developer_slug?: string | null;
+            /** Location */
+            location?: string | null;
+            /** District */
+            district: string;
+            stage?: components["schemas"]["ProjectStage"] | null;
+            /** Total Units */
+            total_units?: number | null;
+            /** Towers */
+            towers?: number | null;
+            /** Land Area Acres */
+            land_area_acres?: number | null;
+            /** Proposed Far */
+            proposed_far?: number | null;
+            /** Proposed Completion Date */
+            proposed_completion_date?: string | null;
+            /** Current Price Per Sqft */
+            current_price_per_sqft?: number | null;
+            /** Possession Date */
+            possession_date?: string | null;
+            /** Status */
+            status?: string | null;
+            /**
+             * Complaint Count
+             * @default 0
+             */
+            complaint_count: number;
+            /** Source Url */
+            source_url?: string | null;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            provenance?: components["schemas"]["DataHubProvenanceSummary"] | null;
+            profile?: components["schemas"]["ProjectProfileResponse"] | null;
+            /** Land Usage */
+            land_usage?: components["schemas"]["LandUsageResponse"][];
+            cost?: components["schemas"]["ProjectCostResponse"] | null;
+            /** Expenditure */
+            expenditure?: components["schemas"]["QuarterlyExpenditureResponse"][];
+            /** Documents */
+            documents?: components["schemas"]["ProjectDocumentResponse"][];
+            statutory?: components["schemas"]["StatutoryApprovalResponse"] | null;
+            /** Facilities */
+            facilities?: components["schemas"]["FacilityResponse"][];
+            /** Nocs */
+            nocs?: components["schemas"]["NocResponse"][];
+            /** People */
+            people?: components["schemas"]["ProjectPersonResponse"][];
+            bank_account?: components["schemas"]["BankAccountResponse"] | null;
+            /** Unit Configs */
+            unit_configs?: components["schemas"]["UnitConfigResponse"][];
+            /** Specifications */
+            specifications?: components["schemas"]["SpecificationResponse"][];
+            /** Nearby */
+            nearby?: components["schemas"]["ProjectSummaryResponse"][];
+            /** Price History */
+            price_history?: components["schemas"]["PricePointResponse"][];
+            /** Faq */
+            faq?: components["schemas"]["FaqItemResponse"][];
+        };
+        /** ProjectDocumentResponse */
+        ProjectDocumentResponse: {
+            /** Ordinal */
+            ordinal: number;
+            /** Description */
+            description: string;
+            /** Uploaded On */
+            uploaded_on?: string | null;
+            /** View Url */
+            view_url?: string | null;
+        };
+        /** ProjectFaqResponse */
+        ProjectFaqResponse: {
+            /** Items */
+            items?: components["schemas"]["FaqItemResponse"][];
+        };
+        /**
+         * ProjectMapPointResponse
+         * @description One project pin. Only projects with filed coordinates are returned.
+         */
+        ProjectMapPointResponse: {
+            /** Slug */
+            slug: string;
+            /** Project Name */
+            project_name: string;
+            /** Developer Name */
+            developer_name?: string | null;
+            /** Latitude */
+            latitude?: number | null;
+            /** Longitude */
+            longitude?: number | null;
+            stage?: components["schemas"]["ProjectStage"] | null;
+        };
+        /**
+         * ProjectPersonResponse
+         * @description Promoter-side person. Contact details (email, phones, address) are never serialized.
+         */
+        ProjectPersonResponse: {
+            role: components["schemas"]["ProjectPersonRole"];
+            /** Name */
+            name: string;
+            /** Pan Last4 */
+            pan_last4?: string | null;
+            /** Photo Url */
+            photo_url?: string | null;
+        };
+        /**
+         * ProjectPersonRole
+         * @description Role of a person listed in REP-I.
+         *
+         *     Company roles come from Part A; ``licensee`` covers the co-licensees named in
+         *     Part B, who own the land but hold no company office.
+         * @enum {string}
+         */
+        ProjectPersonRole: "chairman" | "managing_director" | "director" | "authorised_representative" | "licensee" | "other";
+        /**
+         * ProjectPriceSource
+         * @description Where a price point came from. Only ``filing`` and ``launch`` are official figures.
+         * @enum {string}
+         */
+        ProjectPriceSource: "launch" | "filing" | "derived";
+        /**
+         * ProjectProfileResponse
+         * @description REP-I filing profile scalars. Never carries contact details.
+         */
+        ProjectProfileResponse: {
+            /** Portal Project Id */
+            portal_project_id?: string | null;
+            /** Licensed Land Acres */
+            licensed_land_acres?: number | null;
+            /** Land Area Sqm */
+            land_area_sqm?: number | null;
+            /** Proposed Far */
+            proposed_far?: number | null;
+            /** Permissible Far */
+            permissible_far?: number | null;
+            /** Towers */
+            towers?: number | null;
+            /** Floors */
+            floors?: number | null;
+            /** Total Units */
+            total_units?: number | null;
+            /** Units Per Acre */
+            units_per_acre?: number | null;
+            /** Rera Received Date */
+            rera_received_date?: string | null;
+            /** Construction Start Date */
+            construction_start_date?: string | null;
+            /** Proposed Completion Date */
+            proposed_completion_date?: string | null;
+            /** Launch Price Per Sqft */
+            launch_price_per_sqft?: number | null;
+            /** Current Price Per Sqft */
+            current_price_per_sqft?: number | null;
+            /** Latitude */
+            latitude?: number | null;
+            /** Longitude */
+            longitude?: number | null;
+            stage?: components["schemas"]["ProjectStage"] | null;
+        };
+        /**
+         * ProjectStage
+         * @description Lifecycle stage of a registered project.
+         *
+         *     Only the values a filing date can evidence are produced today. ``launched``
+         *     and ``stalled`` are deliberately absent: neither follows from a filed date,
+         *     so claiming one would be a guess.
+         * @enum {string}
+         */
+        ProjectStage: "pre_launch" | "under_construction" | "near_possession" | "completed";
+        /**
+         * ProjectSummaryResponse
+         * @description List-level project card. Field names are frozen: the web UI codes against them.
+         */
+        ProjectSummaryResponse: {
+            /** Id */
+            id: number;
+            /** Slug */
+            slug: string;
+            /** Rera Number */
+            rera_number: string;
+            /** Project Name */
+            project_name: string;
+            /** Developer Name */
+            developer_name?: string | null;
+            /** Developer Slug */
+            developer_slug?: string | null;
+            /** Location */
+            location?: string | null;
+            /** District */
+            district: string;
+            stage?: components["schemas"]["ProjectStage"] | null;
+            /** Total Units */
+            total_units?: number | null;
+            /** Towers */
+            towers?: number | null;
+            /** Land Area Acres */
+            land_area_acres?: number | null;
+            /** Proposed Far */
+            proposed_far?: number | null;
+            /** Proposed Completion Date */
+            proposed_completion_date?: string | null;
+            /** Current Price Per Sqft */
+            current_price_per_sqft?: number | null;
+            /** Possession Date */
+            possession_date?: string | null;
+            /** Status */
+            status?: string | null;
+            /**
+             * Complaint Count
+             * @default 0
+             */
+            complaint_count: number;
+            /** Source Url */
+            source_url?: string | null;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            provenance?: components["schemas"]["DataHubProvenanceSummary"] | null;
         };
         /** Property */
         Property: {
@@ -14014,6 +15787,10 @@ export interface components {
             liked?: boolean | null;
             /** Compatibility Score */
             compatibility_score?: number | null;
+            /** Tour Id */
+            tour_id?: string | null;
+            /** Tour Cover Pano Url */
+            tour_cover_pano_url?: string | null;
         };
         /**
          * PropertyAgent
@@ -14376,6 +16153,10 @@ export interface components {
             liked?: boolean | null;
             /** Compatibility Score */
             compatibility_score?: number | null;
+            /** Tour Id */
+            tour_id?: string | null;
+            /** Tour Cover Pano Url */
+            tour_cover_pano_url?: string | null;
             /** User Has Scheduled Visit */
             user_has_scheduled_visit?: boolean | null;
             /** User Scheduled Visit Count */
@@ -14779,6 +16560,8 @@ export interface components {
         PublicTourWithScenes: {
             /** Id */
             id: string;
+            /** Property Id */
+            property_id?: number | null;
             /** Title */
             title: string;
             /** Description */
@@ -14844,6 +16627,19 @@ export interface components {
                 [key: string]: string;
             };
         };
+        /** QuarterlyExpenditureResponse */
+        QuarterlyExpenditureResponse: {
+            /** Category */
+            category: string;
+            /** Year */
+            year: number;
+            /** Quarter */
+            quarter: number;
+            /** Particular */
+            particular: string;
+            /** Amount */
+            amount?: number | null;
+        };
         /**
          * RealtimeViewBucket
          * @description View count for one 5-minute bucket of the last hour. timestamp is the bucket start (UTC).
@@ -14863,6 +16659,79 @@ export interface components {
          * @enum {string}
          */
         RemedyType: "placement" | "color" | "element" | "structural";
+        /** RentAgreementDraft */
+        RentAgreementDraft: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "rent_agreement";
+            fields: components["schemas"]["RentAgreementFields"];
+        };
+        /** RentAgreementFields */
+        RentAgreementFields: {
+            /** Landlord Name */
+            landlord_name: string;
+            /** Landlord Address */
+            landlord_address: string;
+            /** Tenant Name */
+            tenant_name: string;
+            /** Tenant Address */
+            tenant_address: string;
+            /** Property Address */
+            property_address: string;
+            /** City */
+            city: string;
+            /** State */
+            state: string;
+            /** Monthly Rent */
+            monthly_rent: number;
+            /** Security Deposit */
+            security_deposit: number;
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+            /**
+             * Duration Months
+             * @default 11
+             */
+            duration_months: number;
+            /**
+             * Rent Due Day
+             * @default 5
+             */
+            rent_due_day: number;
+            /**
+             * Notice Period Days
+             * @default 30
+             */
+            notice_period_days: number;
+            /**
+             * Lock In Months
+             * @default 0
+             */
+            lock_in_months: number;
+            /**
+             * Annual Increase Percent
+             * @default 5
+             */
+            annual_increase_percent: number;
+            /**
+             * Furnished
+             * @default false
+             */
+            furnished: boolean;
+            /**
+             * Maintenance By
+             * @default tenant
+             * @enum {string}
+             */
+            maintenance_by: "tenant" | "landlord";
+            /** Additional Terms */
+            additional_terms?: string | null;
+        };
         /** RentCharge */
         RentCharge: {
             /** Id */
@@ -15358,6 +17227,8 @@ export interface components {
             rera_number: string;
             /** Project Name */
             project_name: string;
+            /** Slug */
+            slug?: string | null;
             /** Developer Name */
             developer_name?: string | null;
             /** Project Type */
@@ -15376,8 +17247,7 @@ export interface components {
             expiry_date?: string | null;
             /** Status */
             status?: string | null;
-            /** Source Url */
-            source_url?: string | null;
+            provenance?: components["schemas"]["DataHubProvenanceSummary"] | null;
             /**
              * Created At
              * Format: date-time
@@ -15389,11 +17259,19 @@ export interface components {
         /** ReraVerifyResult */
         ReraVerifyResult: {
             /** Valid */
-            valid: boolean;
+            valid?: boolean | null;
+            /**
+             * Verification Status
+             * @default unknown
+             * @enum {string}
+             */
+            verification_status: "unknown" | "unverified" | "verified";
             /** Status */
             status?: string | null;
             /** Project Name */
             project_name?: string | null;
+            /** Official Source Url */
+            official_source_url?: string | null;
         };
         /**
          * RoomInfo
@@ -15406,6 +17284,21 @@ export interface components {
             direction: string;
             /** Notes */
             notes?: string | null;
+        };
+        /** RoomTag */
+        RoomTag: {
+            /**
+             * Photo
+             * @description 0-based index into the request's photos
+             */
+            photo: number;
+            /**
+             * Room Type
+             * @enum {string}
+             */
+            room_type: "living_room" | "bedroom" | "kitchen" | "bathroom" | "dining_room" | "balcony" | "exterior" | "entrance" | "study" | "parking" | "garden" | "amenity" | "floor_plan" | "other";
+            /** Label */
+            label: string;
         };
         /**
          * RoomVastuAnalysis
@@ -15682,6 +17575,23 @@ export interface components {
          * @enum {string}
          */
         ScraperStatus: "running" | "success" | "partial" | "failed";
+        /**
+         * ScraperTriggerRequest
+         * @description Operator arguments for a manual scraper trigger.
+         *
+         *     Only ``rera_portal_scan`` reads these. It walks a range of HRERA portal ids and
+         *     refuses to run without an ``end_id``, so the range has to come from the
+         *     operator rather than from a default. Every other scraper ignores the body, and
+         *     an option a scraper does not accept is dropped rather than passed on.
+         */
+        ScraperTriggerRequest: {
+            /** Start Id */
+            start_id?: number | null;
+            /** End Id */
+            end_id?: number | null;
+            /** Delay Seconds */
+            delay_seconds?: number | null;
+        };
         /** ScraperTriggerResult */
         ScraperTriggerResult: {
             /** Message */
@@ -15872,6 +17782,58 @@ export interface components {
             /** Warnings */
             warnings?: string[];
         };
+        /** SpecificationResponse */
+        SpecificationResponse: {
+            /** Scope */
+            scope: string;
+            /** Unit Type */
+            unit_type: string;
+            /** Spec Key */
+            spec_key: string;
+            /** Spec Value */
+            spec_value?: string | null;
+        };
+        /** StageRequest */
+        StageRequest: {
+            /**
+             * Image
+             * @description Base64 of an empty-room photo, up to 5 MB decoded
+             */
+            image: string;
+            /** Mime Type */
+            mime_type?: ("image/jpeg" | "image/png" | "image/webp") | null;
+            /**
+             * Room Type
+             * @default living_room
+             * @enum {string}
+             */
+            room_type: "living_room" | "bedroom" | "dining_room" | "kitchen" | "study" | "balcony";
+            /**
+             * Style
+             * @default modern
+             * @enum {string}
+             */
+            style: "modern" | "minimalist" | "scandinavian" | "traditional_indian" | "contemporary";
+        };
+        /** StageResponse */
+        StageResponse: {
+            /**
+             * Image
+             * @description A JPEG data URL with the visible watermark
+             */
+            image: string;
+            /**
+             * Staged
+             * @default true
+             * @constant
+             */
+            staged: true;
+            /**
+             * Watermark
+             * @default Virtually staged
+             */
+            watermark: string;
+        };
         /**
          * StaircaseInfo
          * @description Information about staircase.
@@ -15881,6 +17843,14 @@ export interface components {
             direction: string;
             /** Type */
             type?: string | null;
+        };
+        /**
+         * StaleListingPauseResult
+         * @description How many flatmate/PG listings the maintenance job auto-paused.
+         */
+        StaleListingPauseResult: {
+            /** Paused */
+            paused: number;
         };
         /** StampDutyCalculationRequest */
         StampDutyCalculationRequest: {
@@ -15912,6 +17882,29 @@ export interface components {
             total_cost: number;
             /** Current Bank Rate */
             current_bank_rate?: number | null;
+        };
+        /** StatutoryApprovalResponse */
+        StatutoryApprovalResponse: {
+            /** Loi Number */
+            loi_number?: string | null;
+            /** Loi Date */
+            loi_date?: string | null;
+            /** Licence Number */
+            licence_number?: string | null;
+            /** Licence Date */
+            licence_date?: string | null;
+            /** Electric Load Kw */
+            electric_load_kw?: number | null;
+            /** Water Available */
+            water_available?: boolean | null;
+            /** Storm Water Available */
+            storm_water_available?: boolean | null;
+            /** Sewerage Available */
+            sewerage_available?: boolean | null;
+            /** Plan Approvals */
+            plan_approvals?: {
+                [key: string]: unknown;
+            } | null;
         };
         /**
          * StitchResult
@@ -16149,6 +18142,8 @@ export interface components {
         Tour: {
             /** Id */
             id: string;
+            /** Property Id */
+            property_id?: number | null;
             /** Title */
             title: string;
             /** Description */
@@ -16293,6 +18288,11 @@ export interface components {
             /** @default private */
             visibility: components["schemas"]["TourVisibility"];
             settings?: components["schemas"]["TourSettings"] | null;
+            /**
+             * Property Id
+             * @description Listing this tour shows. The caller must own it.
+             */
+            property_id?: number | null;
         };
         /**
          * TourEventPayload
@@ -16457,6 +18457,11 @@ export interface components {
             settings?: components["schemas"]["TourSettings"] | null;
             /** Thumbnail Url */
             thumbnail_url?: string | null;
+            /**
+             * Property Id
+             * @description Listing this tour shows. null unlinks it.
+             */
+            property_id?: number | null;
         };
         /**
          * TourVisibility
@@ -16478,6 +18483,8 @@ export interface components {
         TourWithScenes: {
             /** Id */
             id: string;
+            /** Property Id */
+            property_id?: number | null;
             /** Title */
             title: string;
             /** Description */
@@ -16534,7 +18541,7 @@ export interface components {
              * Type Key
              * @enum {string}
              */
-            type_key: "booking_confirmed" | "payment_failed" | "document_approved" | "chat_message" | "password_changed" | "security_alert" | "app_update" | "policy_update" | "promotion_generic" | "discount_offer" | "win_back" | "upsell_suggestion" | "onboarding_nudge" | "visit_reminder" | "property_recommendation" | "daily_digest" | "flatmate_new_message" | "flatmate_new_match" | "flatmate_listing_approved" | "flatmate_listing_rejected" | "flatmate_account_suspended" | "flatmate_account_warned" | "flatmate_report_actioned" | "flatmate_report_dismissed" | "flatmate_visit_scheduled" | "flatmate_visit_confirmed" | "admin_broadcast";
+            type_key: "booking_confirmed" | "payment_failed" | "document_approved" | "chat_message" | "password_changed" | "security_alert" | "app_update" | "policy_update" | "promotion_generic" | "discount_offer" | "win_back" | "upsell_suggestion" | "onboarding_nudge" | "visit_reminder" | "property_recommendation" | "daily_digest" | "flatmate_new_message" | "flatmate_new_match" | "flatmate_listing_approved" | "flatmate_listing_rejected" | "flatmate_account_suspended" | "flatmate_account_warned" | "flatmate_report_actioned" | "flatmate_report_dismissed" | "flatmate_visit_scheduled" | "flatmate_visit_confirmed" | "auction_alert_match" | "watchlist_price_change" | "watchlist_stage_change" | "watchlist_possession_change" | "watchlist_new_filing" | "admin_broadcast";
             /** Title */
             title: string;
             /** Body */
@@ -16545,6 +18552,29 @@ export interface components {
             } | null;
             /** Deep Link */
             deep_link?: string | null;
+        };
+        /** UnitConfigResponse */
+        UnitConfigResponse: {
+            /** Ordinal */
+            ordinal: number;
+            /** Unit Type */
+            unit_type: string;
+            /** Carpet Area Sqm */
+            carpet_area_sqm?: number | null;
+            /** Built Up Area Sqm */
+            built_up_area_sqm?: number | null;
+            /** Super Built Up Area Sqm */
+            super_built_up_area_sqm?: number | null;
+            /** Carpet Efficiency */
+            carpet_efficiency?: number | null;
+            /** Units */
+            units?: number | null;
+            /** Towers */
+            towers?: number | null;
+            /** Parkings */
+            parkings?: number | null;
+            /** Price */
+            price?: number | null;
         };
         /**
          * UnmatchPairRequest
@@ -17171,6 +19201,39 @@ export interface components {
             /** Follow Up Date */
             follow_up_date?: string | null;
         };
+        /**
+         * WatchlistItemCreate
+         * @description Watchlist body. Unknown keys fail with 422.
+         */
+        WatchlistItemCreate: {
+            /** Project Id */
+            project_id: number;
+            /** Notes */
+            notes?: string | null;
+            /** Alert Prefs */
+            alert_prefs?: {
+                [key: string]: boolean;
+            } | null;
+        };
+        /** WatchlistItemResponse */
+        WatchlistItemResponse: {
+            /** Id */
+            id: number;
+            /** Project Id */
+            project_id: number;
+            /** Notes */
+            notes?: string | null;
+            /** Alert Prefs */
+            alert_prefs?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            project?: components["schemas"]["ProjectSummaryResponse"] | null;
+        };
         /** WidgetFrame */
         WidgetFrame: {
             /**
@@ -17213,6 +19276,7 @@ export interface components {
             slug: string;
             /** Source Url */
             source_url?: string | null;
+            provenance?: components["schemas"]["DataHubProvenanceSummary"] | null;
             /**
              * Created At
              * Format: date-time
@@ -17377,6 +19441,358 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ValidationErrorEnvelope"];
+                };
+            };
+            /** @description Error. Every non-2xx response has this body. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    content_manifest_api_v1_content_manifest_get: {
+        parameters: {
+            query?: {
+                entity_type?: ("locality" | "property") | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentManifest"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorEnvelope"];
+                };
+            };
+            /** @description Error. Every non-2xx response has this body. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    get_content_api_v1_content__entity_type___slug__get: {
+        parameters: {
+            query?: {
+                locale?: "en" | "hi";
+            };
+            header?: never;
+            path: {
+                entity_type: "locality" | "property";
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentBlockOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorEnvelope"];
+                };
+            };
+            /** @description Error. Every non-2xx response has this body. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    run_content_api_v1_admin_content_run_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-cron-secret"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContentRunRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentRunResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorEnvelope"];
+                };
+            };
+            /** @description Error. Every non-2xx response has this body. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    run_market_digest_api_v1_admin_content_market_digest_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-cron-secret"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarketDigestResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorEnvelope"];
+                };
+            };
+            /** @description Error. Every non-2xx response has this body. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    review_list_api_v1_admin_content_review_get: {
+        parameters: {
+            query?: {
+                review_status?: string | null;
+                entity_type?: ("locality" | "property") | null;
+                locale?: ("en" | "hi") | null;
+                /** @description Opaque pagination cursor from a prior response's next_cursor. */
+                cursor?: string | null;
+                /** @description Max items to return (1-100). */
+                limit?: number;
+                /** @description If true, include a total count (extra COUNT query). */
+                include_total?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPage_ContentReviewItem_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorEnvelope"];
+                };
+            };
+            /** @description Error. Every non-2xx response has this body. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    update_status_api_v1_admin_content__block_id__status_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                block_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContentStatusUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentReviewItem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorEnvelope"];
+                };
+            };
+            /** @description Error. Every non-2xx response has this body. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    og_card_api_v1_og__kind___slug__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: string;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Redirect to the share card image */
+            302: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorEnvelope"];
+                };
+            };
+            /** @description Error. Every non-2xx response has this body. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    run_imagery_api_v1_admin_imagery_run_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-cron-secret"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImageryRunRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImageryRunResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorEnvelope"];
+                };
+            };
+            /** @description The image provider is rate limited. See Retry-After. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImageryRunResult"];
                 };
             };
             /** @description Error. Every non-2xx response has this body. */
@@ -18283,6 +20699,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminUser"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorEnvelope"];
+                };
+            };
+            /** @description Error. Every non-2xx response has this body. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    nl_property_search_api_v1_properties_nl_search_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NLSearchRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NLSearchResponse"];
                 };
             };
             /** @description Validation Error */
@@ -24627,6 +27085,46 @@ export interface operations {
             };
         };
     };
+    pause_stale_listings_api_v1_flatmates_maintenance_pause_stale_listings_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-cron-secret"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaleListingPauseResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorEnvelope"];
+                };
+            };
+            /** @description Error. Every non-2xx response has this body. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     devices_register_api_v1_notifications_devices_register_post: {
         parameters: {
             query?: never;
@@ -27651,6 +30149,48 @@ export interface operations {
             };
         };
     };
+    stage_room_api_v1_design_studio_stage_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StageRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StageResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorEnvelope"];
+                };
+            };
+            /** @description Error. Every non-2xx response has this body. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     analyze_floor_plan_api_v1_vastu_analyze_post: {
         parameters: {
             query?: never;
@@ -29768,6 +32308,55 @@ export interface operations {
             };
         };
     };
+    list_ai_jobs_api_v1_ai_jobs_get: {
+        parameters: {
+            query?: {
+                /** @description Filter by tour */
+                tour_id?: string | null;
+                /** @description Filter by job status */
+                status?: components["schemas"]["AIJobStatus"] | null;
+                /** @description Opaque pagination cursor from a prior response's next_cursor. */
+                cursor?: string | null;
+                /** @description Max items to return (1-100). */
+                limit?: number;
+                /** @description If true, include a total count (extra COUNT query). */
+                include_total?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPage_AIJobBase_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorEnvelope"];
+                };
+            };
+            /** @description Error. Every non-2xx response has this body. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     get_ai_job_api_v1_ai_jobs__job_id__get: {
         parameters: {
             query?: never;
@@ -29835,6 +32424,90 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorEnvelope"];
+                };
+            };
+            /** @description Error. Every non-2xx response has this body. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    listing_draft_api_v1_ai_listing_draft_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ListingDraftRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListingDraftResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorEnvelope"];
+                };
+            };
+            /** @description Error. Every non-2xx response has this body. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    legal_draft_api_v1_ai_legal_draft_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RentAgreementDraft"] | components["schemas"]["LegalNoticeDraft"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LegalDraftResponse"];
                 };
             };
             /** @description Validation Error */
@@ -30477,6 +33150,15 @@ export interface operations {
                     "application/json": components["schemas"]["ValidationErrorEnvelope"];
                 };
             };
+            /** @description HRERA surface turned off by configuration */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
             /** @description Error. Every non-2xx response has this body. */
             default: {
                 headers: {
@@ -30515,6 +33197,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ValidationErrorEnvelope"];
+                };
+            };
+            /** @description HRERA surface turned off by configuration */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
             /** @description Error. Every non-2xx response has this body. */
@@ -30566,6 +33257,15 @@ export interface operations {
                     "application/json": components["schemas"]["ValidationErrorEnvelope"];
                 };
             };
+            /** @description HRERA surface turned off by configuration */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
             /** @description Error. Every non-2xx response has this body. */
             default: {
                 headers: {
@@ -30604,6 +33304,837 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ValidationErrorEnvelope"];
+                };
+            };
+            /** @description HRERA surface turned off by configuration */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Error. Every non-2xx response has this body. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    list_projects_api_v1_data_hub_projects_get: {
+        parameters: {
+            query?: {
+                /** @description Exact district match */
+                district?: string | null;
+                /** @description Filed lifecycle stage */
+                stage?: components["schemas"]["ProjectStage"] | null;
+                developer_slug?: string | null;
+                /** @description Search project name or developer */
+                q?: string | null;
+                /** @description Minimum total units */
+                min_units?: number | null;
+                /** @description Maximum total units */
+                max_units?: number | null;
+                /** @description Opaque pagination cursor from a prior response's next_cursor. */
+                cursor?: string | null;
+                /** @description Max items to return (1-100). */
+                limit?: number;
+                /** @description If true, include a total count (extra COUNT query). */
+                include_total?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPage_ProjectSummaryResponse_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorEnvelope"];
+                };
+            };
+            /** @description HRERA surface turned off by configuration */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Error. Every non-2xx response has this body. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    get_project_api_v1_data_hub_projects__slug__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorEnvelope"];
+                };
+            };
+            /** @description HRERA surface turned off by configuration */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Error. Every non-2xx response has this body. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    list_nearby_projects_api_v1_data_hub_projects__slug__nearby_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectSummaryResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorEnvelope"];
+                };
+            };
+            /** @description HRERA surface turned off by configuration */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Error. Every non-2xx response has this body. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    list_project_price_history_api_v1_data_hub_projects__slug__price_history_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PricePointResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorEnvelope"];
+                };
+            };
+            /** @description HRERA surface turned off by configuration */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Error. Every non-2xx response has this body. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    list_project_documents_api_v1_data_hub_projects__slug__documents_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectDocumentResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorEnvelope"];
+                };
+            };
+            /** @description HRERA surface turned off by configuration */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Error. Every non-2xx response has this body. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    get_project_faq_api_v1_data_hub_projects__slug__faq_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectFaqResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorEnvelope"];
+                };
+            };
+            /** @description HRERA surface turned off by configuration */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Error. Every non-2xx response has this body. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    list_developers_api_v1_data_hub_developers_get: {
+        parameters: {
+            query?: {
+                /** @description Search developer name */
+                q?: string | null;
+                /** @description Sort by developer name or by total trust score */
+                order_by?: "name" | "score";
+                /** @description Opaque pagination cursor from a prior response's next_cursor. */
+                cursor?: string | null;
+                /** @description Max items to return (1-100). */
+                limit?: number;
+                /** @description If true, include a total count (extra COUNT query). */
+                include_total?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CursorPage_DeveloperSummaryResponse_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorEnvelope"];
+                };
+            };
+            /** @description HRERA surface turned off by configuration */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Error. Every non-2xx response has this body. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    get_developer_api_v1_data_hub_developers__slug__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeveloperDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorEnvelope"];
+                };
+            };
+            /** @description HRERA surface turned off by configuration */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Error. Every non-2xx response has this body. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    get_developer_score_api_v1_data_hub_developers__slug__score_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeveloperScoreResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorEnvelope"];
+                };
+            };
+            /** @description HRERA surface turned off by configuration */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Error. Every non-2xx response has this body. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    list_micro_markets_api_v1_data_hub_micro_markets_get: {
+        parameters: {
+            query?: {
+                /** @description Filter to one city */
+                city?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MicroMarketResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorEnvelope"];
+                };
+            };
+            /** @description HRERA surface turned off by configuration */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Error. Every non-2xx response has this body. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    get_micro_market_api_v1_data_hub_micro_markets__city___slug__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                city: string;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MicroMarketDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorEnvelope"];
+                };
+            };
+            /** @description HRERA surface turned off by configuration */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Error. Every non-2xx response has this body. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    list_market_pulse_api_v1_data_hub_market_pulse_get: {
+        parameters: {
+            query?: {
+                /** @description Filter to one city */
+                city?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarketPulseResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorEnvelope"];
+                };
+            };
+            /** @description HRERA surface turned off by configuration */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Error. Every non-2xx response has this body. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    list_map_projects_api_v1_data_hub_map_projects_get: {
+        parameters: {
+            query: {
+                min_lat: number;
+                max_lat: number;
+                min_lng: number;
+                max_lng: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectMapPointResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorEnvelope"];
+                };
+            };
+            /** @description HRERA surface turned off by configuration */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Error. Every non-2xx response has this body. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    list_watchlist_items_api_v1_data_hub_watchlist_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WatchlistItemResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorEnvelope"];
+                };
+            };
+            /** @description HRERA surface turned off by configuration */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Error. Every non-2xx response has this body. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    add_watchlist_item_api_v1_data_hub_watchlist_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WatchlistItemCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WatchlistItemResponse"];
+                };
+            };
+            /** @description The per-user watchlist ceiling is reached */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorEnvelope"];
+                };
+            };
+            /** @description HRERA surface turned off by configuration */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Error. Every non-2xx response has this body. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    delete_watchlist_item_api_v1_data_hub_watchlist__project_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorEnvelope"];
+                };
+            };
+            /** @description HRERA surface turned off by configuration */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
             /** @description Error. Every non-2xx response has this body. */
@@ -31348,7 +34879,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ScraperTriggerRequest"] | null;
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -31366,6 +34901,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ValidationErrorEnvelope"];
+                };
+            };
+            /** @description HRERA surface turned off by configuration */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
             /** @description Error. Every non-2xx response has this body. */
