@@ -1,3 +1,4 @@
+import { recordSession } from "../customerTouch";
 import { apiClient } from "@/lib/api";
 import type { AuthMethod } from "@/lib/lastAuthMethod";
 import type { Schemas } from "./schema";
@@ -93,15 +94,17 @@ export type AuthStateResponse = Schemas["AuthGateState"];
  *
  * @param app the app slug whose onboarding to check (defaults to "flatmates").
  */
-export function getAuthState(
+export async function getAuthState(
   app: Schemas["AppKey"] = "flatmates",
   signal?: AbortSignal
 ): Promise<AuthStateResponse> {
-  return apiClient.request<AuthStateResponse>({
+  const state = await apiClient.request<AuthStateResponse>({
     method: "GET",
     path: "/users/me/auth-state",
     query: { app },
     auth: true,
     signal,
   });
+  recordSession(tags => apiClient.request({method:"POST",path:"/customers/events",auth:true,body:{...tags,kind:"Session",platform:"web",product:"Flatmates"}}));
+  return state;
 }

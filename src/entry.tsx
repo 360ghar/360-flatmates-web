@@ -1,3 +1,4 @@
+import { captureLanding } from './lib/customerTouch';
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { RouterProvider } from "react-router/dom";
@@ -6,6 +7,7 @@ import { router } from "@/app/router";
 import { validateEnv } from "./lib/env";
 import { debug } from "./lib/debug";
 import "./styles/globals.css";
+captureLanding();
 
 // ── Global error handlers ──────────────────────────────────────────────────
 // Catch errors that happen outside React's render cycle (module init, event
