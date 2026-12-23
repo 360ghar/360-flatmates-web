@@ -87,7 +87,7 @@ it('retains the original campaign across a reload with an external referrer', ()
     expect(sessionStorage.getItem(key)).toBe(pending);
     sessionStorage.removeItem(key);
     captureLanding();
-    expect(sessionStorage.getItem(key)).toBeNull();
+    expect(JSON.parse(sessionStorage.getItem(key)!).tags).toEqual({landing:'discover',source:'Unknown'});
     vi.stubGlobal('location', {href:'https://example.org/discover?utm_campaign=spring'});
     captureLanding();
     expect(JSON.parse(sessionStorage.getItem(key)!).tags.campaign).toBe('spring');
@@ -95,5 +95,25 @@ it('retains the original campaign across a reload with an external referrer', ()
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();
     clearSessionTouch();
+  }
+});
+
+it('expires delivery state without requiring another sign in', async () => {
+  vi.useFakeTimers();
+  vi.stubEnv('PROD', true);
+  vi.stubGlobal('crypto', { subtle: { digest: async (_name: string, bytes: Uint8Array) => bytes } });
+  try {
+    await recordSession('first', async () => undefined);
+    const key = 'customer-attribution-v1';
+    expect(sessionStorage.getItem(key+'-scope')).toBeTruthy();
+    vi.advanceTimersByTime(1800001);
+    for (const suffix of ['-sent','-scope','-campaign']) {
+      expect(sessionStorage.getItem(key+suffix)).toBeNull();
+    }
+  } finally {
+    clearSessionTouch();
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    vi.useRealTimers();
   }
 });
