@@ -70,7 +70,7 @@ it('recognizes external arrivals without explicit campaign tags', () => {
 });
 
 it('drops seven-digit numbers and sentences from campaign labels', () => {
-  const url = new URL('https://example.org/?ref=555-1234&utm_content=Alice+Smith+needs+a+room');
+  const url = new URL('https://example.org/?ref=555-1234&utm_campaign=ad5551234&utm_content=Alice+Smith+needs+a+room');
   expect(landing(url, '')).toEqual({landing: 'Home',source: 'Unknown'});
 });
 
@@ -85,6 +85,9 @@ it('retains the original campaign across a reload with an external referrer', ()
     vi.stubGlobal('location', {href:'https://example.org/discover'});
     captureLanding();
     expect(sessionStorage.getItem(key)).toBe(pending);
+    sessionStorage.removeItem(key);
+    captureLanding();
+    expect(sessionStorage.getItem(key)).toBeNull();
     vi.stubGlobal('location', {href:'https://example.org/discover?utm_campaign=spring'});
     captureLanding();
     expect(JSON.parse(sessionStorage.getItem(key)!).tags.campaign).toBe('spring');
