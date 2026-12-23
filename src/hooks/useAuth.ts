@@ -102,14 +102,14 @@ function initAuthSubscription() {
 
   const supabase = getSupabaseBrowserClient();
   const sessionRevision = authSessionLifecycle.revision;
-  let reported: string | undefined;
+  let reportAccount: string | undefined;
   const report = (session: Session | null) => {
-    if (!session || reported === session.user.id) return;
-    if (reported) clearSessionTouch();
-    reported = session.user.id;
+    if (!session) return;
+    if (reportAccount && reportAccount !== session.user.id) clearSessionTouch();
+    reportAccount = session.user.id;
     // Let the Supabase auth listener release its lock before fetching a token.
     setTimeout(() => {
-      if (reported === session.user.id && authStore.getState().session?.user.id === reported) reportSession();
+      if (reportAccount === session.user.id && authStore.getState().session?.user.id === reportAccount) reportSession();
     }, 0);
   };
 
@@ -157,7 +157,7 @@ function initAuthSubscription() {
   supabase.auth.onAuthStateChange(
     (event: string, newSession: Session | null) => {
       if (event === "SIGNED_OUT") {
-        reported = undefined;
+        reportAccount = undefined;
         clearSessionTouch();
         authSessionLifecycle.signedOut();
       }

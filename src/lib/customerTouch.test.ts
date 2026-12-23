@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { landing, isAuthReturn, hasAttribution } from './customerTouch';
+import { describe, expect, it, vi } from 'vitest';
+import { landing, isAuthReturn, hasAttribution, recordSession, clearSessionTouch } from './customerTouch';
 
 describe('campaign attribution', () => {
   it('records the route family without the listing identifier', () => {
@@ -37,4 +37,26 @@ it('accepts login landing campaigns and discards free-text search terms', () => 
 it('distinguishes a campaign without a source from ordinary internal navigation', () => {
   expect(hasAttribution(landing(new URL('https://example.org/?utm_campaign=winter'), ''))).toBe(true);
   expect(hasAttribution(landing(new URL('https://example.org/search'), ''))).toBe(false);
+});
+
+it('retains a failed touch, suppresses concurrent requests and commits only on success', async () => {
+  vi.stubEnv('PROD', true);
+  const key = 'customer-attribution-v1';
+  try {
+    sessionStorage.setItem(key, JSON.stringify({tags: {source: 'ads'}, expires: Date.now() + 60000}));
+    const send = vi.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValue(undefined);
+    const first = recordSession(send);
+    await recordSession(send);
+    await first;
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(sessionStorage.getItem(key)).toBeTruthy();
+    await recordSession(send);
+    expect(send).toHaveBeenLastCalledWith({source: 'ads'});
+    expect(sessionStorage.getItem(key)).toBeNull();
+    await recordSession(send);
+    expect(send).toHaveBeenCalledTimes(2);
+  } finally {
+    clearSessionTouch();
+    vi.unstubAllEnvs();
+  }
 });
