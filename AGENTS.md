@@ -184,3 +184,5 @@ Every page that fetches data must handle all three async states: **loading**, **
 - **AGENTS.md** (`CLAUDE.md` is a symlink to it) must be updated whenever project structure, conventions, architecture, key commands, or design-system references change.
 - **DESIGN.md** is the single source of truth for UI tokens. Visual changes must update it in the same commit.
 - Before finalizing any change, verify these files still accurately describe the codebase.
+
+The entry point captures campaign labels via `src/lib/customerTouch.ts`. The authentication subscription submits the pending session on account restoration or sign-in using the shared API client. Keep measurement optional, respect browser privacy signals, and exclude raw URLs, OAuth parameters and contact data.

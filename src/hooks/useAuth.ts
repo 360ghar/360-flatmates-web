@@ -1,3 +1,4 @@
+import { clearSessionTouch } from "@/lib/customerTouch";
 import { useCallback, useEffect, useMemo } from "react";
 import { useStore } from "zustand";
 import { getSupabaseBrowserClient, signOutBrowserSession } from "@/lib/supabase/client";
@@ -6,6 +7,7 @@ import { authStore } from "@/lib/stores/auth-store";
 import {
   checkIdentifierStatus as checkIdentifierStatusApi,
   reportLastMethod,
+  reportSession,
   type IdentifierStatus,
 } from "@/lib/api/auth";
 import {
@@ -100,6 +102,19 @@ function initAuthSubscription() {
 
   const supabase = getSupabaseBrowserClient();
   const sessionRevision = authSessionLifecycle.revision;
+  let reportAccount: string | undefined;
+  const report = (session: Session | null) => {
+    if (!session) return;
+    if (reportAccount && reportAccount !== session.user.id) clearSessionTouch();
+    reportAccount = session.user.id;
+    // Let the Supabase auth listener release its lock before fetching a token.
+    setTimeout(() => {
+      const active = authStore.getState().session;
+      if (active?.access_token && active.user.id === session.user.id && reportAccount === session.user.id) {
+        reportSession(active.user.id, active.access_token);
+      }
+    }, 0);
+  };
 
   // Safety timeout: force loading to false after 5s even if getSession hangs
   const timeout = setTimeout(() => {
@@ -133,6 +148,7 @@ function initAuthSubscription() {
         (import.meta.env.DEV ? getPlaywrightSession() : null);
 
       authStore.getState().setSession(testSession);
+      report(testSession);
       authStore.getState().setLoading(false);
     })
     .catch(() => {
@@ -143,11 +159,16 @@ function initAuthSubscription() {
   // Subscribe to auth state changes — single subscription for the entire app
   supabase.auth.onAuthStateChange(
     (event: string, newSession: Session | null) => {
-      if (event === "SIGNED_OUT") authSessionLifecycle.signedOut();
+      if (event === "SIGNED_OUT") {
+        reportAccount = undefined;
+        clearSessionTouch();
+        authSessionLifecycle.signedOut();
+      }
       if (newSession && authSessionLifecycle.signingOut) return;
       const currentSession =
         newSession ?? (import.meta.env.DEV ? getPlaywrightSession() : null);
       authStore.getState().setSession(currentSession);
+      report(currentSession);
       authStore.getState().setLoading(false);
     }
   );

@@ -40,6 +40,7 @@ const mockReportLastMethod = vi.fn();
 
 vi.mock("@/lib/api/auth", () => ({
   checkIdentifierStatus: (...args: unknown[]) => mockCheckIdentifierStatus(...args),
+  reportSession: vi.fn(),
   reportLastMethod: (...args: unknown[]) => mockReportLastMethod(...args)
 }));
 

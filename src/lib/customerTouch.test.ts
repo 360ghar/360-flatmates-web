@@ -1,0 +1,119 @@
+import { describe, expect, it, vi } from 'vitest';
+import { captureLanding, landing, isAuthReturn, hasAttribution, recordSession, clearSessionTouch } from './customerTouch';
+
+describe('campaign attribution', () => {
+  it('records the route family without the listing identifier', () => {
+    expect(landing(new URL('https://example.org/discover/124'), '').landing).toBe('discover');
+    expect(landing(new URL('https://example.org/cities/delhi'), '').landing).toBe('cities');
+  });
+  it('keeps campaign labels without retaining sensitive parameters or slugs', () => {
+    const url = new URL('https://360ghar.com/hi/property/123?utm_source=launch&utm_campaign=delhi&token=secret&ref=9999999999&utm_term=me@example.org');
+    expect(landing(url, '')).toEqual({ landing: 'property', source: 'launch', campaign: 'delhi' });
+  });
+
+  it('restricts referral signals to known channels', () => {
+    const url = new URL('https://360ghar.com/');
+    expect(landing(url, 'https://www.google.co.in/?q=private').source).toBe('google.co.in');
+    expect(landing(url, 'https://fakegoogle.co.in/').source).toBe('External');
+    expect(landing(url, 'https://360ghar.com/account').source).toBe('Unknown');
+  });
+});
+
+it('recognizes OAuth and token callbacks', () => {
+  for (const path of ['/auth/callback', '/?code=abc', '/#access_token=secret']) {
+    expect(isAuthReturn(new URL('https://example.org' + path))).toBe(true);
+  }
+});
+it('discards formatted phone numbers', () => {
+  expect(landing(new URL('https://example.org/?ref=%2B91-98765-43210'), '')).not.toHaveProperty('referral');
+});
+
+it('accepts login landing campaigns and discards free-text search terms', () => {
+  const login = new URL('https://example.org/login?utm_source=instagram&utm_term=home+near+work');
+  expect(isAuthReturn(login)).toBe(false);
+  expect(landing(login, '')).toEqual({ source: 'instagram', landing: 'login' });
+});
+
+it('distinguishes a campaign without a source from ordinary internal navigation', () => {
+  expect(hasAttribution(landing(new URL('https://example.org/?utm_campaign=winter'), ''))).toBe(true);
+  expect(hasAttribution(landing(new URL('https://example.org/search'), ''))).toBe(false);
+});
+
+it('retains a failed touch, suppresses concurrent requests and commits only on success', async () => {
+  vi.stubEnv('PROD', true);
+  const key = 'customer-attribution-v1';
+  try {
+    sessionStorage.setItem(key, JSON.stringify({tags: {source: 'ads'}, expires: Date.now() + 60000}));
+    const send = vi.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValue(undefined);
+    vi.stubGlobal('crypto', { subtle: { digest: async (_name: string, bytes: Uint8Array) => bytes } });
+    const first = recordSession('first',send);
+    await recordSession('first',send);
+    await first;
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(sessionStorage.getItem(key)).toBeTruthy();
+    await recordSession('first',send);
+    expect(send).toHaveBeenLastCalledWith({source: 'ads'});
+    expect(sessionStorage.getItem(key)).toBeNull();
+    await recordSession('first',send);
+    expect(send).toHaveBeenCalledTimes(2);
+  } finally {
+    clearSessionTouch();
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  }
+});
+
+it('recognizes external arrivals without explicit campaign tags', () => {
+  const page = new URL('https://example.org/property/123');
+  expect(hasAttribution(landing(page, 'https://www.google.com/'))).toBe(true);
+  expect(hasAttribution(landing(page, 'https://example.org/search'))).toBe(false);
+});
+
+it('drops seven-digit numbers and sentences from campaign labels', () => {
+  const url = new URL('https://example.org/?ref=555-1234&utm_campaign=ad5551234&utm_content=Alice+Smith+needs+a+room');
+  expect(landing(url, '')).toEqual({landing: 'Home',source: 'Unknown'});
+});
+
+it('retains the original campaign across a reload with an external referrer', () => {
+  vi.stubEnv('PROD', true);
+  const key = 'customer-attribution-v1';
+  const pending = JSON.stringify({tags:{source:'ads',campaign:'winter'},expires:Date.now()+60000});
+  try {
+    sessionStorage.setItem(key,pending);
+    vi.stubGlobal('performance', {getEntriesByType: () => [{type:'reload'}]});
+    vi.stubGlobal('document', {referrer:'https://www.google.com/'});
+    vi.stubGlobal('location', {href:'https://example.org/discover'});
+    captureLanding();
+    expect(sessionStorage.getItem(key)).toBe(pending);
+    sessionStorage.removeItem(key);
+    captureLanding();
+    expect(JSON.parse(sessionStorage.getItem(key)!).tags).toEqual({landing:'discover',source:'Unknown'});
+    vi.stubGlobal('location', {href:'https://example.org/discover?utm_campaign=spring'});
+    captureLanding();
+    expect(JSON.parse(sessionStorage.getItem(key)!).tags.campaign).toBe('spring');
+  } finally {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    clearSessionTouch();
+  }
+});
+
+it('expires delivery state without requiring another sign in', async () => {
+  vi.useFakeTimers();
+  vi.stubEnv('PROD', true);
+  vi.stubGlobal('crypto', { subtle: { digest: async (_name: string, bytes: Uint8Array) => bytes } });
+  try {
+    await recordSession('first', async () => undefined);
+    const key = 'customer-attribution-v1';
+    expect(sessionStorage.getItem(key+'-scope')).toBeTruthy();
+    vi.advanceTimersByTime(1800001);
+    for (const suffix of ['-sent','-scope','-campaign']) {
+      expect(sessionStorage.getItem(key+suffix)).toBeNull();
+    }
+  } finally {
+    clearSessionTouch();
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    vi.useRealTimers();
+  }
+});
