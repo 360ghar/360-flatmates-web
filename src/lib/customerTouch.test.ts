@@ -60,3 +60,9 @@ it('retains a failed touch, suppresses concurrent requests and commits only on s
     vi.unstubAllEnvs();
   }
 });
+
+it('recognizes external arrivals without explicit campaign tags', () => {
+  const page = new URL('https://example.org/property/123');
+  expect(hasAttribution(landing(page, 'https://www.google.com/'))).toBe(true);
+  expect(hasAttribution(landing(page, 'https://example.org/search'))).toBe(false);
+});
