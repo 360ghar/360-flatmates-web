@@ -105,6 +105,10 @@ export async function getAuthState(
     auth: true,
     signal,
   });
-  recordSession(tags => apiClient.request({method:"POST",path:"/customers/events",auth:true,body:{...tags,kind:"Session",platform:"web",product:"Flatmates"}}));
+
   return state;
+}
+
+export function reportSession() {
+  recordSession(tags => apiClient.request({method:"POST",path:"/customers/events",auth:true,body:{...tags,kind:"Session",platform:"web",product:"Flatmates"}}));
 }

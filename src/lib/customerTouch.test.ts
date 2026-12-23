@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { landing, isAuthReturn } from './customerTouch';
 
 describe('campaign attribution', () => {
+  it('records the route family without the listing identifier', () => {
+    expect(landing(new URL('https://example.org/discover/124'), '').landing).toBe('discover');
+    expect(landing(new URL('https://example.org/cities/delhi'), '').landing).toBe('cities');
+  });
   it('keeps campaign labels without retaining sensitive parameters or slugs', () => {
     const url = new URL('https://360ghar.com/hi/property/123?utm_source=launch&utm_campaign=delhi&token=secret&ref=9999999999&utm_term=me@example.org');
     expect(landing(url, '')).toEqual({ landing: 'property', source: 'launch', campaign: 'delhi' });
