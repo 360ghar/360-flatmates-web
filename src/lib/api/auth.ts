@@ -109,6 +109,11 @@ export async function getAuthState(
   return state;
 }
 
-export function reportSession() {
-  void recordSession(tags => apiClient.request({method:"POST",path:"/customers/events",auth:true,body:{...tags,kind:"Session",platform:"web",product:"Flatmates"}}));
+export function reportSession(account: string, token: string) {
+  // Pin the initiating bearer. A telemetry rejection must never refresh or end a session.
+  void recordSession(account, tags => apiClient.request({
+    method: "POST", path: "/customers/events", auth: false,
+    headers: { Authorization: "Bearer " + token },
+    body: { ...tags, kind: "Session", platform: "web", product: "Flatmates" },
+  }));
 }

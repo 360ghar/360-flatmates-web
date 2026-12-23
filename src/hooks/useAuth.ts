@@ -109,7 +109,10 @@ function initAuthSubscription() {
     reportAccount = session.user.id;
     // Let the Supabase auth listener release its lock before fetching a token.
     setTimeout(() => {
-      if (reportAccount === session.user.id && authStore.getState().session?.user.id === reportAccount) reportSession();
+      const active = authStore.getState().session;
+      if (active?.access_token && active.user.id === session.user.id && reportAccount === session.user.id) {
+        reportSession(active.user.id, active.access_token);
+      }
     }, 0);
   };
 
