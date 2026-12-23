@@ -159,7 +159,8 @@ export async function recordSession(account: string, send: (tags: Attribution) =
       sessionStorage.removeItem(key);
       return;
     }
-    const attemptKey = account + ':' + signature;
+    const attemptKey = (owner ?? await scope(0)) + ':' + signature;
+    if (start !== epoch) return;
     if (pending?.signature === attemptKey) return;
     const attempt = { signature: attemptKey };
     pending = attempt;
