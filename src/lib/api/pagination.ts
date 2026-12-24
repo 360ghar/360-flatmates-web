@@ -3,10 +3,10 @@ import type { CursorPage } from "./common.types";
 /** Largest `limit` the backend accepts on a list route. */
 export const MAX_PAGE_LIMIT = 100;
 
-/** Thrown when a list still has rows after `maxPages`. `items` holds what was read. */
+/** Thrown on an incomplete list. `items` holds the rows already read. */
 export class ListTruncatedError<T> extends Error {
   constructor(readonly items: T[]) {
-    super(`List has more rows than the ${items.length} read`);
+    super(`Incomplete list after ${items.length} rows. The cursor was invalid, repeated or exceeded the page limit.`);
     this.name = "ListTruncatedError";
   }
 }
@@ -22,12 +22,19 @@ export async function fetchAllPages<T>(
   maxPages = 50
 ): Promise<T[]> {
   const items: T[] = [];
+  const seen = new Set<string>();
   let cursor: string | undefined;
-  for (let page = 0; page < maxPages; page += 1) {
+  const pageCap = Number.isFinite(maxPages) ? Math.trunc(maxPages) : 50;
+  for (let page = 0; page < pageCap; page += 1) {
     const result = await request(cursor);
     items.push(...result.items);
-    if (!result.has_more || !result.next_cursor) return items;
-    cursor = result.next_cursor;
+    if (result.has_more === false) return items;
+    const next = result.next_cursor;
+    if (result.has_more !== true || typeof next !== "string" || !next.trim() || seen.has(next)) {
+      throw new ListTruncatedError(items);
+    }
+    seen.add(next);
+    cursor = next;
   }
   throw new ListTruncatedError(items);
 }
