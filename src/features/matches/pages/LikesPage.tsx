@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { useIsMounted } from "@/hooks/useIsMounted";
 import { useNavigate } from "react-router";
-import { useIncomingLikesInfinite, useMatches, useUnmatchMutation } from "@/features/matches/hooks/useMatches";
+import { useIncomingLikesInfinite } from "@/features/matches/hooks/useMatches";
 import { useSwipeAction } from "@/features/swipe/hooks/useSwipes";
 import { profileToProfileGridCardProps } from "@/features/matches/lib/adapters";
+import { MatchesGrid } from "@/features/matches/components/MatchesGrid";
 import { PeopleGrid } from "@/features/matches/components/PeopleGrid";
 import { Page, PageHeader } from "@/components/ui/Layout";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
-import { useCreateConversation } from "@/features/chat/hooks/useConversations";
 import { uiStore } from "@/lib/stores/ui-store";
 import { userMessage } from "@/lib/api/errors";
 
@@ -16,11 +16,8 @@ type Tab = "likes" | "matches";
 export function LikesPage() {
   const [tab, setTab] = useState<Tab>("likes");
   const likesQuery = useIncomingLikesInfinite();
-  const matchesQuery = useMatches();
   const navigate = useNavigate();
   const swipeAction = useSwipeAction();
-  const unmatch = useUnmatchMutation();
-  const createConversation = useCreateConversation();
   const mounted = useIsMounted();
 
   return (
@@ -70,35 +67,7 @@ export function LikesPage() {
           }
         />
       ) : (
-        <PeopleGrid
-          query={matchesQuery}
-          emptyTitle="No matches yet"
-          emptyDescription="Like someone who liked you, and you match."
-          ctaLabel="Chat"
-          getPeerId={(match) => String(match.peer.id)}
-          getProfileProps={(match) => profileToProfileGridCardProps(match.peer)}
-          onCta={(match) =>
-            // mutateAsync: per-call callbacks only run for the latest call, so two quick clicks
-            // would lose the first conversation's navigation.
-            createConversation.mutateAsync({ match_id: match.id, peer_user_id: match.peer.id }).then(
-              // Open the conversation with this match, not the inbox (W22).
-              (conversation) => {
-                if (mounted.current) navigate(`/chats/${conversation.id}`);
-              },
-              (err) => {
-                // A late answer must not pull the user back after they left this page.
-                if (!mounted.current) return;
-                uiStore.getState().pushToast({
-                  type: "error",
-                  title: "Could not open the chat",
-                  description: userMessage(err)
-                });
-                navigate("/chats");
-              }
-            )
-          }
-          onUnmatch={(match) => unmatch.mutate(match.id)}
-        />
+        <MatchesGrid />
       )}
     </Page>
   );

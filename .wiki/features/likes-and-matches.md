@@ -9,7 +9,7 @@ Likes and matches are the two inboxes that follow the swipe deck. Likes shows th
 Both pages are thin wrappers around a shared `PeopleGrid` component:
 
 - **Likes** (`src/features/matches/pages/LikesPage.tsx`) calls `useIncomingLikesInfinite()` and passes a "Match" CTA label. The empty state reads "No likes yet" with "Likes show up here as soon as someone likes your profile."
-- **Matches** (`src/features/matches/pages/MatchesPage.tsx`) calls `useMatches()` and passes a "Chat" CTA label. The empty state reads "No matches yet" with "Like someone who liked you, and you match."
+- **Matches** (`src/features/matches/components/MatchesGrid.tsx`, shown by `MatchesPage` and by the Matches tab of `LikesPage`) calls `useMatches()` and passes a "Chat" CTA label. The empty state reads "No matches yet" with "Like someone who liked you, and you match."
 
 Each page hands the query and a `getProfileProps` adapter to `PeopleGrid` (`src/features/matches/components/PeopleGrid.tsx`), which handles loading skeletons, error retry, empty states, and the responsive grid. Both inboxes map their `peer` through `profileToProfileGridCardProps` so the cards render identically regardless of source. The only differences are the page title, subtitle, CTA label, and empty-state copy.
 
@@ -66,7 +66,8 @@ For the product definition of likes, super-likes, matches, and unmatch semantics
 | File | Purpose |
 | --- | --- |
 | `src/features/matches/pages/LikesPage.tsx` | Likes inbox, wraps `PeopleGrid` with `useIncomingLikesInfinite` |
-| `src/features/matches/pages/MatchesPage.tsx` | Matches inbox, wraps `PeopleGrid` with `useMatches` |
+| `src/features/matches/pages/MatchesPage.tsx` | Matches page, wraps `MatchesGrid` |
+| `src/features/matches/components/MatchesGrid.tsx` | Match cards with chat and unmatch, wraps `PeopleGrid` with `useMatches` |
 | `src/features/matches/hooks/useMatches.ts` | `useIncomingLikesInfinite`, `useMatches`, `useUnmatchMutation` |
 | `src/features/chat/components/MatchContextCard.tsx` | Expandable listing-context row for listing-originated matches |
 | `src/hooks/useFlatmatesRealtime.ts` | Supabase Broadcast subscription, `new_match` invalidation of the matches query |
