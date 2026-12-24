@@ -3,8 +3,9 @@ import { SeoHelmet, SITE_URL } from "@/lib/seo";
 import { LoginSocialButtons } from "@/features/auth/components/LoginSocialButtons";
 import { LoginIdentifierField } from "@/features/auth/components/LoginIdentifierField";
 import { LoginPasswordStep } from "@/features/auth/components/LoginPasswordStep";
-import { LoginOtpStep } from "@/features/auth/components/LoginOtpStep";
-import { LoginSetPasswordStep } from "@/features/auth/components/LoginSetPasswordStep";
+import { OtpStep } from "@/features/auth/components/OtpStep";
+import { SetPasswordStep } from "@/features/auth/components/SetPasswordStep";
+import { maskIdentifier } from "@/lib/lastAuthMethod";
 import { useLoginPageForm } from "@/features/auth/hooks/useLoginPageForm";
 
 export function LoginPage() {
@@ -82,12 +83,11 @@ export function LoginPage() {
 
       {/* Step 2b — OTP verification */}
       {loginForm.step === "otp" && (
-        <LoginOtpStep
+        <OtpStep
+          label="Verification code"
+          submitLabel={loginForm.mustSetPassword ? "Verify & continue" : "Verify"}
           otp={loginForm.otp}
-          mustSetPassword={loginForm.mustSetPassword}
-          channel={channel}
-          resolvedIdentifier={resolvedIdentifier}
-          identifier={loginForm.identifier}
+          identifier={resolvedIdentifier}
           submitting={submitting}
           resendTimer={resendTimer}
           resending={resending}
@@ -102,16 +102,33 @@ export function LoginPage() {
           (OTP verified or backend-gated), so login completes only once a
           valid password is set. */}
       {loginForm.step === "set-password" && (
-        <LoginSetPasswordStep
-          password={loginForm.password}
-          confirmPassword={loginForm.confirmPassword}
-          resolvedIdentifier={resolvedIdentifier}
-          submitting={submitting}
-          onPasswordChange={(value) => dispatchLoginForm({ type: "setPassword", value })}
-          onConfirmPasswordChange={(value) => dispatchLoginForm({ type: "setConfirmPassword", value })}
-          onSubmit={handleSetPassword}
-          onUseDifferentIdentifier={handleUseDifferentIdentifier}
-        />
+        <>
+          <p className="mt-2 text-body-md text-ink-2">
+            Set a password to secure your account and finish signing in.
+          </p>
+          <p className="mt-1 text-caption text-ink-3">
+            For <span className="font-semibold text-ink-2">{maskIdentifier(resolvedIdentifier)}</span>
+          </p>
+          <SetPasswordStep
+            passwordLabel="Create password"
+            submitLabel="Set password & continue"
+            password={loginForm.password}
+            confirmPassword={loginForm.confirmPassword}
+            submitting={submitting}
+            onPasswordChange={(value) => dispatchLoginForm({ type: "setPassword", value })}
+            onConfirmPasswordChange={(value) => dispatchLoginForm({ type: "setConfirmPassword", value })}
+            onSubmit={handleSetPassword}
+          />
+          <button
+            type="button"
+            onClick={handleUseDifferentIdentifier}
+            className="mt-3 block w-full rounded-cut-md py-2 text-center text-caption text-ink-3 hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60"
+            disabled={submitting}
+            aria-label="Use a different identifier"
+          >
+            Use a different identifier
+          </button>
+        </>
       )}
 
       <p className="mt-6 text-center text-caption text-ink-3">

@@ -12,14 +12,15 @@ import { uiStore } from "@/lib/stores/ui-store";
 import { identifierError, resolveIdentifier } from "@/features/auth/lib/identifier";
 import { PASSWORD_POLICY_ERROR_TEXT } from "@/features/auth/lib/password-policy";
 import { checkIdentifierStatus } from "@/lib/api/auth";
+import { toAppError } from "@/lib/api/errors";
 import {
   mapSupabaseAuthError,
   NO_ACCOUNT_FOUND_MESSAGE,
   IDENTIFIER_STATUS_UNAVAILABLE_MESSAGE,
 } from "@/lib/authErrors";
 import { ForgotPasswordRequestStep } from "@/features/auth/components/ForgotPasswordRequestStep";
-import { ForgotPasswordOtpStep } from "@/features/auth/components/ForgotPasswordOtpStep";
-import { ForgotPasswordSetPasswordStep } from "@/features/auth/components/ForgotPasswordSetPasswordStep";
+import { OtpStep } from "@/features/auth/components/OtpStep";
+import { SetPasswordStep } from "@/features/auth/components/SetPasswordStep";
 
 /**
  * Password reset — 6-digit OTP for BOTH channels (decision 1).
@@ -104,39 +105,10 @@ export function ForgotPasswordPage() {
       try {
         status = await checkIdentifierStatus(target);
       } catch (err: unknown) {
-        // Prefer the dedicated copy for network/5xx so users don't see a
-        // generic Supabase mapping when the status endpoint itself is down.
-        // Do NOT treat every error without a status as network (would hide
-        // real 4xx / validation messages).
-        const statusCode =
-          err && typeof err === "object" && "status" in err
-            ? Number((err as { status?: number }).status)
-            : undefined;
-        const appType =
-          err &&
-          typeof err === "object" &&
-          "appError" in err &&
-          err.appError &&
-          typeof err.appError === "object" &&
-          "type" in (err.appError as object)
-            ? String((err.appError as { type?: string }).type)
-            : undefined;
-        const msg = err instanceof Error ? err.message.toLowerCase() : "";
-        const isNetworkOrServer =
-          appType === "network" ||
-          appType === "timeout" ||
-          appType === "server" ||
-          (statusCode !== undefined &&
-            (statusCode === 0 || statusCode >= 500)) ||
-          msg.includes("network") ||
-          msg.includes("failed to fetch") ||
-          msg.includes("timeout") ||
-          msg.includes("econnrefused") ||
-          msg.includes("unavailable");
+        // The status endpoint being down gets its own copy; a 4xx keeps its message.
+        const unreachable = ["network", "timeout", "server"].includes(toAppError(err).type);
         setError(
-          isNetworkOrServer
-            ? IDENTIFIER_STATUS_UNAVAILABLE_MESSAGE
-            : mapSupabaseAuthError(err, "forgot_password")
+          unreachable ? IDENTIFIER_STATUS_UNAVAILABLE_MESSAGE : mapSupabaseAuthError(err, "forgot_password")
         );
         return;
       }
@@ -265,7 +237,9 @@ export function ForgotPasswordPage() {
 
       {/* Step 2 — verify OTP (both channels) */}
       {step === "verify" && (
-        <ForgotPasswordOtpStep
+        <OtpStep
+          label="OTP"
+          submitLabel="Verify"
           identifier={identifier}
           otp={otp}
           onOtpChange={setOtp}
@@ -284,9 +258,11 @@ export function ForgotPasswordPage() {
 
       {/* Step 3 — set new password (both channels) */}
       {step === "new-password" && (
-        <ForgotPasswordSetPasswordStep
-          newPassword={newPassword}
-          onNewPasswordChange={setNewPassword}
+        <SetPasswordStep
+          passwordLabel="New password"
+          submitLabel="Reset Password"
+          password={newPassword}
+          onPasswordChange={setNewPassword}
           confirmPassword={confirmPassword}
           onConfirmPasswordChange={setConfirmPassword}
           submitting={submitting}

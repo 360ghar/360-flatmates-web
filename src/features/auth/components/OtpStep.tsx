@@ -1,32 +1,39 @@
-import type { useResendTimer } from "@/features/auth/hooks/useResendTimer";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { ResendOtp } from "./ResendOtp";
 import { maskIdentifier } from "@/lib/lastAuthMethod";
+import { ResendOtp } from "./ResendOtp";
+import type { UseResendTimerReturn } from "@/features/auth/hooks/useResendTimer";
 
 const EXPECTED_OTP_LENGTH = 6;
 
-export function ForgotPasswordOtpStep({
-  identifier,
-  otp,
-  onOtpChange,
-  submitting,
-  resending,
-  resendTimer,
-  onResend,
-  onBack,
-  onSubmit
-}: {
-  identifier: string;
+interface OtpStepProps {
+  label: string;
+  submitLabel: string;
   otp: string;
-  onOtpChange: (value: string) => void;
+  /** Where the code went. Shown masked. */
+  identifier: string;
   submitting: boolean;
+  resendTimer: UseResendTimerReturn;
   resending: boolean;
-  resendTimer: ReturnType<typeof useResendTimer>;
-  onResend: () => void;
+  onOtpChange: (value: string) => void;
   onBack: () => void;
   onSubmit: () => void;
-}) {
+  onResend: () => void;
+}
+
+export function OtpStep({
+  label,
+  submitLabel,
+  otp,
+  identifier,
+  submitting,
+  resendTimer,
+  resending,
+  onOtpChange,
+  onBack,
+  onSubmit,
+  onResend,
+}: OtpStepProps) {
   return (
     <form
       onSubmit={(e) => {
@@ -35,7 +42,7 @@ export function ForgotPasswordOtpStep({
       }}
     >
       <Input
-        label="OTP"
+        label={label}
         placeholder={`${EXPECTED_OTP_LENGTH}-digit code`}
         type="text"
         inputMode="numeric"
@@ -43,12 +50,11 @@ export function ForgotPasswordOtpStep({
         maxLength={EXPECTED_OTP_LENGTH}
         value={otp}
         onChange={(e) => onOtpChange(e.target.value.replace(/\D/g, "").slice(0, EXPECTED_OTP_LENGTH))}
-        className="mt-5"
+        className="mt-4"
         autoFocus
         helperText={`Sent to ${maskIdentifier(identifier)}`}
       />
-      <ResendOtp timer={resendTimer} onResend={onResend} loading={resending} />
-      <div className="mt-5 flex gap-3">
+      <div className="mt-4 flex gap-3">
         <Button type="button" variant="secondary" onClick={onBack}>
           Back
         </Button>
@@ -56,11 +62,12 @@ export function ForgotPasswordOtpStep({
           type="submit"
           className="flex-1"
           loading={submitting}
-          disabled={!otp || otp.length < EXPECTED_OTP_LENGTH}
+          disabled={otp.length < EXPECTED_OTP_LENGTH}
         >
-          Verify
+          {submitLabel}
         </Button>
       </div>
+      <ResendOtp timer={resendTimer} onResend={onResend} loading={resending} />
     </form>
   );
 }

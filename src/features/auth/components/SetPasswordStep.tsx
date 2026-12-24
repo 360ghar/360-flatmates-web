@@ -1,29 +1,28 @@
 import { Button } from "@/components/ui/Button";
 import { PasswordInput } from "@/components/ui/PasswordInput";
-import { maskIdentifier } from "@/lib/lastAuthMethod";
 import { PASSWORD_POLICY_HELPER_TEXT } from "@/features/auth/lib/password-policy";
 
-interface LoginSetPasswordStepProps {
+interface SetPasswordStepProps {
+  passwordLabel: string;
+  submitLabel: string;
   password: string;
   confirmPassword: string;
-  resolvedIdentifier: string;
   submitting: boolean;
   onPasswordChange: (value: string) => void;
   onConfirmPasswordChange: (value: string) => void;
   onSubmit: () => void;
-  onUseDifferentIdentifier: () => void;
 }
 
-export function LoginSetPasswordStep({
+export function SetPasswordStep({
+  passwordLabel,
+  submitLabel,
   password,
   confirmPassword,
-  resolvedIdentifier,
   submitting,
   onPasswordChange,
   onConfirmPasswordChange,
   onSubmit,
-  onUseDifferentIdentifier,
-}: LoginSetPasswordStepProps) {
+}: SetPasswordStepProps) {
   return (
     <form
       onSubmit={(e) => {
@@ -31,14 +30,8 @@ export function LoginSetPasswordStep({
         onSubmit();
       }}
     >
-      <p className="mt-2 text-body-md text-ink-2">
-        Set a password to secure your account and finish signing in.
-      </p>
-      <p className="mt-1 text-caption text-ink-3">
-        For <span className="font-semibold text-ink-2">{maskIdentifier(resolvedIdentifier)}</span>
-      </p>
       <PasswordInput
-        label="Create password"
+        label={passwordLabel}
         placeholder="Min 8 characters"
         autoComplete="new-password"
         value={password}
@@ -62,17 +55,8 @@ export function LoginSetPasswordStep({
         loading={submitting}
         disabled={!password || !confirmPassword}
       >
-        Set password &amp; continue
+        {submitLabel}
       </Button>
-      <button
-        type="button"
-        onClick={onUseDifferentIdentifier}
-        className="mt-3 block w-full rounded-cut-md py-2 text-center text-caption text-ink-3 hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60"
-        disabled={submitting}
-        aria-label="Use a different identifier"
-      >
-        Use a different identifier
-      </button>
     </form>
   );
 }

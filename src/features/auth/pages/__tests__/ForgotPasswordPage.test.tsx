@@ -47,6 +47,7 @@ vi.mock("@/hooks/useAuth", () => ({
   }),
 }));
 
+import { ApiClientError } from "@/lib/api/errors";
 import { ForgotPasswordPage } from "@/features/auth/pages/ForgotPasswordPage";
 
 const VALID_PASSWORD = "Password1!";
@@ -186,5 +187,15 @@ describe("ForgotPasswordPage identifier format", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent(message);
     expect(mockCheckIdentifierStatus).not.toHaveBeenCalled();
+  });
+
+  it("says the server cannot be reached when the status check is down", async () => {
+    mockCheckIdentifierStatus.mockRejectedValue(new ApiClientError({ type: "server", message: "boom" }, 503));
+    render(<ForgotPasswordPage />);
+    fireEvent.change(screen.getByLabelText(/phone or email/i), { target: { value: "9876543210" } });
+    fireEvent.click(screen.getByRole("button", { name: /send otp/i }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(/can't reach the server/i);
+    expect(mockSignInWithPhone).not.toHaveBeenCalled();
   });
 });
