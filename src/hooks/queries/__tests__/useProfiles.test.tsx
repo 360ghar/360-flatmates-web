@@ -11,7 +11,6 @@ vi.mock("@/lib/api", () => ({
 import {
   useMyProfile,
   useProfile,
-  usePeers,
   useUpdateProfile
 } from "@/hooks/queries/useProfiles";
 import type { FlatmatesProfile } from "@/lib/api/types";
@@ -143,54 +142,6 @@ describe("useProfiles hooks", () => {
         wrapper: createWrapper()
       });
       await waitFor(() => expect(mockRequest).toHaveBeenCalled());
-    });
-  });
-
-  describe("usePeers(filters)", () => {
-    it("uses query key ['profiles', 'peers', filters]", async () => {
-      const mockPeers = [
-        { id: 202, full_name: "Aditi", mode: "open_to_both", onboarding_completed: true }
-      ];
-      mockRequest.mockResolvedValue({
-        items: mockPeers,
-        next_cursor: null,
-        has_more: false,
-        limit: 20,
-        total: 1
-      });
-
-      const filters = { city: "Bangalore" };
-      const queryClient = new QueryClient({
-        defaultOptions: { queries: { retry: false } }
-      });
-      const wrapper = ({ children }: { children: React.ReactNode }) => (
-        <QueryClientProvider client={queryClient}>
-          {children}
-        </QueryClientProvider>
-      );
-
-      renderHook(() => usePeers(filters), { wrapper });
-      await waitFor(() => expect(mockRequest).toHaveBeenCalled());
-
-      const cache = queryClient.getQueryData(["profiles", "peers", filters]);
-      expect(cache).toEqual(mockPeers);
-    });
-
-    it("sends filters as query params", async () => {
-      mockRequest.mockResolvedValue({
-        items: [],
-        next_cursor: null,
-        has_more: false,
-        limit: 20
-      });
-
-      const filters = { city: "Bangalore", budget_max: 30000 };
-      renderHook(() => usePeers(filters), { wrapper: createWrapper() });
-
-      await waitFor(() => expect(mockRequest).toHaveBeenCalled());
-      const call = mockRequest.mock.calls[0][0];
-      expect(call.path).toBe("/flatmates/profiles");
-      expect(call.query).toEqual(filters);
     });
   });
 

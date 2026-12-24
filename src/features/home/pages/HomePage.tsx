@@ -2,7 +2,7 @@ import { userMessage } from "@/lib/api/errors";
 import { useEffect, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { useBootstrap } from "@/hooks/queries/useBootstrap";
-import { useMyProfile, usePeers } from "@/hooks/queries/useProfiles";
+import { useMyProfile } from "@/hooks/queries/useProfiles";
 import { useWebSearch } from "@/features/listings/hooks/useSearch";
 import { useSwipeDeck } from "@/features/swipe/hooks/useSwipes";
 import { searchStore } from "@/lib/stores/search-store";
@@ -72,16 +72,13 @@ export function HomePage() {
   const { data: newListingsData, isLoading: propertiesLoading, error: propertiesError } = useWebSearch(
     newListingsFilters
   );
-  const peersFilters = profile?.city ? { city: profile.city, limit: 8 } : { limit: 8 };
-  const { data: recommendedPeers, isLoading: peersLoading, error: peersError } = usePeers(peersFilters);
   const swipeFilters = profile?.city ? { city: profile.city, limit: 8 } : { limit: 8 };
   const { data: swipeDeckProfiles, isLoading: swipeLoading, error: swipeError } = useSwipeDeck(swipeFilters);
 
   const listings = (newListingsData?.results ?? []).filter((r) => r.owner_id !== profile?.id);
-  const nearbyPeers = recommendedPeers ?? [];
   const recommended = swipeDeckProfiles ?? [];
 
-  const anyLoading = bootstrapLoading || propertiesLoading || peersLoading || swipeLoading;
+  const anyLoading = bootstrapLoading || propertiesLoading || swipeLoading;
 
   useEffect(() => {
     const currentCity = searchStore.getState().filters.city;
@@ -166,19 +163,6 @@ export function HomePage() {
                 scene="house"
                 title={propertiesError ? "Could not load listings" : "No new listings"}
                 description={propertiesError ? userMessage(propertiesError) : "Nothing new in your area yet."}
-              />
-            )}
-          </FeedSection>
-
-          <FeedSection title="Flatmates near you" actionLabel="See all" onAction={() => navigate("/swipe")}>
-            {nearbyPeers.length > 0 ? (
-              nearbyPeers.slice(0, 4).map(peerCard)
-            ) : (
-              <EmptyState
-                className="w-full"
-                scene="magnifier"
-                title={peersError ? "Could not load flatmates" : "No flatmates nearby"}
-                description={peersError ? userMessage(peersError) : "Widen your search area to find more."}
               />
             )}
           </FeedSection>

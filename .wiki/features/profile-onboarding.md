@@ -137,7 +137,6 @@ All profile data flows through TanStack Query hooks in `src/hooks/queries/usePro
 | --- | --- | --- | --- |
 | `useMyProfile()` | `GET /flatmates/profile` | `["profile", "me"]` | The signed-in user's full profile |
 | `useProfile(id)` | `GET /flatmates/profiles/{id}` | `["profiles", id]` | A peer's public profile |
-| `usePeers(filters)` | `GET /flatmates/profiles` | `["profiles", "peers", filters]` | The discovery grid |
 | `useUpdateProfile()` | `PATCH /flatmates/profile` | seeds + invalidates `["profile", "me"]` | Edit profile, wizard completion, mode selection |
 | `useCreateProfile()` | `POST /flatmates/profile` | invalidates `["profile", "me"]` | First-profile creation from the wizard |
 | `useDeleteAccount()` | `DELETE /users/me` | `queryClient.clear()` | Account deletion |
@@ -165,6 +164,6 @@ For the page-by-page spec of the profile, edit, onboarding, and verification scr
 | `src/components/molecules/ProfileDetailsCard.tsx` | Deprecated detail/lifestyle tab wrapper |
 | `src/features/matches/components/ProfileGridCard.tsx` | Compact grid card with match ring and CTA |
 | `src/features/onboarding/store.ts` | Persisted onboarding draft store with step navigation |
-| `src/hooks/queries/useProfiles.ts` | `useMyProfile`, `useProfile`, `usePeers`, `useUpdateProfile`, `useCreateProfile`, `useDeleteAccount` |
+| `src/hooks/queries/useProfiles.ts` | `useMyProfile`, `useProfile`, `useUpdateProfile`, `useCreateProfile`, `useDeleteAccount` |
 | `src/lib/schemas/profile.ts` | `flatmatesProfileSchema`, `flatmatesProfileUpdateSchema`, `flatmatesPeerSchema` |
 | `src/lib/schemas/onboarding.ts` | `onboardingDraftSchema`, `completedOnboardingSchema`, draft storage key |

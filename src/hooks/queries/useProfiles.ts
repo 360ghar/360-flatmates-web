@@ -9,10 +9,7 @@ import type {
   FlatmatesPeer,
   FlatmatesProfile,
   FlatmatesProfileUpdate,
-  PeerCursorPage,
-  PeerFilters,
 } from "@/lib/api/types";
-import type { QueryValue } from "@/lib/api/client";
 import { flatmatesProfileSchema } from "@/lib/schemas/profile";
 import { authStageOptions } from "@/hooks/queries/useAuthStage";
 
@@ -43,23 +40,6 @@ export function profileOptions(id: number) {
   });
 }
 
-export function peerProfilesOptions(filters?: PeerFilters) {
-  return queryOptions({
-    queryKey: ["profiles", "peers", filters],
-    queryFn: async () => {
-      const response = await apiClient.request<PeerCursorPage>({
-        method: "GET",
-        path: "/flatmates/profiles",
-        query: (filters ?? {}) as Record<string, QueryValue>
-      });
-      // Defense-in-depth against envelope shape drift (see RCA for the
-      // notifications `h?.filter is not a function` regression). The previous
-      // `response.items || []` only handled undefined, not a truthy non-array.
-      return Array.isArray(response?.items) ? response.items : [];
-    }
-  });
-}
-
 export function useMyProfile() {
   return useQuery(myProfileOptions);
 }
@@ -68,9 +48,6 @@ export function useProfile(id: number) {
   return useQuery(profileOptions(id));
 }
 
-export function usePeers(filters?: PeerFilters) {
-  return useQuery(peerProfilesOptions(filters));
-}
 export function useUpdateProfile() {
   const queryClient = useQueryClient();
 

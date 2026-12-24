@@ -49,7 +49,6 @@ function HomeFeedBones() {
 const HOME_FEED_SKELETON_SECTIONS: Array<{ key: string; card: "profile" | "listing" }> = [
   { key: "recommended", card: "profile" },
   { key: "listings", card: "listing" },
-  { key: "nearby", card: "profile" },
 ];
 
 /**

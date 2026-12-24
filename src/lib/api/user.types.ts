@@ -33,18 +33,6 @@ export type ProfileViewEventOut = Schemas["ProfileViewEventOut"];
 export type ReportCreate = Schemas["ReportCreate"];
 export type ReportOut = Schemas["ReportOut"];
 
-/** Declared query keys of `GET /flatmates/profiles`. `move_in` is a free string. */
-export interface PeerFilters {
-  city?: string;
-  budget_min?: number;
-  budget_max?: number;
-  move_in?: string;
-  age_min?: number;
-  age_max?: number;
-  limit?: number;
-  cursor?: string;
-}
-
 export type SocietyTagVoteCreate = Schemas["SocietyTagVoteCreate"];
 export type SocietyTagVoteOut = Schemas["SocietyTagVoteOut"];
 
