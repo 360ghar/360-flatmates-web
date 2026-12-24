@@ -45,6 +45,7 @@ export default {
             active: boolean;
             status: string;
             title: string;
+            meta_title?: string;
             slug: string;
             excerpt?: string;
             meta_description?: string;
@@ -72,7 +73,7 @@ export default {
               "<title data-prerender>360 Flatmates</title>",
               () =>
                 "<title data-prerender>" +
-                title +
+                escape(data.meta_title ?? data.title) +
                 ' | 360 Flatmates</title><meta data-prerender name="description" content="' +
                 description +
                 '"><link data-prerender rel="canonical" href="' +

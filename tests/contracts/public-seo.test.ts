@@ -114,17 +114,21 @@ it("discards partial snapshots and accepts an empty catalog", async () => {
 });
 
 it("previews only published API blog posts", async () => {
-  const post = { active: true, status: "published", title: "Rent & bills", slug: "rent-bills" };
+  const post = { active: true, status: "published", meta_title: "Rent <guide>", title: "Rent & bills", slug: "rent-bills" };
   vi.stubGlobal(
     "fetch",
     vi
       .fn()
       .mockResolvedValueOnce(Response.json(post))
+      .mockResolvedValueOnce(Response.json({ ...post, active: false }))
       .mockResolvedValueOnce(Response.json({ ...post, status: "draft" })),
   );
   const page = await serve("/blog/rent-bills");
   expect(page.status).toBe(200);
   expect(page.headers.has("X-Robots-Tag")).toBe(false);
-  expect(await page.text()).toContain("<h1>Rent &amp; bills</h1>");
+  const html = await page.text();
+  expect(html).toContain("<title data-prerender>Rent &lt;guide&gt; | 360 Flatmates</title>");
+  expect(html).toContain("<h1>Rent &amp; bills</h1>");
+  expect((await serve("/blog/inactive")).status).toBe(404);
   expect((await serve("/blog/draft")).status).toBe(404);
 });
