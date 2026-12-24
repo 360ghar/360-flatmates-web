@@ -131,7 +131,10 @@ describe("auth stage", () => {
     renderApp("/profile/edit");
     const save = await screen.findByText("save");
 
-    getAuthState.mockResolvedValue(stage("active"));
+    // Late, so a save that does not wait for the new stage is sent back to the edit page.
+    getAuthState.mockImplementation(
+      () => new Promise((resolve) => setTimeout(() => resolve(stage("active")), 100))
+    );
     await act(async () => save.click());
 
     expect(await screen.findByText("profile page")).toBeInTheDocument();
