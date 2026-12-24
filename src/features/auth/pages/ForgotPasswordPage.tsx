@@ -9,7 +9,7 @@ import { StepProgress } from "@/components/ui/StepProgress";
 import { PASSWORD_REGEX } from "@/lib/schemas/common";
 import { authStore } from "@/lib/stores/auth-store";
 import { uiStore } from "@/lib/stores/ui-store";
-import { normalizePhone } from "@/lib/redirect";
+import { identifierError, resolveIdentifier } from "@/features/auth/lib/identifier";
 import { PASSWORD_POLICY_ERROR_TEXT } from "@/features/auth/lib/password-policy";
 import { checkIdentifierStatus } from "@/lib/api/auth";
 import {
@@ -39,14 +39,8 @@ import { ForgotPasswordSetPasswordStep } from "@/features/auth/components/Forgot
  * unified through the same verify + set-password steps.
  */
 type ResetStep = "request" | "verify" | "new-password";
-type Channel = "phone" | "email";
 
 const STEP_LABELS = ["Enter identifier", "Enter OTP", "New password"];
-
-/** Detect whether the input looks like an email (contains @) or a phone number. */
-function detectChannel(value: string): Channel {
-  return value.trim().includes("@") ? "email" : "phone";
-}
 
 export function ForgotPasswordPage() {
   const navigate = useNavigate();
@@ -74,7 +68,7 @@ export function ForgotPasswordPage() {
   const resendTimer = useResendTimer(30);
 
   // Channel is derived from the single identifier field.
-  const channel: Channel = detectChannel(input);
+  const { channel, value: target } = resolveIdentifier(input);
 
   // SMS OTP autofill (Android Chrome) — only on the verify step for phone.
   useWebOtp(step === "verify" && channel === "phone", setOtp);
@@ -90,20 +84,21 @@ export function ForgotPasswordPage() {
 
   /** Send the reset OTP for an already-resolved identifier. Never creates an account. */
   const sendResetOtp = useCallback(
-    async (target: string) => {
-      if (detectChannel(target) === "phone") {
-        await signInWithPhone(target, false);
+    async (to: string) => {
+      if (channel === "phone") {
+        await signInWithPhone(to, false);
       } else {
-        await signInWithEmailOtp(target, false);
+        await signInWithEmailOtp(to, false);
       }
     },
-    [signInWithPhone, signInWithEmailOtp]
+    [channel, signInWithPhone, signInWithEmailOtp]
   );
 
   const handleRequest = useCallback(async () => {
-    setError(null);
+    const formatError = identifierError(input);
+    setError(formatError);
+    if (formatError) return;
     setSubmitting(true);
-    const target = channel === "phone" ? normalizePhone(input) : input.trim();
     try {
       let status;
       try {
@@ -158,7 +153,7 @@ export function ForgotPasswordPage() {
     } finally {
       setSubmitting(false);
     }
-  }, [channel, input, sendResetOtp, resendTimer]);
+  }, [input, target, sendResetOtp, resendTimer]);
 
   const handleResendOtp = useCallback(async () => {
     setError(null);

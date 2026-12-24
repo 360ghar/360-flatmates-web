@@ -3,28 +3,17 @@ import { useNavigate, useSearchParams } from "react-router";
 import { useAuth } from "@/hooks/useAuth";
 import { useWebOtp } from "./useWebOtp";
 import { useResendTimer } from "./useResendTimer";
-import { detectIdentifierChannel } from "@/lib/api/auth";
 import { authStore } from "@/lib/stores/auth-store";
 import { getLastAuthMethod } from "@/lib/lastAuthMethod";
 import { PASSWORD_REGEX } from "@/lib/schemas/common";
-import { resolveRedirect, normalizePhone } from "@/lib/redirect";
+import { resolveRedirect } from "@/lib/redirect";
 import { PASSWORD_POLICY_ERROR_TEXT } from "@/features/auth/lib/password-policy";
+import { identifierError, resolveIdentifier } from "@/features/auth/lib/identifier";
 import { loginFormReducer, initLoginFormState } from "@/features/auth/lib/login-form-reducer";
 import {
   UNVERIFIED_ACCOUNT_MESSAGE,
   IDENTIFIER_STATUS_UNAVAILABLE_MESSAGE,
 } from "@/lib/authErrors";
-
-/**
- * Lightweight format gate so a malformed identifier never reaches the
- * `/auth/identifier-status` endpoint (which would 422 and force a generic
- * error). A pragmatic RFC-5322 subset is enough to catch typos like `"abc"`
- * — which `detectIdentifierChannel` currently classifies as "email" — and
- * to reject phone numbers that are clearly too short. Phone length is
- * checked against the digit count (≥ 10) to accept our `+91` default as
- * well as the raw 10-digit form.
- */
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function useLoginPageForm() {
   const navigate = useNavigate();
@@ -95,10 +84,7 @@ export function useLoginPageForm() {
     [searchParams]
   );
 
-  const channel = useMemo(
-    () => detectIdentifierChannel(loginForm.identifier),
-    [loginForm.identifier]
-  );
+  const { channel, value: resolvedIdentifier } = resolveIdentifier(loginForm.identifier);
 
   const lastMethod = useMemo(() => getLastAuthMethod(), []);
 
@@ -114,27 +100,13 @@ export function useLoginPageForm() {
     return () => authStore.getState().setMidAuthFlow(false);
   }, [loginForm.step]);
 
-  const resolvedIdentifier = useMemo(
-    () => (channel === "phone" ? normalizePhone(loginForm.identifier) : loginForm.identifier.trim()),
-    [channel, loginForm.identifier]
-  );
-
   const handleContinue = useCallback(async () => {
     setError(null);
 
-    // Format gate: never let a malformed identifier reach the backend. The
-    // `detectIdentifierChannel` helper is too permissive (e.g. `"abc"` classifies
-    // as email), so we validate against a stricter shape first.
-    if (channel === "email" && !EMAIL_RE.test(resolvedIdentifier)) {
-      setError("Please enter a valid email address.");
+    const formatError = identifierError(loginForm.identifier);
+    if (formatError) {
+      setError(formatError);
       return;
-    }
-    if (channel === "phone") {
-      const digits = resolvedIdentifier.replace(/\D/g, "");
-      if (digits.length < 10) {
-        setError("Please enter a valid phone number (at least 10 digits).");
-        return;
-      }
     }
 
     // Abort any in-flight identifier-status check so a stale response can't
@@ -196,6 +168,7 @@ export function useLoginPageForm() {
     }
   }, [
     checkIdentifierStatus,
+    loginForm.identifier,
     resolvedIdentifier,
     channel,
     signInWithPhone,

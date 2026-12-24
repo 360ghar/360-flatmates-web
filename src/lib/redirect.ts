@@ -1,4 +1,6 @@
 const COUNTRY_CODE = "+91";
+/** What `normalizePhone` gives for a complete number. */
+export const INDIAN_PHONE_RE = /^\+91\d{10}$/;
 
 export function resolveRedirect(raw: string | null): string {
   if (!raw) return "/home";
@@ -7,6 +9,7 @@ export function resolveRedirect(raw: string | null): string {
 }
 
 export function normalizePhone(raw: string): string {
-  const digits = raw.replace(/\D/g, "").replace(/^91/, "").slice(-10);
+  // Drop a prefix only in front of ten digits: a local number can start with 91 too.
+  const digits = raw.replace(/\D/g, "").replace(/^(?:0|(?:00)?91)(?=\d{10}$)/, "");
   return `${COUNTRY_CODE}${digits}`;
 }

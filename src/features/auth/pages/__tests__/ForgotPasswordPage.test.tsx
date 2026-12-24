@@ -172,3 +172,19 @@ describe("ForgotPasswordPage — OTP reset for both channels (decision 1)", () =
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 });
+
+describe("ForgotPasswordPage identifier format", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it.each([
+    ["abc", /valid email/i],
+    ["98765432", /valid 10-digit phone/i]
+  ])("rejects %s before asking the backend", async (typed, message) => {
+    render(<ForgotPasswordPage />);
+    fireEvent.change(screen.getByLabelText(/phone or email/i), { target: { value: typed } });
+    fireEvent.click(screen.getByRole("button", { name: /send otp/i }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(message);
+    expect(mockCheckIdentifierStatus).not.toHaveBeenCalled();
+  });
+});
