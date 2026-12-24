@@ -26,9 +26,6 @@ export type ProfileViewEventOut = Schemas["ProfileViewEventOut"];
 export type ReportCreate = Schemas["ReportCreate"];
 export type ReportOut = Schemas["ReportOut"];
 
-export type SocietyTagVoteCreate = Schemas["SocietyTagVoteCreate"];
-export type SocietyTagVoteOut = Schemas["SocietyTagVoteOut"];
-
 /** A row of `GET /flatmates/blocks`: the blocked user is a `PublicUserRef`. */
 export type BlockedUser = Schemas["BlockedUserOut"];
 /** Reply of `POST /flatmates/blocks` (201). */

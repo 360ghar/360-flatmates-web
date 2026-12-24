@@ -32,7 +32,7 @@ The spec tags every operation, and the tags cluster into eleven domain groups. T
 | Listings | `Listings` | `POST /properties`, `GET /properties` (search), `GET /properties/semantic-search`, `GET /properties/recommendations`, `GET /properties/me`, `GET /properties/{id}`, `PUT /properties/{id}`, `DELETE /properties/{id}` | `src/lib/api/property.types.ts` |
 | Notifications | `Notifications` | `GET /flatmates/notifications`, `PUT /flatmates/notifications/{id}`, `POST /notifications/devices/register`, `POST /notifications/devices/unregister` | `src/lib/api/notification.types.ts`, `src/lib/api/common.types.ts` (`RegisterDevicePayload`) |
 | Blocks and reports | `Blocks & Reports` | `GET /flatmates/blocks`, `POST /flatmates/blocks`, `DELETE /flatmates/blocks/{blocked_user_id}`, `POST /flatmates/reports` | `src/lib/api/user.types.ts` (`ReportCreate`, `ReportOut`) |
-| Interactions | `Interactions` | `POST /flatmates/profile-views`, `POST /flatmates/listings/{listing_id}/society-tags/votes` | `src/lib/api/user.types.ts` (`ProfileViewEventCreate`, `SocietyTagVoteCreate`) |
+| Interactions | `Interactions` | `POST /flatmates/profile-views` | `src/lib/api/user.types.ts` (`ProfileViewEventCreate`) |
 | Real-time | `Bootstrap` | No standalone stream endpoint. `GET /flatmates/bootstrap` returns `realtime`, and the client subscribes to the configured Supabase private Broadcast channel. See [Real-time](../features/real-time.md). | `src/lib/api/user.types.ts` (`FlatmatesRealtimeConfig`) |
 | Admin moderation | `Admin Moderation` | `GET /flatmates/moderation/listings`, `PUT /flatmates/moderation/listings/{id}`, `GET /flatmates/moderation/reports`, `PUT /flatmates/moderation/reports/{id}`, `POST /flatmates/moderation/prescreen/{id}` | `src/lib/api/admin.types.ts` |
 | Web discovery | `Web Discovery` | `GET /flatmates/web/search`, `GET /flatmates/web/map`, `GET /flatmates/web/stats`, `GET /flatmates/web/listings/{id}/share-card`, `GET /flatmates/web/listings/{id}/analytics`, `GET /flatmates/web/dashboard`, `GET /flatmates/web/compatibility/{user_id}` | `src/lib/api/search.types.ts`, `src/lib/api/property.types.ts`, `src/lib/api/match.types.ts` |
@@ -72,7 +72,7 @@ It exists for backward compatibility: older code imports domain types from `@/li
 
 ## How calls are made
 
-Every call is a TanStack Query hook in `src/hooks/queries/`. Each hook wraps `apiClient.request({ method, path, query, body })`, owns its query key, and returns typed data plus `isLoading`, `error`, and `refetch`. There is one hook file per domain (`useProfiles`, `useProperties`, `useConversations`, `useVisits`, `useSearch`, `useMatches`, `useNotifications`, `useAdmin`, `useSwipes`, `useBlocks`, `useReports`, `useCatalogs`, `useSocietyTags`, `useProfileViews`, `useMapView`, `useDashboard`, `useCompatibility`, `useShareCard`, `useBootstrap`). Server state is never mirrored into Zustand; see [Server state](../systems/server-state.md) for the cache contract and [data models](../reference/data-models.md) for the shapes themselves.
+Every call is a TanStack Query hook in `src/hooks/queries/`. Each hook wraps `apiClient.request({ method, path, query, body })`, owns its query key, and returns typed data plus `isLoading`, `error`, and `refetch`. There is one hook file per domain (`useProfiles`, `useProperties`, `useConversations`, `useVisits`, `useSearch`, `useMatches`, `useNotifications`, `useAdmin`, `useSwipes`, `useBlocks`, `useReports`, `useCatalogs`, `useProfileViews`, `useMapView`, `useDashboard`, `useCompatibility`, `useShareCard`, `useBootstrap`). Server state is never mirrored into Zustand; see [Server state](../systems/server-state.md) for the cache contract and [data models](../reference/data-models.md) for the shapes themselves.
 
 ## Public versus authenticated
 
@@ -98,7 +98,7 @@ The spec marks operations as `security: []` (public) or `security: [{ BearerAuth
 | `src/lib/api/auth.ts` | Auth-domain helpers: `checkIdentifierStatus`, `reportLastMethod`, `getAuthState` |
 | `src/lib/api/types.ts` | Barrel re-export of every domain type file for backward compatibility |
 | `src/lib/api/common.types.ts` | `CatalogEntry`, `CatalogsResponse`, `RegisterDevicePayload`, `ShareCardResponse` |
-| `src/lib/api/user.types.ts` | `User`, `FlatmatesProfile`, `FlatmatesPeer`, `FlatmatesBootstrap`, report and society-tag types |
+| `src/lib/api/user.types.ts` | `User`, `FlatmatesProfile`, `FlatmatesPeer`, `FlatmatesBootstrap`, report types |
 | `src/lib/api/property.types.ts` | `Property`, `PropertyCreate`, `PropertyUpdate`, dashboard and analytics shapes |
 | `src/lib/api/conversation.types.ts` | `ConversationSummary`, `MessageOut`, `MessageListResponse`, QnA state |
 | `src/lib/api/visit.types.ts` | `Visit`, `VisitCreate`, `VisitUpdate`, reschedule/cancel/complete payloads |

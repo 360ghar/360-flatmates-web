@@ -54,7 +54,7 @@ The scopes in use:
 | `swipes` | `useSwipes` | `["swipes", "deck", filters]` |
 | `compatibility` | `useCompatibility` | `["compatibility", peerId]` |
 | `conversations` | `useInfiniteConversations`, `useMessages` | `["conversations", id, "messages", page]` |
-| `visits` | `useVisits` | `["visits", filters]`, `["visits", id]` |
+| `visits` | `useInfiniteVisits` | `["visits", "infinite", filters]`, `["visits", id]` |
 | `notifications` | `useInfiniteNotifications` | `["notifications", "infinite", filters]` |
 | `dashboard` | `useDashboard` | `["dashboard", "stats"]`, `["dashboard", "analytics", propertyId, period]` |
 | `admin` | `useAdmin` | `["admin", "listings", filters]`, `["admin", "reports", filters]`, `["admin", "stats"]` |
@@ -70,11 +70,11 @@ Because invalidation uses prefix matching, `invalidateQueries({ queryKey: ["visi
 
 `src/hooks/queries/` re-exports every hook and the few types callers need (`AnalyticsPeriod`, `BlockedUser`, `ReverseGeocodeResult`). The hooks fall into three shapes:
 
-- **`useQuery` wrappers** for reads (`useMyProfile`, `useProperty`, `useWebSearch`, `useInfiniteConversations`, `useVisits`, `useInfiniteNotifications`, `useMatches`, `useDashboardStats`, `useAdminListings`, `useCities`, `useMapView`, `useShareCard`, `useCompatibility`).
+- **`useQuery` wrappers** for reads (`useMyProfile`, `useProperty`, `useWebSearch`, `useInfiniteConversations`, `useInfiniteVisits`, `useInfiniteNotifications`, `useMatches`, `useDashboardStats`, `useAdminListings`, `useCities`, `useMapView`, `useShareCard`, `useCompatibility`).
 - **`useInfiniteQuery` wrappers** for paginated feeds (`useInfiniteWebSearch`).
 - **`useMutation` wrappers** for writes, which is where the interesting patterns live (next section).
 
-Several hooks are fire-and-forget mutations that do not invalidate anything because they have no list to refresh: `useReportUserMutation`, `useRecordProfileView`, `useVoteSocietyTag`, `useReverseGeocode`.
+Several hooks are fire-and-forget mutations that do not invalidate anything because they have no list to refresh: `useReportUserMutation`, `useRecordProfileView`, `useReverseGeocode`.
 
 ## Optimistic updates with rollback
 
@@ -143,7 +143,6 @@ Real-time events arrive over the Supabase private Broadcast channel from `/flatm
 | `src/features/matches/hooks/useMatches.ts` | Matches, incoming likes, unmatch (cross-invalidates conversations) |
 | `src/hooks/queries/useReports.ts` | Fire-and-forget user report |
 | `src/features/profile/hooks/useProfileViews.ts` | Fire-and-forget profile-view recording |
-| `src/features/listings/hooks/useSocietyTags.ts` | Fire-and-forget society-tag vote |
 | `src/features/explore/hooks/useMapView.ts` | Map pins with `keepPreviousData` and signal-based cancellation |
 | `src/hooks/queries/useShareCard.ts` | Public share-card payload |
 | `src/features/onboarding/hooks/useReverseGeocode.ts` | Mutation wrapper over the Nominatim client |
