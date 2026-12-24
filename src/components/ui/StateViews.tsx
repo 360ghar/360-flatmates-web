@@ -78,7 +78,18 @@ export function InlineError({ className, ...props }: ErrorStateProps) {
   );
 }
 
+/** Keep working rows and their actions available while offering a list retry. */
+export function ListNotice({ children, onRetry }: { children: ReactNode; onRetry?: () => void }) {
+  return (
+    <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-hand bg-warning-soft px-4 py-2 text-body-sm text-warning-ink">
+      <span>{children}</span>
+      {onRetry && <Button size="compact" variant="tertiary" onClick={onRetry}>Try again</Button>}
+    </div>
+  );
+}
+
 export interface AsyncViewProps<T> {
+  partial?: boolean;
   data: T | null | undefined;
   isLoading?: boolean;
   error?: Error | null;
@@ -93,6 +104,7 @@ export interface AsyncViewProps<T> {
 export function AsyncView<T>({
   data,
   isLoading = false,
+  partial = false,
   error,
   loading,
   empty,
@@ -107,6 +119,15 @@ export function AsyncView<T>({
 
   if (error) {
     return <>{errorView ?? <ErrorState onRetry={onRetry} />}</>;
+  }
+
+  if (partial) {
+    return (
+      <>
+        <ListNotice onRetry={onRetry}>This list is incomplete.</ListNotice>
+        {data != null && !isEmpty?.(data) && children(data)}
+      </>
+    );
   }
 
   if (data === null || data === undefined || (isEmpty && isEmpty(data))) {

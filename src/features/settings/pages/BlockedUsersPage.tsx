@@ -1,3 +1,4 @@
+import { listForDisplay } from "@/lib/api/pagination";
 import { Compass } from "lucide-react";
 import { Page, PageHeader } from "@/components/ui/Layout";
 import { useNavigate } from "react-router";
@@ -15,7 +16,8 @@ import { PEER_NAME_FALLBACK } from "@/lib/api/peer-fields";
 
 export function BlockedUsersPage() {
   const navigate = useNavigate();
-  const { data: blockedUsers, isLoading, error, refetch } = useBlockedUsers();
+  const { data, isLoading, error: loadError, refetch } = useBlockedUsers();
+  const { data: blockedUsers, error, partial } = listForDisplay(data, loadError, (block) => block.id);
   const unblockUser = useUnblockUser();
   const [pendingId, setPendingId] = useState<number | null>(null);
   const [confirmTarget, setConfirmTarget] = useState<{ id: number; name: string } | null>(null);
@@ -28,6 +30,7 @@ export function BlockedUsersPage() {
         data={blockedUsers ?? []}
         isLoading={isLoading}
         error={error}
+        partial={partial}
         isEmpty={(data) => data.length === 0}
         loading={<BlockedUserRowSkeleton count={3} />}
         empty={

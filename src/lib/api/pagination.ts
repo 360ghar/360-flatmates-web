@@ -38,3 +38,21 @@ export async function fetchAllPages<T>(
   }
   throw new ListTruncatedError(items);
 }
+
+/**
+ * Opt in only for views with per-row actions. A truncated read is still a
+ * failed query: never cache it as a complete list or use it for totals.
+ */
+export function listForDisplay<T>(
+  data: T[] | undefined,
+  error: Error | null,
+  key: (item: T) => string | number
+) {
+  if (!(error instanceof ListTruncatedError) || !error.items.length) {
+    return { data, error, partial: false };
+  }
+  // A cursor loop can repeat an entire page. Show each action only once.
+  const rows = new Map<string | number, T>();
+  for (const item of error.items as T[]) rows.set(key(item), item);
+  return { data: Array.from(rows.values()), error: null, partial: true };
+}

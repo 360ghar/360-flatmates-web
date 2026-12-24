@@ -196,6 +196,7 @@ Compact scene (320 x 200) for empty states: `miniSun`, `miniHillsFar`, `miniHill
 | Skeleton | Bones in `paper-1` on `paper-2`. Slow tone pulse (no shimmer highlight). Same layout as the loaded view. |
 | Empty state | Compact scene + prop, `h3` title, one `body` line, one primary action. |
 | Error state | `rainCloud` scene, human message (never raw error text), Retry button. |
+| Incomplete list | Keep known row actions visible. Place an in-flow `warning-soft` notice with `warning-ink` text and a compact Try again button above the rows. Hide empty-state claims and totals until the read completes. [Light](docs/incomplete-list-light.jpg) · [Dark](docs/incomplete-list-dark.jpg) |
 | Offline | Scallop-edged strip in the page flow (pushes content down), `warning-soft`. |
 | Status / metadata | Tonal text (`pine`, `warning-ink`, `ink-2`, `danger`), optional leading icon. No filled pill, no chip, no dot. |
 | Choice (pick one) | A radio group: one tab stop, arrow keys move. Few short options = chips; options with a line of explanation = cards (`paper-2`, selected = `paper-3` + 2 px `clay` ring + check); 2 to 3 views = segmented control. |

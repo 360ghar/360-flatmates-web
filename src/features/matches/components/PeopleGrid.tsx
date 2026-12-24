@@ -1,3 +1,4 @@
+import { listForDisplay } from "@/lib/api/pagination";
 import { useEffect, useMemo, useRef } from "react";
 import { useNavigate } from "react-router";
 import { Loader2 } from "lucide-react";
@@ -68,6 +69,7 @@ export function PeopleGrid<T>({
     return query.data ?? [];
   }, [query]);
 
+  const { data, error, partial } = listForDisplay(flatItems, query.error, getPeerId);
   const fetchNextPage = isInfiniteQuery<T>(query) ? query.fetchNextPage : undefined;
   const hasNextPage = isInfiniteQuery<T>(query) ? query.hasNextPage : undefined;
   const isFetchingNextPage = isInfiniteQuery<T>(query) ? query.isFetchingNextPage : undefined;
@@ -95,9 +97,10 @@ export function PeopleGrid<T>({
   return (
     <div className="flex flex-col gap-5">
       <AsyncView
-        data={flatItems}
+        data={data}
         isLoading={query.isLoading}
-        error={query.error}
+        error={error}
+        partial={partial}
         isEmpty={(data) => data.length === 0}
         loading={
           <ProfileGridCardSkeleton

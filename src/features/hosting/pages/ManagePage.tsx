@@ -1,3 +1,4 @@
+import { listForDisplay } from "@/lib/api/pagination";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { Plus } from "lucide-react";
@@ -35,7 +36,8 @@ const SORT_OPTIONS: ReadonlyArray<{ value: SortKey; label: string }> = [
 
 export function ManagePage() {
   const navigate = useNavigate();
-  const { data: properties, isLoading, error, refetch } = useMyProperties();
+  const { data, isLoading, error: loadError, refetch } = useMyProperties();
+  const { data: properties, error, partial } = listForDisplay(data, loadError, (listing) => listing.id);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [sortKey, setSortKey] = useState<SortKey>("newest");
 
@@ -95,6 +97,7 @@ export function ManagePage() {
         data={filteredProperties}
         isLoading={isLoading}
         error={error}
+        partial={partial}
         isEmpty={(data) => data.length === 0}
         loading={<Skeleton variant="listingCard" count={3} className="grid gap-6 [grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))]" />}
         empty={
