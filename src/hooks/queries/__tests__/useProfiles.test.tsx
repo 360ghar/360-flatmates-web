@@ -166,5 +166,22 @@ describe("useProfiles hooks", () => {
       await waitFor(() => expect(result.current.isSuccess).toBe(true));
       expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ["profile", "me"] });
     });
+
+    // The swipe deck scores people against the profile inside the bootstrap answer.
+    it("refreshes the profile copy in the bootstrap answer", async () => {
+      mockRequest.mockResolvedValue({ id: 101, full_name: "Updated" });
+      const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+      queryClient.setQueryData(["bootstrap"], { profile: { id: 101, full_name: "Old" } });
+      const { result } = renderHook(() => useUpdateProfile(), {
+        wrapper: ({ children }: { children: React.ReactNode }) => (
+          <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+        )
+      });
+
+      result.current.mutate({ full_name: "Updated" });
+
+      await waitFor(() => expect(result.current.isSuccess).toBe(true));
+      expect(queryClient.getQueryState(["bootstrap"])?.isInvalidated).toBe(true);
+    });
   });
 });

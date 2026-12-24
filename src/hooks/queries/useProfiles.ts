@@ -12,6 +12,7 @@ import type {
 } from "@/lib/api/types";
 import { flatmatesProfileSchema } from "@/lib/schemas/profile";
 import { authStageOptions } from "@/hooks/queries/useAuthStage";
+import { bootstrapOptions } from "@/hooks/queries/useBootstrap";
 
 export const myProfileOptions = queryOptions({
   queryKey: ["profile", "me"],
@@ -64,6 +65,8 @@ export function useUpdateProfile() {
       // The cache holds the parsed profile, like `myProfileOptions` returns.
       queryClient.setQueryData(["profile", "me"], flatmatesProfileSchema.parse(updated));
       queryClient.invalidateQueries({ queryKey: ["profile", "me"] });
+      // The bootstrap answer carries a copy of the profile, which the swipe deck scores against.
+      queryClient.invalidateQueries({ queryKey: bootstrapOptions.queryKey });
       // A save can complete the profile gate. Wait for the new stage, so the
       // caller can navigate without GateGuard sending the user back.
       return queryClient.invalidateQueries({ queryKey: authStageOptions.queryKey });
@@ -83,6 +86,8 @@ export function useCreateProfile() {
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["profile", "me"] });
+      // The bootstrap answer carries a copy of the profile, which the swipe deck scores against.
+      queryClient.invalidateQueries({ queryKey: bootstrapOptions.queryKey });
       return queryClient.invalidateQueries({ queryKey: authStageOptions.queryKey });
     }
   });
