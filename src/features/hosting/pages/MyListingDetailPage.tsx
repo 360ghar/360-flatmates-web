@@ -137,6 +137,12 @@ export function MyListingDetailPage() {
                 <span className="font-semibold text-ink">Status:</span>{" "}
                 {status ? LISTING_STATUS_LABEL[status] : property?.is_available ? "Published" : "Paused"}
               </p>
+              {status === "paused" && (
+                <p>Your room is hidden from search. Listings can pause after inactivity. Check the rent and move-in date before resuming an available room.</p>
+              )}
+              {status === "pending_review" && (
+                <p>Your listing is awaiting review. It will appear in search only after approval and while available.</p>
+              )}
               <p>
                 <span className="font-semibold text-ink">Views:</span> {property.view_count ?? 0}
               </p>
