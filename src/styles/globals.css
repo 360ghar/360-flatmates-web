@@ -736,8 +736,7 @@
 /* ── Map markers (Leaflet divIcons, see explore/lib/map-icons.ts) ──
    Paper tags on the map. Hover and focus change tone only; nothing grows. */
 @layer components {
-  .map-pin,
-  .map-cluster {
+  .map-pin {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -758,17 +757,9 @@
     background: var(--color-clay);
   }
   .map-pin--flatmate { background: var(--color-pine); color: var(--color-surface); }
-  .map-cluster {
-    border-radius: 9999px;
-    box-shadow: inset 0 0 0 3px var(--color-clay), 0 2px 4px -2px rgb(35 32 28 / 0.35);
-  }
-  .map-cluster--flatmates { box-shadow: inset 0 0 0 3px var(--color-pine), 0 2px 4px -2px rgb(35 32 28 / 0.35); }
   .leaflet-marker-icon:hover .map-pin,
   .map-pin:focus-visible { background: var(--color-ink); color: var(--color-paper-3); }
-  .leaflet-marker-icon:hover .map-cluster,
-  .map-cluster:focus-visible { background: var(--color-paper-1); }
-  .map-pin:focus-visible,
-  .map-cluster:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+  .map-pin:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
 
   /* OpenStreetMap tiles, warmed toward the paper palette; night inverts them. */
   .leaflet-tile-pane { filter: sepia(0.12) saturate(0.85); }

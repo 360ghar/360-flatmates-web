@@ -126,20 +126,6 @@ export interface MapPin {
   is_available?: boolean;
 }
 
-export interface MapCluster {
-  id: string;
-  lat: number;
-  lng: number;
-  count: number;
-  type_breakdown?: {
-    room_available?: number;
-    co_hunter?: number;
-  };
-  price_range?: {
-    min?: number;
-    max?: number;
-  };
-}
 
 export interface MapViewFilters {
   lat: number;
@@ -163,7 +149,6 @@ export interface MapViewFilters {
 }
 
 export interface MapViewResponse {
-  clusters: MapCluster[];
   pins: MapPin[];
   bounds?: {
     north?: number;

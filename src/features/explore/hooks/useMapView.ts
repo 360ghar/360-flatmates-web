@@ -87,7 +87,6 @@ export function mapViewOptions(filters: MapViewFilters) {
       const pins: MapPin[] = response.items.filter(hasCoordinates).map(propertyToPin);
 
       return {
-        clusters: [],
         pins,
         total_listings: response.total ?? response.items.length,
       } satisfies MapViewResponse;

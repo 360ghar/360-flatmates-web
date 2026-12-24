@@ -39,7 +39,6 @@ describe("useMapView hooks", () => {
         limit: 100
       };
       const expectedCache: MapViewResponse = {
-        clusters: [],
         pins: [],
         total_listings: 0
       };
@@ -83,7 +82,6 @@ describe("useMapView hooks", () => {
 
     it("is enabled when lat and lng are defined", async () => {
       mockRequest.mockResolvedValue({
-        clusters: [],
         pins: [],
         total_listings: 0
       });

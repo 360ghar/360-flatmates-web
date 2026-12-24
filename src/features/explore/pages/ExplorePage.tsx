@@ -6,7 +6,7 @@ import { useMapView } from "@/features/explore/hooks/useMapView";
 import { useMyProfile } from "@/hooks/queries/useProfiles";
 import { useProperty } from "@/features/listings/hooks/useProperties";
 import { mapStore } from "@/features/explore/store";
-import type { MapCluster, MapViewFilters, MapPin as MapPinType } from "@/lib/api/types";
+import type { MapViewFilters, MapPin as MapPinType } from "@/lib/api/types";
 import { getCityCenter } from "@/lib/data";
 import { ErrorState } from "@/components/ui/StateViews";
 import { Button } from "@/components/ui/Button";
@@ -151,16 +151,6 @@ export function ExplorePage() {
     []
   );
 
-  // Handle cluster click: zoom into the cluster area
-  const handleClusterClick = useCallback(
-    (_cluster: MapCluster) => {
-      // Cluster click triggers zoom-in via the map component;
-      // the viewport change handler will automatically refetch
-      // with updated bounds.
-    },
-    []
-  );
-
   // Handle locate me
   const handleLocate = useCallback(() => {
     if (!navigator.geolocation) {
@@ -246,15 +236,12 @@ export function ExplorePage() {
       <div id="map-container" className="relative flex min-h-0 flex-1 flex-col">
         <Suspense fallback={<MapViewFallback />}>
           <MapView
-            clusters={mapData?.clusters ?? []}
             pins={mapData?.pins ?? []}
             filters={activeFilters}
             center={centerTuple}
             zoom={mapZoom}
             isFetching={isFetching}
-            onPinClick={() => {}}
             onPinSelect={handlePinSelect}
-            onClusterClick={handleClusterClick}
             onViewportChange={handleViewportChange}
             onLocate={handleLocate}
             onFilterClick={() => {
@@ -275,7 +262,7 @@ export function ExplorePage() {
             </div>
           </div>
         ) : null}
-        {!isLoading && !error && (mapData?.pins?.length ?? 0) === 0 && (mapData?.clusters?.length ?? 0) === 0 ? (
+        {!isLoading && !error && (mapData?.pins?.length ?? 0) === 0 ? (
           <div className="pointer-events-none absolute inset-x-4 bottom-24 z-10 flex justify-center md:inset-x-auto md:left-1/2 md:bottom-12 md:-translate-x-1/2">
             <div className="pointer-events-auto flex max-w-sm flex-col items-center gap-3 rounded-hand bg-surface-elevated paper-grain p-4 shadow-md">
               <p className="text-center text-body-md text-ink">
