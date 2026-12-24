@@ -26,7 +26,7 @@ it("opens a saved search with the exact filters it was saved with", () => {
         priceMax: fc.option(fc.nat({ max: 100_000 }))
       }),
       (chosen) => {
-        const saved = filtersFromSearchParams({ ...chosen, cursor: "" }, cities);
+        const saved = filtersFromSearchParams(chosen, cities);
         const stored = JSON.parse(JSON.stringify(saved)) as typeof saved;
         const reopened = load(new URL(savedSearchPath(stored, cities), "https://example.org"));
         expect(filtersFromSearchParams(reopened, cities)).toEqual(saved);

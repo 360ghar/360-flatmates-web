@@ -24,7 +24,7 @@ import { FURNISHING_LEVEL_VALUES, KITCHEN_TYPE_VALUES } from "@/lib/data";
 import { formatCurrencyINR } from "@/lib/utils/format";
 
 // ── Search page params ─────────────────────────────────────────
-// URL: /search?q=Delhi&city=1&bedrooms=2&amenities=WiFi,Parking&priceMin=3000&priceMax=15000&cursor=<opaque>
+// URL: /search?q=Delhi&city=1&bedrooms=2&amenities=WiFi,Parking&priceMin=3000&priceMax=15000
 //
 // Note: the `page` URL param is intentionally NOT included. Backend list
 // endpoints now accept an opaque `cursor` only; passing `page=` no longer
@@ -63,16 +63,14 @@ export const searchPageParams = {
   kitchen: parseAsArrayOf(parseAsString, ",").withDefault([]),
   priceMin: parseAsInteger,
   priceMax: parseAsInteger,
-  cursor: parseAsString.withDefault(""),
 };
 
 // ── Discover page params ───────────────────────────────────────
-// URL: /discover?city=2&filter=Nearby&latitude=12.97&longitude=77.59&cursor=<opaque>
+// URL: /discover?city=2&filter=Nearby&latitude=12.97&longitude=77.59
 
 export const discoverPageParams = {
   city: parseAsInteger.withDefault(0),
   filter: parseAsString.withDefault("Nearby"),
-  cursor: parseAsString.withDefault(""),
   latitude: parseAsLatitude,
   longitude: parseAsLongitude,
 };

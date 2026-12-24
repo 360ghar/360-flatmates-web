@@ -99,7 +99,6 @@ export function DiscoverPage() {
             filter: "Nearby",
             latitude: Number(pos.coords.latitude.toFixed(4)),
             longitude: Number(pos.coords.longitude.toFixed(4)),
-            cursor: "",
           });
         },
         () => {
@@ -177,7 +176,7 @@ export function DiscoverPage() {
 
   const handleClearFilters = () => {
     latestFilterRef.current = null;
-    setParams({ city: null, filter: "", latitude: null, longitude: null, cursor: null });
+    setParams({ city: null, filter: "", latitude: null, longitude: null });
   };
 
   const handleQuickFilter = (item: string) => {
@@ -201,7 +200,6 @@ export function DiscoverPage() {
       // Drop coords when deselecting Nearby or switching away from it.
       latitude: nextFilter === "Nearby" ? params.latitude : null,
       longitude: nextFilter === "Nearby" ? params.longitude : null,
-      cursor: "",
     });
   };
 
@@ -228,7 +226,7 @@ export function DiscoverPage() {
               aria-label="City"
               options={cityOptions}
               value={params.city ? String(params.city) : ""}
-              onChange={(e) => setParams({ city: Number(e.target.value), cursor: "" })}
+              onChange={(e) => setParams({ city: Number(e.target.value) })}
               placeholder="All cities"
               fullWidth={false}
             />

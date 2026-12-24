@@ -200,7 +200,7 @@ export function SearchPage() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     window.scrollTo({ top: 0, behavior: "auto" });
-  }, [params.q, params.city, params.bedrooms, params.amenities, params.furnishing, params.kitchen, params.priceMin, params.priceMax, params.cursor]);
+  }, [params.q, params.city, params.bedrooms, params.amenities, params.furnishing, params.kitchen, params.priceMin, params.priceMax]);
 
   const listings: ListingCardData[] = useMemo(() => {
     if (!searchResults?.pages) return [];
@@ -235,27 +235,26 @@ export function SearchPage() {
   const handleFilterToggle = useCallback(
     (sectionId: string, value: string) => {
       if (sectionId === "city") {
-        setParams({ city: params.city === Number(value) ? 0 : Number(value), cursor: "" });
+        setParams({ city: params.city === Number(value) ? 0 : Number(value) });
       } else if (sectionId === "bedrooms") {
         setParams({
           bedrooms: params.bedrooms === value ? "" : value,
-          cursor: "",
         });
       } else if (sectionId === "amenities") {
         const next = params.amenities.includes(value)
           ? params.amenities.filter((a) => a !== value)
           : [...params.amenities, value];
-        setParams({ amenities: next, cursor: "" });
+        setParams({ amenities: next });
       } else if (sectionId === "furnishing") {
         const next = params.furnishing.includes(value)
           ? params.furnishing.filter((f) => f !== value)
           : [...params.furnishing, value];
-        setParams({ furnishing: next, cursor: "" });
+        setParams({ furnishing: next });
       } else if (sectionId === "kitchen") {
         const next = params.kitchen.includes(value)
           ? params.kitchen.filter((k) => k !== value)
           : [...params.kitchen, value];
-        setParams({ kitchen: next, cursor: "" });
+        setParams({ kitchen: next });
       }
     },
     [params.city, params.bedrooms, params.amenities, params.furnishing, params.kitchen, setParams]
@@ -268,7 +267,7 @@ export function SearchPage() {
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setParams({ q: localSearch, cursor: "" });
+    setParams({ q: localSearch });
   };
 
   // Intersection Observer for Infinite Scroll
@@ -331,9 +330,9 @@ export function SearchPage() {
           onSearchSubmit={handleSearchSubmit}
           cities={cities}
           cityId={params.city ?? 0}
-          onCityChange={(id) => setParams({ city: id, cursor: "" })}
+          onCityChange={(id) => setParams({ city: id })}
           bedrooms={params.bedrooms ?? ""}
-          onBedroomsChange={(value) => setParams({ bedrooms: value, cursor: "" })}
+          onBedroomsChange={(value) => setParams({ bedrooms: value })}
           filterCount={
             params.amenities.length + params.furnishing.length + params.kitchen.length
           }
@@ -356,7 +355,7 @@ export function SearchPage() {
           recentSearches={recentSearches}
           onSelectTerm={(term) => {
             setLocalSearch(term);
-            setParams({ q: term, cursor: "" });
+            setParams({ q: term });
           }}
           onClear={clearRecentSearches}
         />
@@ -390,7 +389,6 @@ export function SearchPage() {
             onFilterToggle={handleFilterToggle}
             onClear={handleClearFilters}
             onApply={() => {
-              setParams({ cursor: "" });
               refetch();
               setMobileFiltersOpen(false);
             }}
