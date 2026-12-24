@@ -3,7 +3,8 @@ import { useMatch, useNavigate, useOutlet } from "react-router";
 import { userMessage } from "@/lib/api/errors";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { uiStore } from "@/lib/stores/ui-store";
-import { EmptyState } from "@/components/ui/StateViews";
+import { listForDisplay } from "@/lib/api/pagination";
+import { EmptyState, ListNotice } from "@/components/ui/StateViews";
 import { Page, PageHeader } from "@/components/ui/Layout";
 import { useCreateConversation, useInfiniteConversations } from "@/features/chat/hooks/useConversations";
 import { useMatches } from "@/features/matches/hooks/useMatches";
@@ -32,7 +33,8 @@ export function ChatsPage() {
     () => conversationsQuery.data?.pages.flatMap((page) => page.items ?? []),
     [conversationsQuery.data]
   );
-  const { data: matches, isLoading: matchesLoading } = useMatches();
+  const matchesQuery = useMatches();
+  const matches = listForDisplay(matchesQuery.data, matchesQuery.error, (match) => match.id);
   const createConversation = useCreateConversation();
 
   function startChat(peerUserId: number) {
@@ -55,7 +57,12 @@ export function ChatsPage() {
   const list = (
     <>
       <PageHeader title="Chats" back={false} />
-      <MatchesStrip matches={matches} isLoading={matchesLoading} onStartChat={startChat} />
+      {matchesQuery.error && (
+        <ListNotice onRetry={() => void matchesQuery.refetch()}>
+          {matches.partial ? "Your matches list is incomplete." : "Could not load your matches."}
+        </ListNotice>
+      )}
+      <MatchesStrip matches={matches.data} isLoading={matchesQuery.isLoading} onStartChat={startChat} />
       <ConversationsPanel
         conversations={conversations}
         isLoading={conversationsQuery.isLoading}

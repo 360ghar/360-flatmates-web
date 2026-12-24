@@ -6,7 +6,7 @@
  * shareable URLs out of the box.
  *
  * Usage:
- *   import { searchPageParams, discoverPageParams } from "@/lib/schemas/search-params";
+ *   import { searchPageParams, discoverPageParams } from "@/features/listings/lib/search-params";
  *   const [params, setParams] = useQueryStates(searchPageParams);
  */
 import {
@@ -23,7 +23,7 @@ import {
 // endpoints now accept an opaque `cursor` only; passing `page=` no longer
 // matches the wire protocol. For backwards-compat, callers that still receive
 // a deep link with `page=` should treat it as a hint to reset to the first
-// page (handled in SearchPage / DiscoverPage useEffects).
+// page (handled by useRemoveLegacyPage).
 
 /** Strict lat parser: empty/invalid/out-of-bounds → null (never 0,0 from ""). */
 const parseAsLatitude = createParser({

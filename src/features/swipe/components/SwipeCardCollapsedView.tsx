@@ -38,22 +38,21 @@ export function SwipeCardCollapsedView({
           width={800}
           wrapperClassName="h-full w-full"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-scrim/70" />
-        <div className="absolute right-4 top-4 flex flex-col items-end gap-2">
+        <div className="absolute inset-x-4 top-4 z-[1] flex flex-row-reverse items-start justify-between gap-2">
           <div className="rounded-full bg-surface p-1 shadow-xs">
             <ProgressRing size="lg" value={profile.matchScore} label="Compatibility score" />
           </div>
           {profile.verified ? <TrustBadge /> : null}
         </div>
-        <div className="absolute inset-x-0 bottom-0 p-5 text-white">
-          <h2 className="text-h2 font-normal">
+        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-b from-transparent via-scrim/65 via-30% to-scrim/90 p-5 pt-20 text-white">
+          <h2 className="line-clamp-2 text-h2 font-normal wrap-anywhere">
             {profile.name}
             {profile.ageBucket ?? profile.age ? `, ${profile.ageBucket ?? profile.age}` : ""}
           </h2>
           {profile.location ? (
             <p className="mt-1 flex items-center gap-1.5 text-body-md text-white/80">
               <MapPin aria-hidden="true" className="h-4 w-4" />
-              {profile.location}
+              <span className="truncate">{profile.location}</span>
             </p>
           ) : null}
           {profile.mode ? <Badge className="mt-1 text-white/90" mode={profile.mode} variant="mode" /> : null}
