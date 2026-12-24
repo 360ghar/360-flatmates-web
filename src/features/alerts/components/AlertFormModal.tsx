@@ -1,24 +1,6 @@
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
-import { chipClasses } from "@/components/ui/Chip";
-import { Input, SelectField } from "@/components/ui/Input";
-import { humanizeSnakeCase, toTitleCase } from "@/lib/utils/format";
-import { ALERT_FREQUENCY_VALUES, ALERT_CHANNEL_VALUES, type AlertChannel, type AlertFrequency } from "@/lib/data";
-
-const FREQUENCY_OPTIONS = ALERT_FREQUENCY_VALUES.map((v) => ({
-  value: v,
-  label: toTitleCase(humanizeSnakeCase(v)),
-}));
-const CHANNEL_OPTIONS = ALERT_CHANNEL_VALUES.map((v) => ({
-  value: v,
-  label: toTitleCase(humanizeSnakeCase(v)),
-}));
-
-function toggleChannel(channels: AlertChannel[], channel: AlertChannel): AlertChannel[] {
-  return channels.includes(channel)
-    ? channels.filter((c) => c !== channel)
-    : [...channels, channel];
-}
+import { Input } from "@/components/ui/Input";
 
 export interface AlertFormState {
   name: string;
@@ -26,8 +8,6 @@ export interface AlertFormState {
   locality: string;
   priceMin: string;
   priceMax: string;
-  frequency: AlertFrequency;
-  channels: AlertChannel[];
 }
 
 export function AlertFormModal({
@@ -49,13 +29,11 @@ export function AlertFormModal({
   onClose: () => void;
   onSave: () => void;
 }) {
-  const frequencyLabel = toTitleCase(humanizeSnakeCase(form.frequency));
-
   return (
     <Modal
       open={open}
       title={isEditing ? "Edit Search Alert" : "Create Search Alert"}
-      description="Get notified when new listings match your search criteria."
+      description="Kept in this browser only. We do not send notifications for it yet."
       onClose={onClose}
       footer={
         <>
@@ -124,54 +102,6 @@ export function AlertFormModal({
               }
             />
           </div>
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <p className="text-label-md font-semibold text-ink">
-            Frequency
-          </p>
-          <SelectField
-            options={FREQUENCY_OPTIONS}
-            value={form.frequency}
-            onChange={(e) =>
-              onFormChange((prev) => ({
-                ...prev,
-                frequency: e.target.value as AlertFrequency,
-              }))
-            }
-            helperText={`Currently ${frequencyLabel}`}
-          />
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <p className="text-label-md font-semibold text-ink">
-            Channels
-          </p>
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Alert channels">
-            {CHANNEL_OPTIONS.map((opt) => {
-              const selected = form.channels.includes(opt.value as AlertChannel);
-              return (
-                <button
-                  key={opt.value}
-                  type="button"
-                  role="checkbox"
-                  aria-checked={selected}
-                  onClick={() =>
-                    onFormChange((prev) => ({
-                      ...prev,
-                      channels: toggleChannel(prev.channels, opt.value as AlertChannel),
-                    }))
-                  }
-                  className={chipClasses(selected)}
-                >
-                  {opt.label}
-                </button>
-              );
-            })}
-          </div>
-          {form.channels.length === 0 && (
-            <p className="text-caption text-error">Select at least one channel.</p>
-          )}
         </div>
       </div>
     </Modal>

@@ -17,6 +17,8 @@ export default defineConfig({
       VITE_SUPABASE_PUBLISHABLE_KEY: "test-publishable-key"
     },
     setupFiles: ["./vitest.setup.ts"],
+    // Load nuqs with the app, so its adapter shares the app's copy of react-router.
+    server: { deps: { inline: ["nuqs"] } },
     include: [
       "tests/contracts/**/*.test.ts",
       "tests/contracts/**/*.test.tsx",

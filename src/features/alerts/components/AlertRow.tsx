@@ -2,7 +2,6 @@ import { Bell, BellOff, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
-import { humanizeSnakeCase, toTitleCase } from "@/lib/utils/format";
 import type { SearchAlert } from "@/lib/api/types";
 
 export function AlertRow({
@@ -33,17 +32,6 @@ export function AlertRow({
             <Chip variant="info">Paused</Chip>
           )}
         </div>
-        <p className="text-caption text-ink-3 mt-1">
-          {toTitleCase(humanizeSnakeCase(alert.frequency))} ·{" "}
-          {alert.channels
-            .map((c) => toTitleCase(humanizeSnakeCase(c)))
-            .join(", ")}
-        </p>
-        {alert.results_sent_count !== undefined && alert.results_sent_count > 0 && (
-          <p className="text-caption text-ink-3">
-            {alert.results_sent_count} results sent
-          </p>
-        )}
       </div>
       <div className="flex items-center gap-2">
         <Button

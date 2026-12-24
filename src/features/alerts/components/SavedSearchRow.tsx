@@ -34,6 +34,7 @@ export function SavedSearchRow({
   onCancelRename,
   onBeginRename,
   onRerun,
+  rerunDisabled,
   onClone,
   onSaveAsAlert,
   onRequestDelete,
@@ -51,6 +52,7 @@ export function SavedSearchRow({
   onCancelRename: () => void;
   onBeginRename: (id: number, currentName: string) => void;
   onRerun: (filters: SearchFilters) => void;
+  rerunDisabled: boolean;
   onClone: (id: number) => void;
   onSaveAsAlert: (filters: SearchFilters) => void;
   onRequestDelete: (id: number) => void;
@@ -152,6 +154,7 @@ export function SavedSearchRow({
               variant="icon"
               size="icon"
               aria-label={`Run search: ${search.name}`}
+              disabled={rerunDisabled}
               onClick={() => onRerun(search.filters)}
             >
               <Search aria-hidden="true" className="h-4 w-4" />

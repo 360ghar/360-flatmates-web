@@ -81,22 +81,20 @@ Server state (the actual search results) is never mirrored into either store. Th
 
 ## Saved searches and alerts
 
-Two related features let a user persist a query and get notified when new matches land.
+Both features live in this browser's `localStorage` (`src/lib/storage/saved-searches.ts`). The backend has no route for them, nothing sends a notification for an alert, and the pages say so. Sign-out purges both.
 
-**Saved searches** are managed by `useSavedSearches`, `useCreateSavedSearch`, and `useDeleteSavedSearch` in `src/features/listings/hooks/useSearch.ts`. They hit `/flatmates/web/saved-searches`. The `SavedSearchesPage` (`src/features/alerts/pages/SavedSearchesPage.tsx`) lists them with their active filters as chips, shows a "new results" count when the backend reports fresh matches, and lets the user rerun (by mapping the saved filters back to `/search` query params) or delete (with a confirm modal). Deleting invalidates the `["search", "saved"]` query key so the list refreshes.
+**Saved searches** are managed by `useSavedSearches`, `useCreateSavedSearch`, `useUpdateSavedSearch` and `useDeleteSavedSearch` in `src/features/listings/hooks/useSearch.ts`. "Save this search" on `/search` (signed in) and `/search/semantic` calls `useSaveSearch`, which names the search and confirms with a toast, or says so when the browser refuses the write. `SavedSearchesPage` (`src/features/alerts/pages/SavedSearchesPage.tsx`) lists them with their filters as chips and lets the user run, rename, duplicate or delete one. Running one opens the path from `savedSearchPath` in `src/features/listings/lib/search-params.ts`, the inverse of `filtersFromSearchParams`, so every filter comes back.
 
-**Search alerts** are managed by `useSearchAlerts`, `useCreateSearchAlert`, `useUpdateSearchAlert`, and `useDeleteSearchAlert`, which hit `/flatmates/web/alerts`. The `AlertsPage` (`src/features/alerts/pages/AlertsPage.tsx`) lets the user create, pause or resume (via `enabled`), and delete alerts. Each alert carries a `frequency` (for example `daily`) and `channels` (for example `push`). Push delivery is wired through the notifications system, covered in [Push notifications](push-notifications.md).
+**Search alerts** are managed by `useSearchAlerts`, `useCreateSearchAlert`, `useUpdateSearchAlert`, and `useDeleteSearchAlert`. `AlertsPage` (`src/features/alerts/pages/AlertsPage.tsx`) lets the user create, edit, pause or resume, and delete alerts.
 
-Both features follow the same mutation pattern: optimistic toast on success, error toast on failure, and query-key invalidation so the list refetches from the server.
+Both features follow the same mutation pattern: a toast on success or failure, and query-key invalidation so the list reads storage again.
 
 ```mermaid
 graph LR
-    S["/search results"] -->|"Save search"| SS["POST /flatmates/web/saved-searches"]
+    S["/search results"] -->|"Save search"| SS["localStorage in this browser"]
     SS --> SSL["SavedSearchesPage list"]
     SSL -->|"Rerun"| S
-    SSL -->|"Toggle alert"| A["POST /flatmates/web/alerts"]
-    A --> AL["AlertsPage list"]
-    AL -->|"new matches"| N["Push notification\nsee push-notifications"]
+    SSL -->|"Create alert"| AL["AlertsPage list, this browser only"]
     S -->|"Open listing"| D["/listing/:id detail\nsee listing-management"]
 ```
 

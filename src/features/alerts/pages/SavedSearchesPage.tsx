@@ -2,6 +2,8 @@ import { useNavigate } from "react-router";
 import { Page, PageHeader } from "@/components/ui/Layout";
 import { useState, useCallback } from "react";
 import { useSavedSearches, useDeleteSavedSearch, useCreateSavedSearch, useUpdateSavedSearch } from "@/features/listings/hooks/useSearch";
+import { useCities } from "@/hooks/queries/useCatalogs";
+import { savedSearchPath } from "@/features/listings/lib/search-params";
 import { uiStore } from "@/lib/stores/ui-store";
 import type { SearchFilters } from "@/lib/api/types";
 import { Button } from "@/components/ui/Button";
@@ -10,53 +12,13 @@ import { AsyncView, EmptyState, InlineError } from "@/components/ui/StateViews";
 import { SavedSearchCardSkeleton } from "@/features/alerts/components/SavedSearchCardSkeleton";
 import { SavedSearchRow } from "@/features/alerts/components/SavedSearchRow";
 
-/** Serialize all SearchFilters fields into URL search params. */
-function filtersToSearchParams(filters: SearchFilters): string {
-  const params = new URLSearchParams();
-
-  if (filters.q) params.set("q", filters.q);
-  if (filters.lat !== undefined) params.set("lat", String(filters.lat));
-  if (filters.lng !== undefined) params.set("lng", String(filters.lng));
-  if (filters.radius !== undefined) params.set("radius", String(filters.radius));
-  if (filters.property_type && filters.property_type.length > 0) {
-    params.set("property_type", filters.property_type.join(","));
-  }
-  if (filters.purpose) params.set("purpose", filters.purpose);
-  if (filters.city) params.set("city", filters.city);
-  if (filters.locality) params.set("locality", filters.locality);
-  if (filters.price_min !== undefined) params.set("priceMin", String(filters.price_min));
-  if (filters.price_max !== undefined) params.set("priceMax", String(filters.price_max));
-  if (filters.bedrooms_min !== undefined) params.set("bedrooms_min", String(filters.bedrooms_min));
-  if (filters.bedrooms_max !== undefined) params.set("bedrooms_max", String(filters.bedrooms_max));
-  if (filters.sharing_type) params.set("sharing_type", filters.sharing_type);
-  if (filters.gender_preference) params.set("gender_preference", filters.gender_preference);
-  if (filters.move_in) params.set("move_in", filters.move_in);
-  if (filters.available_from) params.set("available_from", filters.available_from);
-  if (filters.amenities && filters.amenities.length > 0) {
-    params.set("amenities", filters.amenities.join(","));
-  }
-  if (filters.features && filters.features.length > 0) {
-    params.set("features", filters.features.join(","));
-  }
-  if (filters.sort_by) params.set("sort_by", filters.sort_by);
-  if (filters.semantic_search !== undefined) {
-    params.set("semantic_search", String(filters.semantic_search));
-  }
-  if (filters.exclude_swiped !== undefined) {
-    params.set("exclude_swiped", String(filters.exclude_swiped));
-  }
-  if (filters.limit !== undefined) params.set("limit", String(filters.limit));
-
-  const qs = params.toString();
-  return qs ? `?${qs}` : "";
-}
-
 export function SavedSearchesPage() {
   const navigate = useNavigate();
   const { data: savedSearches, isLoading, error, refetch } = useSavedSearches();
   const deleteSavedSearch = useDeleteSavedSearch();
   const createSavedSearch = useCreateSavedSearch();
   const updateSavedSearch = useUpdateSavedSearch();
+  const { data: cities, isLoading: citiesLoading } = useCities();
   const [pendingDeleteId, setPendingDeleteId] = useState<number | null>(null);
   const [pendingCloneId, setPendingCloneId] = useState<number | null>(null);
 
@@ -186,9 +148,17 @@ export function SavedSearchesPage() {
 
   const handleRerun = useCallback(
     (filters: SearchFilters) => {
-      navigate(`/search${filtersToSearchParams(filters)}`);
+      const path = savedSearchPath(filters, cities);
+      if (filters.city && !/[?&]city=/.test(path)) {
+        uiStore.getState().pushToast({
+          type: "info",
+          title: `Could not apply the city ${filters.city}`,
+          description: "Pick a city on the search page."
+        });
+      }
+      navigate(path);
     },
-    [navigate]
+    [navigate, cities]
   );
 
   // TODO(edit-filters): Add an "Edit filters" action that opens a re-filter
@@ -198,7 +168,7 @@ export function SavedSearchesPage() {
 
   return (
     <Page width="default">
-      <PageHeader title="Saved searches" description="Run a search again in one tap." />
+      <PageHeader title="Saved searches" description="Run a search again in one tap. Kept in this browser only." />
 
       <AsyncView
         data={savedSearches ?? []}
@@ -237,6 +207,7 @@ export function SavedSearchesPage() {
                 onCancelRename={cancelRename}
                 onBeginRename={beginRename}
                 onRerun={handleRerun}
+                rerunDisabled={citiesLoading}
                 onClone={handleClone}
                 onSaveAsAlert={handleSaveAsAlert}
                 onRequestDelete={setConfirmDeleteId}

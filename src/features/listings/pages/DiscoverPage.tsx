@@ -266,7 +266,7 @@ export function DiscoverPage() {
           error={searchError}
           onRetry={() => refetch()}
           onClearFilters={hasActiveFilters ? handleClearFilters : undefined}
-          emptyDescription={hasActiveFilters ? "Try a different city or fewer filters." : "No rooms are available right now. Set a search alert or list a spare room below."}
+          emptyDescription={hasActiveFilters ? "Try a different city or fewer filters." : "No rooms are available right now. Check again soon, or list a spare room below."}
         />
           <nav className="mt-6 flex flex-wrap gap-5 underline" aria-label="Room resources">
             <Link to="/list-a-room">List a room</Link>

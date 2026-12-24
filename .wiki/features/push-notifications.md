@@ -50,18 +50,7 @@ The toggles seed from the saved profile preferences (falling back to each toggle
 
 ## Search alerts
 
-`AlertsPage` (`src/features/alerts/pages/AlertsPage.tsx`) is the saved-search alerts surface. It is distinct from the notification preferences above: alerts are user-defined saved searches that fire when new listings match, whereas preferences are global category toggles. The page lists alerts (name, frequency, channels, results sent count) with a pause/resume toggle and a delete action, plus a "Create Alert" modal that creates a new alert with `frequency: "daily"` and `channels: ["push"]`.
-
-All alert mutations live in `src/features/listings/hooks/useSearch.ts` and target the `/flatmates/web/alerts` endpoints:
-
-| Hook | Endpoint | Purpose |
-| --- | --- | --- |
-| `useSearchAlerts()` | `GET /flatmates/web/alerts` | List saved alerts |
-| `useCreateSearchAlert()` | `POST /flatmates/web/alerts` | Create a new alert |
-| `useUpdateSearchAlert()` | `PUT /flatmates/web/alerts/{id}` | Pause, resume, or edit an alert |
-| `useDeleteSearchAlert()` | `DELETE /flatmates/web/alerts/{id}` | Remove an alert |
-
-Each mutation invalidates the `["search", "alerts"]` query key on success, so the list refetches and reflects the change immediately. The page uses `AsyncView` for loading, error, empty, and populated states, with a content-shaped skeleton during `isLoading` and an `EmptyState` (with a "Create alert" action) when there are no alerts. Delete is gated by a confirmation modal that names the alert being removed.
+`AlertsPage` (`src/features/alerts/pages/AlertsPage.tsx`) keeps alerts in this browser's `localStorage` only. No backend route exists and no push or email is sent for them, which the page says. See [Search and explore](search-explore.md).
 
 ## The in-app notifications page
 

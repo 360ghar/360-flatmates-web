@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { AsyncView, EmptyState, InlineError } from "@/components/ui/StateViews";
 import { AlertCardSkeleton } from "@/features/alerts/components/AlertCardSkeleton";
-import type { AlertChannel, AlertFrequency } from "@/lib/data";
 import type { SearchAlertCreate, SearchFilters } from "@/lib/api/types";
 import { AlertRow } from "@/features/alerts/components/AlertRow";
 import { AlertFormModal, type AlertFormState } from "@/features/alerts/components/AlertFormModal";
@@ -19,8 +18,6 @@ const EMPTY_FORM: AlertFormState = {
   locality: "",
   priceMin: "",
   priceMax: "",
-  frequency: "daily",
-  channels: ["push"],
 };
 
 function buildFilters(form: AlertFormState): SearchFilters {
@@ -43,21 +40,6 @@ function formFromFilters(name: string, filters: SearchFilters): AlertFormState {
     locality: filters.locality ?? "",
     priceMin: filters.price_min !== undefined ? String(filters.price_min) : "",
     priceMax: filters.price_max !== undefined ? String(filters.price_max) : "",
-    frequency: "daily",
-    channels: ["push"],
-  };
-}
-
-function formFromAlert(alert: {
-  name: string;
-  filters: SearchFilters;
-  frequency: AlertFrequency;
-  channels: AlertChannel[];
-}): AlertFormState {
-  return {
-    ...formFromFilters(alert.name, alert.filters),
-    frequency: alert.frequency,
-    channels: alert.channels.length > 0 ? alert.channels : ["push"],
   };
 }
 
@@ -94,7 +76,7 @@ export function AlertsPage() {
     if (priceMax) seedFilters.price_max = Number(priceMax);
     /* eslint-disable react-hooks/set-state-in-effect -- see comment above. */
     setEditingId(null);
-    setCreateForm({ ...formFromFilters("", seedFilters) });
+    setCreateForm(formFromFilters("", seedFilters));
     setShowCreateModal(true);
     /* eslint-enable react-hooks/set-state-in-effect */
     const next = new URLSearchParams(searchParams);
@@ -119,19 +101,16 @@ export function AlertsPage() {
 
   const handleEdit = useCallback((alert: NonNullable<typeof alerts>[number]) => {
     setEditingId(alert.id);
-    setCreateForm(formFromAlert(alert));
+    setCreateForm(formFromFilters(alert.name, alert.filters));
     setShowCreateModal(true);
   }, []);
 
   const handleSave = useCallback(() => {
     if (!createForm.name.trim()) return;
-    if (createForm.channels.length === 0) return;
 
     const payload: SearchAlertCreate = {
       name: createForm.name.trim(),
       filters: buildFilters(createForm),
-      frequency: createForm.frequency,
-      channels: createForm.channels,
     };
 
     if (editingId !== null) {
@@ -173,14 +152,13 @@ export function AlertsPage() {
   }, [createForm, createAlert, updateAlert, editingId, closeCreate]);
 
   const isSaving = createAlert.isPending || updateAlert.isPending;
-  const canSave =
-    createForm.name.trim().length > 0 && createForm.channels.length > 0;
+  const canSave = createForm.name.trim().length > 0;
 
   return (
     <Page width="default">
       <PageHeader
         title="Search alerts"
-        description="Get told when a new room matches a search you care about."
+        description="Kept in this browser only. We do not send notifications for them yet."
         actions={
           <Button size="compact" leadingIcon={<Plus aria-hidden="true" className="h-4 w-4" />} onClick={openCreate}>
             New alert
@@ -204,7 +182,7 @@ export function AlertsPage() {
         empty={
           <EmptyState
             title="No alerts yet"
-            description="Create an alert to get notified when new listings match your criteria."
+            description="Alerts are kept in this browser only. We do not send notifications for them yet."
             scene="bell"
             actionLabel="Create alert"
             onAction={openCreate}
@@ -264,7 +242,7 @@ export function AlertsPage() {
       <Modal
         open={confirmDeleteId !== null}
         title="Delete this alert?"
-        description={confirmTarget ? `"${confirmTarget.name}" will be removed and you will stop receiving notifications.` : "This alert will be permanently removed."}
+        description={confirmTarget ? `"${confirmTarget.name}" will be removed from this browser.` : "This alert will be permanently removed."}
         onClose={() => setConfirmDeleteId(null)}
         footer={
           <>

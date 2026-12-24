@@ -1,14 +1,8 @@
 /**
- * Local-only persistence for saved searches and search alerts.
+ * Saved searches and search alerts, kept in this browser's `localStorage`.
  *
- * The backend does not currently expose the `/flatmates/web/saved-searches` or
- * `/flatmates/web/alerts` endpoints (verified against the deployed server),
- * so these features are stored in the browser's `localStorage` instead. This
- * keeps the Saved Searches and Alerts pages fully functional without 404
- * network errors, and gives the user a single-device experience until the
- * backend lands the endpoints. Once they do, the storage module is the only
- * place that needs to change; the hooks and pages above are agnostic to the
- * transport.
+ * The backend has no route for either, so they stay on this device and
+ * nothing sends a notification for an alert. The pages say so.
  *
  * Keys are versioned (`.v2`) so we can ship a breaking shape change without
  * crashing returning users. v2 holds filters in the current `SearchFilters`
@@ -71,11 +65,8 @@ function definedOnly<T extends object>(patch: T): Partial<T> {
 
 function writeJson<T>(key: string, value: T[]): void {
   if (!isBrowser()) return;
-  try {
-    window.localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // Quota or private mode - best-effort.
-  }
+  // Throws when storage is full or blocked, so the page never says "saved" when it is not.
+  window.localStorage.setItem(key, JSON.stringify(value));
 }
 
 /* -------------------------------------------------------------------------- */

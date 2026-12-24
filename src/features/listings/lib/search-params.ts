@@ -14,7 +14,14 @@ import {
   parseAsInteger,
   parseAsArrayOf,
   createParser,
+  createSerializer,
+  type inferParserType,
 } from "nuqs";
+import type { CatalogCity, SearchFilters } from "@/lib/api/types";
+import { MONEY_MAX } from "@/lib/api/property-fields";
+import { readEnumList } from "@/lib/api/schema";
+import { FURNISHING_LEVEL_VALUES, KITCHEN_TYPE_VALUES } from "@/lib/data";
+import { formatCurrencyINR } from "@/lib/utils/format";
 
 // ── Search page params ─────────────────────────────────────────
 // URL: /search?q=Delhi&city=1&bedrooms=2&amenities=WiFi,Parking&priceMin=3000&priceMax=15000&cursor=<opaque>
@@ -69,3 +76,67 @@ export const discoverPageParams = {
   latitude: parseAsLatitude,
   longitude: parseAsLongitude,
 };
+
+// ── Filters and saved searches ─────────────────────────────────
+
+/** `value` when it is a finite number inside the range, else undefined: a hand-edited URL must not send a 422. */
+function inRangeOrUndefined(value: number | null | undefined, min: number, max: number): number | undefined {
+  return value != null && Number.isFinite(value) && value >= min && value <= max ? value : undefined;
+}
+
+/** The filters the user chose on /search. A URL can carry any text, so only values the backend knows go out. */
+export function filtersFromSearchParams(
+  params: inferParserType<typeof searchPageParams>,
+  cities: CatalogCity[]
+): SearchFilters {
+  const furnishing = readEnumList(FURNISHING_LEVEL_VALUES, params.furnishing);
+  const kitchenTypes = readEnumList(KITCHEN_TYPE_VALUES, params.kitchen);
+  // The backend declares bedrooms as an integer 0..50: 2.5 would be a 422.
+  const bedroomCount = Number(params.bedrooms || NaN);
+  const bedrooms = params.bedrooms === "4+" ? 4 : Number.isInteger(bedroomCount) ? inRangeOrUndefined(bedroomCount, 0, 50) : undefined;
+  return {
+    q: params.q || undefined,
+    city: cities.find((c) => c.id === params.city)?.name,
+    // "4+" has no upper bound; a plain number is exact.
+    bedrooms_min: bedrooms,
+    bedrooms_max: params.bedrooms === "4+" ? undefined : bedrooms,
+    amenities: params.amenities.length > 0 ? params.amenities : undefined,
+    furnishing: furnishing.length > 0 ? furnishing : undefined,
+    kitchen_type: kitchenTypes.length > 0 ? kitchenTypes : undefined,
+    price_min: inRangeOrUndefined(params.priceMin, 0, MONEY_MAX),
+    price_max: inRangeOrUndefined(params.priceMax, 0, MONEY_MAX)
+  };
+}
+
+const serializeSearch = createSerializer(searchPageParams);
+
+function findCity(name: string | undefined, cities: CatalogCity[]): CatalogCity | undefined {
+  return cities.find((c) => c.name.toLowerCase() === name?.toLowerCase());
+}
+
+/** The page that runs a saved search again, with every filter it can hold (inverse of `filtersFromSearchParams`). */
+export function savedSearchPath(filters: SearchFilters, cities: CatalogCity[]): string {
+  const { bedrooms_min: min, bedrooms_max: max } = filters;
+  return serializeSearch(filters.semantic_search ? "/search/semantic" : "/search", {
+    // An old entry can hold a locality. /search has no field for it, but text search covers it.
+    q: filters.q ?? filters.locality ?? "",
+    city: findCity(filters.city, cities)?.id ?? 0,
+    bedrooms: min === undefined ? "" : min === 4 && max === undefined ? "4+" : String(min),
+    amenities: filters.amenities ?? [],
+    furnishing: filters.furnishing ?? [],
+    kitchen: filters.kitchen_type ?? [],
+    priceMin: filters.price_min ?? null,
+    priceMax: filters.price_max ?? null
+  });
+}
+
+/** A first name for a saved search. The user can rename it. */
+export function savedSearchName(filters: SearchFilters): string {
+  const { q, city, bedrooms_min: min, bedrooms_max: max, price_max: priceMax } = filters;
+  const rooms = min === undefined ? "Rooms" : `${min}${max === undefined ? "+" : ""} BHK`;
+  return [
+    city ? `${rooms} in ${city}` : rooms,
+    q,
+    priceMax !== undefined && `up to ${formatCurrencyINR(priceMax)}`
+  ].filter(Boolean).join(", ");
+}

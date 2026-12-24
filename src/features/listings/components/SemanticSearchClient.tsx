@@ -1,8 +1,10 @@
 import { userMessage } from "@/lib/api/errors";
 import { useState, useMemo, useCallback, useEffect } from "react";
-import { useNavigate } from "react-router";
+import { useQueryStates } from "nuqs";
 
 import { useWebSearch } from "@/features/listings/hooks/useSearch";
+import { useSaveSearch } from "@/features/listings/hooks/useSaveSearch";
+import { searchPageParams } from "@/features/listings/lib/search-params";
 import { propertyToListingCardProps } from "@/features/listings/lib/adapters";
 import type { SearchFilters } from "@/lib/api/types";
 import { SearchResults } from "./SearchResults";
@@ -14,11 +16,13 @@ import { InlineError } from "@/components/ui/StateViews";
 import { PaperMiniScene } from "@/components/paper/PaperScene";
 
 export default function SemanticSearchClient() {
-  const navigate = useNavigate();
+  // A saved search opens this page with its text and amenities in the URL.
+  const [initial] = useQueryStates({ q: searchPageParams.q, amenities: searchPageParams.amenities });
+  const saveSearch = useSaveSearch();
 
-  const [searchQuery, setSearchQuery] = useState("");
-  const [debouncedQuery, setDebouncedQuery] = useState("");
-  const [selectedAmenities, setSelectedAmenities] = useState<string[]>([]);
+  const [searchQuery, setSearchQuery] = useState(initial.q);
+  const [debouncedQuery, setDebouncedQuery] = useState(initial.q);
+  const [selectedAmenities, setSelectedAmenities] = useState<string[]>(initial.amenities);
 
   // Debounce the query so we don't fire a semantic search on every keystroke.
   useEffect(() => {
@@ -127,7 +131,9 @@ export default function SemanticSearchClient() {
             onFilterToggle={handleFilterToggle}
             onClearFilters={handleClearFilters}
             onApplyFilters={() => refetch()}
-            onSaveSearch={() => navigate("/saved-searches")}
+            onSaveSearch={() =>
+              saveSearch({ q: searchQuery || undefined, semantic_search: true, amenities: filters.amenities })
+            }
           />
         )}
       </PageContainer>
