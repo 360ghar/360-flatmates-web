@@ -32,7 +32,7 @@ function serve(pageSize: number) {
       });
     });
   });
-  return { save: () => saves.splice(0).forEach((run) => run()) };
+  return { save: (count = saves.length) => saves.splice(0, count).forEach((run) => run()) };
 }
 
 const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
@@ -69,6 +69,35 @@ it("does not bring back a card whose swipe is still saving", async () => {
   server.save();
   await wait(400);
   expect(screen.queryByText(/Asha/)).not.toBeInTheDocument();
+  expect(screen.getAllByText(/Bela/).length).toBeGreaterThan(0);
+});
+
+it("keeps a later card away when an earlier swipe saves first", async () => {
+  const server = serve(4);
+  await open();
+  await pass();
+  await pass();
+
+  // Only Asha is saved, so the refill still offers Bela.
+  server.save(1);
+  await wait(400);
+
+  expect(request.mock.calls.filter(([call]) => call.method === "GET")).toHaveLength(2);
+  expect(screen.queryByText(/Bela/)).not.toBeInTheDocument();
+  expect(screen.getAllByText(/Charu/).length).toBeGreaterThan(0);
+});
+
+it("keeps the cards that are left when a refill fails", async () => {
+  const server = serve(4);
+  await open();
+  await pass();
+
+  request.mockRejectedValue(new Error("down"));
+  server.save();
+  await wait(400);
+
+  expect(request.mock.calls.filter(([call]) => call.method === "GET")).toHaveLength(2);
+  expect(screen.queryByText("Could not load people")).not.toBeInTheDocument();
   expect(screen.getAllByText(/Bela/).length).toBeGreaterThan(0);
 });
 
