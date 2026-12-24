@@ -171,11 +171,13 @@ export function DiscoverPage() {
   );
 
   const totalResults = searchResults?.total ?? listings.length;
-  const hasActiveFilters = params.city !== 0 || Boolean(params.filter);
+  const hasActiveFilters = Boolean(filters.city) || (params.filter === "Nearby"
+    ? filters.lat != null && filters.lng != null
+    : Object.hasOwn(QUICK_FILTER_MAP, params.filter));
 
   const handleClearFilters = () => {
     latestFilterRef.current = null;
-    setParams(null);
+    setParams({ city: null, filter: "", latitude: null, longitude: null, cursor: null });
   };
 
   const handleQuickFilter = (item: string) => {
