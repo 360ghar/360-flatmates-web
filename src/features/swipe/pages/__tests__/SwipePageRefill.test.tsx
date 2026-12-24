@@ -11,6 +11,7 @@ vi.mock("@/lib/api", async (original) => ({
 vi.mock("@/hooks/queries/useBootstrap", () => ({ useBootstrap: () => ({ data: null }) }));
 
 import { SwipePage } from "@/features/swipe/pages/SwipePage";
+import { ApiClientError } from "@/lib/api/errors";
 import { uiStore } from "@/lib/stores/ui-store";
 
 const NAMES = ["Asha", "Bela", "Charu", "Divya", "Esha", "Farah"];
@@ -82,4 +83,16 @@ it("fetches more people when fast swipes empty the deck", async () => {
   await wait(400);
 
   expect(screen.getAllByText(/Charu/).length).toBeGreaterThan(0);
+});
+
+// The server has no daily cap on super-likes: a 429 is the general request limit.
+it.each(["Like", "Super Like"])("does not blame a super-like limit when a %s gets a 429", async (action) => {
+  serve(6);
+  await open();
+  request.mockRejectedValue(new ApiClientError({ type: "rate_limit", message: "Slow down" }, 429));
+
+  fireEvent.click(screen.getByRole("button", { name: action }));
+  await wait(400);
+
+  expect(uiStore.getState().toasts).toEqual([expect.objectContaining({ title: "Swipe not saved" })]);
 });

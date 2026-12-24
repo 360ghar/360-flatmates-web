@@ -6,7 +6,7 @@ import { useSwipeDeck, useSwipeAction } from "@/features/swipe/hooks/useSwipes";
 import { useBootstrap } from "@/hooks/queries/useBootstrap";
 import { swipeStore } from "@/features/swipe/store";
 import { uiStore } from "@/lib/stores/ui-store";
-import { ApiClientError } from "@/lib/api/errors";
+import { userMessage } from "@/lib/api/errors";
 import { SwipeCardSkeleton } from "@/features/swipe/components/SwipeCardSkeleton";
 import { ErrorState } from "@/components/ui/StateViews";
 import { SwipeDeck, type SwipeProfile } from "@/features/swipe/components/SwipeDeck";
@@ -101,22 +101,11 @@ export function SwipePage() {
             }
           },
           (err) => {
-            // Super-like daily cap (429) gets a distinct, actionable message.
-            const isRateLimited =
-              err instanceof ApiClientError && err.status === 429;
-            uiStore.getState().pushToast(
-              isRateLimited
-                ? {
-                    type: "warning",
-                    title: "Super-like limit reached",
-                    description: "You've used all your super-likes for today. Try again tomorrow."
-                  }
-                : {
-                    type: "error",
-                    title: "Swipe not saved",
-                    description: "Something went wrong. Please try again."
-                  }
-            );
+            uiStore.getState().pushToast({
+              type: "error",
+              title: "Swipe not saved",
+              description: userMessage(err)
+            });
           }
         );
     },
