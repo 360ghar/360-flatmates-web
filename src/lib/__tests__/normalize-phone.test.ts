@@ -12,7 +12,7 @@ it("gives the same number for every way of writing it", async () => {
   await fc.assert(
     fc.property(
       digits(10),
-      fc.constantFrom("", "0", "91", "+91", "+91 ", "0091"),
+      fc.constantFrom("", "0", "91", "+91", "+91 ", "0091", "+91 0", "00910"),
       fc.constantFrom("", " ", "-"),
       (local, prefix, gap) => {
         const typed = `${prefix}${local.slice(0, 5)}${gap}${local.slice(5)}`;

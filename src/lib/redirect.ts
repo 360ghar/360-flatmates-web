@@ -10,6 +10,6 @@ export function resolveRedirect(raw: string | null): string {
 
 export function normalizePhone(raw: string): string {
   // Drop a prefix only in front of ten digits: a local number can start with 91 too.
-  const digits = raw.replace(/\D/g, "").replace(/^(?:0|(?:00)?91)(?=\d{10}$)/, "");
+  const digits = raw.replace(/\D/g, "").replace(/^(?:(?:00)?91)?0?(?=\d{10}$)/, "");
   return `${COUNTRY_CODE}${digits}`;
 }
