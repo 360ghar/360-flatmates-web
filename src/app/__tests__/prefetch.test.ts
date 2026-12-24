@@ -11,16 +11,16 @@ import { prefetchRouteQueries } from "@/app/prefetch";
 
 beforeEach(() => request.mockReset().mockResolvedValue({ items: [], has_more: false }));
 
-/** The keys each page reads on mount. A key missing here is a request nobody uses. */
+/** Keys that each page reads on mount. A prefetch of any other key is a request nobody uses. */
 it.each([
   ["/home", [["bootstrap"], ["profile", "me"]]],
   ["/swipe", [["swipes", "deck", undefined]]],
-  ["/likes", [["matches"]]],
+  ["/likes", []],
   ["/manage", [["properties", "mine"]]],
   ["/profile", [["profile", "me"]]],
   ["/search", [["catalogs"]]],
   ["/explore", [["catalogs"]]],
-  ["/chats", []],
+  ["/chats", [["matches"]]],
   ["/notifications", []]
 ])("hovering %s loads only what the page reads", async (path, keys) => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });

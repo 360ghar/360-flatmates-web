@@ -10,7 +10,7 @@ import { catalogsOptions } from "@/hooks/queries/useCatalogs";
 const ROUTE_PREFETCH_MAP: Record<string, ((qc: QueryClient) => Promise<void>)[]> = {
   "/home": [(qc) => qc.prefetchQuery(bootstrapOptions), (qc) => qc.prefetchQuery(myProfileOptions)],
   "/swipe": [(qc) => qc.prefetchQuery(swipeDeckOptions())],
-  "/likes": [(qc) => qc.prefetchQuery(matchesOptions)],
+  "/chats": [(qc) => qc.prefetchQuery(matchesOptions)],
   "/explore": [(qc) => qc.prefetchQuery(catalogsOptions)],
   "/manage": [(qc) => qc.prefetchQuery(myPropertiesOptions)],
   "/profile": [(qc) => qc.prefetchQuery(myProfileOptions)],
