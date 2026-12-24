@@ -33,7 +33,7 @@ export function LoginPage() {
 
   return (
     <>
-      <SeoHelmet title="Sign In or Sign Up" description="Sign in to your 360 Flatmates account (or create one) to access compatible flatmate matches, verified listings, and in-app chat." canonicalUrl={`${SITE_URL}/login`} noindex />
+      <SeoHelmet title="Sign In or Sign Up" description="Sign in to your 360 Flatmates account (or create one) to access compatible flatmate matches, room listings, and in-app chat." canonicalUrl={`${SITE_URL}/login`} noindex />
       <h1 className="text-display text-ink">Sign in or sign up</h1>
       <p className="mt-2 text-body-md text-ink-2">
         Enter your email or phone to find your vibe match. We&apos;ll create an account if you&apos;re new.

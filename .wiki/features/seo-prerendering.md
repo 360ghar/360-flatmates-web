@@ -2,76 +2,11 @@
 
 Active contributors: Saksham
 
-360 Flatmates is a client-rendered React SPA. Browsers see one HTML document and React Router does the rest. That is great for users and painful for crawlers. Classic search-engine bots and the LLM answer-engine bots (GPTBot, ClaudeBot, CCBot, Applebot, Meta-ExternalAgent) generally do not execute JavaScript. If they fetch `https://flatmates.360ghar.com/discover` and the response is an empty `<div id="root">`, they index nothing useful.
+## Production build
 
-This page documents how the SPA is made crawlable and SEO-optimized at build time. The mechanism is a build step, `scripts/generate-static-html.ts`, that reads the built `dist/index.html` shell, injects per-route meta tags, JSON-LD and semantic body HTML as strings, and writes `dist/<route>.html`. It needs no browser. `scripts/prerender.ts` is a headless-Chromium alternative that is not part of the build. The real files on disk take precedence over the SPA fallback, so JS-less bots see real meta tags, real JSON-LD, and real visible content. The system build pipeline and the [Architecture](../overview/architecture.md) build-pipeline section are the broader context.
+The React app ships HTML for each public URL. Browsers and crawlers receive the same documents. Vite builds the shell after type checking and icon generation. `scripts/generate-static-html.ts` then injects route metadata, visible headings, answers and ordinary anchor links. React replaces the fallback on mount and takes over the route metadata. Source the guide and article text from `resources.ts` and `evergreen.ts`. The home, city and area pages use the same question lists in static markup and React.
 
-## Why prerender
-
-A client-rendered SPA has three audiences with three different capabilities:
-
-| Audience | Runs JS? | What it sees from a raw SPA shell |
-| --- | --- | --- |
-| Real users | Yes | The full app |
-| Classic search crawlers (Googlebot, Bingbot) | Partially | The empty shell during first pass, then a delayed second render |
-| LLM / answer-engine bots (GPTBot, ClaudeBot, CCBot, Applebot, Meta-ExternalAgent) | Usually no | An empty `<div id="root">` and a generic title |
-
-Google eventually renders SPAs in a second pass, but that pass is slow, rate-limited, and not guaranteed. The LLM bots that power ChatGPT search, Claude, Perplexity, and Apple Intelligence typically do not render at all. The prerender step exists so every public route ships with the same real HTML for every audience.
-
-It also buys three concrete wins:
-
-- Real per-route `<title>`, `<meta name="description">`, canonical `<link>`, Open Graph and Twitter card tags in the HTML response.
-- Real `<script type="application/ld+json">` blocks (Organization, WebSite, WebApplication, BreadcrumbList, Residence, BlogPosting, FAQPage) baked into the markup.
-- Real visible content (the `<main>`, `<h1>`, listing cards, copy) in the HTML body, so the page has crawlable text instead of an empty root.
-
-## The build pipeline
-
-`npm run build` is a six-step pipeline. Each step feeds the next, and the static-HTML step depends on every prior step having succeeded. See the [Architecture build pipeline](../overview/architecture.md#build-pipeline) for the canonical description.
-
-```bash
-npm run build
-```
-
-The `package.json` `build` script expands to:
-
-```bash
-tsc --noEmit &&
-npx tsx scripts/generate-pwa-icons.ts &&
-npx tsx scripts/generate-favicon-ico.ts &&
-npx tsx scripts/generate-sitemap.ts &&
-vite build &&
-npx tsx scripts/generate-static-html.ts
-```
-
-| Step | Script | Output |
-| --- | --- | --- |
-| 1 | `tsc --noEmit` | Type-check failure halts the build before any artifacts are produced |
-| 2 | `scripts/generate-pwa-icons.ts` | `public/favicon-192.webp`, `public/favicon-512.webp`, plus maskable variants |
-| 3 | `scripts/generate-favicon-ico.ts` | `public/favicon.ico` (multi-resolution) |
-| 4 | `scripts/generate-sitemap.ts` | `public/sitemap.xml` (with image-sitemap entries) |
-| 5 | `vite build` | `dist/` with the production bundle, service worker, and a clean `dist/index.html` shell |
-| 6 | `scripts/generate-static-html.ts` | `dist/<route>.html` files, one per public route |
-
-`scripts/generate-og-image.ts` is not part of the build. Run it manually with `npm run generate:og-image`; the output is committed. `scripts/prerender.ts` is the headless-Chromium alternative to step 6 and also runs manually.
-
-The three generators before Vite (icons, favicon, sitemap) write into `public/` so Vite copies them into `dist/` during step 5. The static-HTML step runs last because it reads the built `dist/` shell.
-
-```mermaid
-flowchart TD
-    A["tsc --noEmit"] --> B["generate-pwa-icons.ts"]
-    B --> D["generate-favicon-ico.ts"]
-    D --> E["generate-sitemap.ts"]
-    E --> F["vite build\nproduces dist/"]
-    F --> G["generate-static-html.ts"]
-    G --> H["dist/ with static\nroute HTML + SPA fallback"]
-
-    E -.uses.-> L["scripts/lib/listings.ts\nshared build-time listing fetch"]
-    G -.uses.-> L
-```
-
-## Static HTML generation
-
-`scripts/generate-static-html.ts` runs after `vite build`. It reads `dist/index.html` as a shell template, builds the content of each public route with `buildStaticRoutes()` (`scripts/lib/route-content.ts`), injects the title, description, canonical link, Open Graph and Twitter tags, JSON-LD and a semantic `<main>` into the shell, and writes `dist/<route>.html`. Per-listing pages come from `scripts/lib/listings.ts` and are generated only when `CONTEXT=production`. A missing `dist/` fails the build; a listing fetch failure is logged and the build continues. Set `PRERENDER_LISTINGS=0` to skip listing pages.
+An anonymous inventory snapshot feeds the HTML, room links and XML. A failure stops a production build. Run `npm run check:seo` after building to check the XML, metadata, structured data syntax and reachability of every URL within three links of home. Check the rendered browser separately. `llms.txt` is a convenience directory.
 
 ## Prerender internals (`scripts/prerender.ts`, manual alternative)
 
@@ -128,49 +63,11 @@ A single run logs a summary like `[prerender] done: 87/88 succeeded, 1 failed, 2
 
 Vite inlines `VITE_*` vars from `.env` into the built bundle at `vite build` time, so the served bundle already contains valid Supabase and API config and `validateEnv()` in `src/entry.tsx` passes. No extra env is needed for a local build that has `.env`. In CI, ensure the `VITE_*` vars are present in the build environment. The build needs no browser; only `scripts/prerender.ts` and the e2e tests need `npx playwright install chromium`.
 
-## Route coverage
+## Route coverage and sitemap generation
 
-The prerender step, the sitemap generator, and `robots.txt` all agree on the same route inventory. There are four buckets:
+`buildStaticRoutes()` supplies the static pages, including public search, city and area pages, guides, comparisons and six evergreen articles. `scripts/generate-sitemap.ts` serializes these and eligible room URLs with optional images and source dates to `dist/sitemap.xml`. Keep private paths, semantic search, previews, share aliases and filters out of the XML.
 
-| Bucket | Source | Examples |
-| --- | --- | --- |
-| Static public routes | `buildStaticRoutes()` in `scripts/lib/route-content.ts` (verified against `<PublicLayout>` in `src/app/routes.tsx`) | `/`, `/discover`, `/blog`, `/about`, `/terms`, `/privacy`, comparison and blog slugs |
-| City landing routes | Derived from `SUPPORTED_CITIES` in `src/lib/seo/config.ts` | `/cities/bangalore`, `/cities/gurugram` |
-| Neighborhood routes | Derived from `CITY_NEIGHBORHOODS` in `src/lib/seo/neighborhoods.ts` | `/cities/bangalore/koramangala`, `/cities/gurugram/cyber-city` |
-| Discoverable listing routes | Fetched at build time from `/properties` via `scripts/lib/listings.ts` | `/discover/:id` per active listing |
-
-Authenticated routes (`/search`, `/search/semantic`, `/app/*`, `/admin/*`, `/auth/*`) are deliberately excluded. They sit under `<AuthGuard>` or `<AdminGuard>` in `src/app/routes.tsx`, they are disallowed in `public/robots.txt`, and they would render a login redirect at build time. Only `<PublicLayout>` routes are eligible.
-
-Adding a new city is a one-line change to `SUPPORTED_CITIES` and a neighborhood list entry, and the prerender step and sitemap pick it up automatically on the next build. Adding a new static public route means adding it to both `scripts/prerender.ts` `STATIC_ROUTES` and the static-route list in `scripts/generate-sitemap.ts`.
-
-## Sitemap generation
-
-`scripts/generate-sitemap.ts` writes `public/sitemap.xml` with every public URL plus image-sitemap entries. It emits the same four buckets as the prerender step, so the two never advertise different sets.
-
-The listing bucket is the part that could drift. Both the sitemap generator and the prerender script call `fetchDiscoverableListings()` from `scripts/lib/listings.ts`, the shared build-time listing fetch. That function paginates the public `/properties` endpoint (page size 100, `sort_by=newest`), with a 10-second per-request timeout and a 200ms delay between pages. On any failure (network error, non-2xx, parse error, timeout) it resolves to `{ listings: [], ok: false }` and logs a warning, so a local or offline build never hard-fails here.
-
-| Env var | Effect |
-| --- | --- |
-| `SITEMAP_API_BASE_URL` | Override the API base (defaults to `https://api.360ghar.com/api/v1`) |
-| `SITEMAP_API_TOKEN` | Send as `Authorization: Bearer` if `/properties` ever requires auth |
-| `SITEMAP_STRICT` | Set to `1` to make a failed listing fetch fatal. Use on deploy builds so an API outage surfaces instead of shipping a listings-less sitemap. Local builds stay resilient. |
-
-### Build context gating (local + preview)
-
-Listing fetches (paginated `/properties` plus per-listing `/properties/:id` in the static-HTML step) are gated on `process.env.CONTEXT === "production"`. This is intentional: every local `npm run build` and every Netlify deploy preview or branch deploy would otherwise hammer the FastAPI backend with the same listing calls. Only the production deploy — the one deploy whose output ships to real users and crawlers — pays the fetch cost.
-
-| Build context | `CONTEXT` value | Listing fetches | `sitemap.xml` listing URLs | Per-listing `dist/` HTML |
-| --- | --- | --- | --- | --- |
-| Local (`npm run build`) | unset | skipped | none | none |
-| Netlify deploy preview (PR) | `deploy-preview` | skipped | none | none |
-| Netlify branch deploy | `branch-deploy` | skipped | none | none |
-| Netlify production (push to `main`) | `production` | enabled | all | all |
-
-The gate lives in `shouldFetchListingData()` in `scripts/lib/listings.ts`. When the helper returns `false`, `fetchDiscoverableListings()` short-circuits with `{ listings: [], ok: true }` (success-with-empty, not a network failure, so `SITEMAP_STRICT=1` does not false-alarm). `scripts/generate-static-html.ts` and `scripts/generate-sitemap.ts` log a clear "CONTEXT is not 'production'" line so the operator can see why listing URLs were dropped.
-
-The SPA fallback (`not_found_handling: single-page-application` in `wrangler.jsonc`) handles deep listing links on non-production builds. A request for `/discover/123` on a preview deploy returns the SPA shell, React Router mounts `DiscoverListing`, and TanStack Query fetches the listing client-side. No 404, no broken UX — just one client-side API call instead of one build-time API call.
-
-Each `<url>` entry includes `loc`, `lastmod` (build timestamp, or listing `created_at` for listing pages), `changefreq`, and `priority` as light hints (Google ignores the latter two, but other crawlers and tooling read them). Listing entries and the homepage include `<image:image>` blocks with the listing photo URLs and the OG image respectively.
+The public feed runs once per production build (CONTEXT=production or WORKERS_CI_BRANCH=main). Other builds use an empty room list. Only available flatmate rentals pass the filter. A valid zero produces an empty state. A malformed page, failed request or repeated cursor stops publication. Never add authenticated listing detail calls to the build. The inventory refresh workflow requires a configured Cloudflare deploy hook. See `docs/search-growth.md` in the repository.
 
 ## JSON-LD structured data
 
@@ -214,9 +111,9 @@ The shell in `index.html` carries fallback meta tags. These are the SPA-shell fa
 
 `scripts/generate-og-image.ts` renders a 1200x630 social preview WebP and a 512x512 brand logo WebP. Chrome (Playwright) renders the page so the Gambarino type and the paper scene match the live site. It runs manually (`npm run generate:og-image`) and the output is committed.
 
-### llms.txt for LLM crawlers
+### llms.txt
 
-`public/llms.txt` follows the llms.txt convention from llmstxt.org. It is a plain-text brief about the product (what it is, features, how it works, key pages with absolute URLs, FAQ, notes for LLMs) that LLM crawlers can ingest directly. The "Notes for LLMs" section flags the marketing-reported numbers as the product's claims rather than audited statistics, documents the public-vs-authenticated route split, and points out that listing IDs are dynamic.
+The build writes a plain text product brief with public page links to `dist/llms.txt`. Sync the checked-in static version after changing routes.
 
 ## robots.txt rules
 
@@ -233,11 +130,9 @@ Disallowed paths cover every authenticated surface: `/search`, `/explore`, `/lis
 
 The file ends with `Host: https://flatmates.360ghar.com` and `Sitemap: https://flatmates.360ghar.com/sitemap.xml`.
 
-## SPA fallback precedence
+## Edge routing
 
-On Cloudflare, `not_found_handling: single-page-application` in `wrangler.jsonc` is the SPA fallback. (Netlify, the previous host, uses a `[[redirects]]` rule in `netlify.toml`. Do not add `/* /index.html 200` to `public/_redirects`: Cloudflare rejects it as an infinite loop.) Any request that does not match a real file in `dist/` falls through to `dist/index.html` with a 200 status, and React Router handles the route client-side. Real files on disk take precedence over the fallback, so the prerendered `dist/<route>.html` files are served directly for their routes. The precedence is what makes the prerendered output win for crawlers while keeping client-side routing intact for users navigating between prerendered and non-prerendered routes.
-
-The split works the same for any page: the static HTML carries the meta tags, JSON-LD and the main copy, and the client takes over once the bundle loads, so interactive parts (filters, queries) run in the browser.
+Assets resolve to clean URLs. Room and share URLs are checked first against the public API using the room ID. Private routes have an HTTP noindex header. Unknown paths return 404 and a backend failure yields 503. Use Wrangler for these checks. Vite preview alone cannot verify edge behaviour.
 
 ## Key source files
 
@@ -245,7 +140,7 @@ The split works the same for any page: the static HTML carries the meta tags, JS
 | --- | --- |
 | `scripts/prerender.ts` | The prerender engine: preview server, headless Chromium, per-route capture, concurrency, failure handling |
 | `scripts/lib/listings.ts` | Shared build-time listing fetch used by both the sitemap and the prerender step |
-| `scripts/generate-sitemap.ts` | Emits `public/sitemap.xml` with image-sitemap entries |
+| `scripts/generate-sitemap.ts` | Emits `dist/sitemap.xml` with image-sitemap entries |
 | `scripts/generate-og-image.ts` | Renders `public/og-image.webp` (1200x630) and `public/logo.webp` (512x512) from inline SVG with embedded fonts |
 | `scripts/generate-pwa-icons.ts` | Renders standard and maskable PWA icons from `public/favicon.svg` |
 | `scripts/generate-favicon-ico.ts` | Hand-assembles a multi-resolution `public/favicon.ico` from `public/favicon.svg` |
@@ -254,13 +149,13 @@ The split works the same for any page: the static HTML carries the meta tags, JS
 | `src/lib/seo/config.ts` | `SITE_URL`, `SITE_NAME`, `SITE_TAGLINE`, `DEFAULT_DESCRIPTION`, `DEFAULT_OG_IMAGE`, `TWITTER_HANDLE`, `SUPPORT_EMAIL`, `SUPPORTED_CITIES` |
 | `src/lib/seo/neighborhoods.ts` | `CITY_NEIGHBORHOODS` source of truth for `/cities/:slug/:neighborhood` routes |
 | `src/lib/seo/index.ts` | Barrel re-exporting the SEO module |
-| `src/components/page-clients/StatsClient.tsx` | Example prerenderable page mixing static crawlable content with client hydration |
+| `scripts/check-seo.mjs` | Inspect the generated pages and link paths |
 | `public/robots.txt` | Default and AI/LLM crawler groups, allow and disallow rules, sitemap pointer |
 | `public/llms.txt` | LLM-facing product brief following the llms.txt convention |
-| `wrangler.jsonc` | Cloudflare Worker: assets directory, SPA fallback, route |
-| `vite.config.ts` | `VitePWA` config and `includeAssets` list (favicon, robots, sitemap, OG image, logo, llms.txt) |
+| `wrangler.jsonc` | Cloudflare Worker assets and dynamic routing |
+| `vite.config.ts` | `VitePWA` config and `includeAssets` list (favicon, robots, OG image, logo) |
 | `index.html` | SPA shell: fallback meta tags, font links, favicon links, theme flash-prevention script, `<noscript>` fallback |
-| `netlify.toml` | Build command installs Chromium, sets `PRERENDER_CONCURRENCY=20` |
+| `netlify.toml` | Legacy Netlify build settings |
 
 ## See also
 

@@ -247,3 +247,7 @@ with torn edges between them.
 Photo captions use `scrim`, never `ink`. The public header is 72 px high plus its safe-area inset;
 desktop navigation starts at 1024 px and smaller screens use the drawer. The theme control is
 always visible.
+
+### Public guides and calculators
+
+Use the site header and PageBand, one clear question or task per page and a direct answer above the first action. Keep examples labelled and show rupees per household and per person separately. Use soft paper for inputs, pine for the result and the clay primary action for the next step. Explain empty room lists in words. Keep other neighbourhoods and ways to save a search available.

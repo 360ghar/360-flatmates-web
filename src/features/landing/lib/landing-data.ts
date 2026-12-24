@@ -9,12 +9,12 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     question: "How do you actually match people?",
     answer:
-      "We compare six parts of daily life: sleep schedule, cleanliness, food habits, smoking and drinking, guests, and work style. Budget and location come on top. It is not only about who has a spare room, it is about who you can live with."
+      "We compare seven habits including sleep, cleanliness, food, smoking, drinking, guests and work style. Check budget and location separately."
   },
   {
     question: "Are the listings real?",
     answer:
-      "Every listing is reviewed before it goes live: rent and availability are checked, and owners or current flatmates confirm the details directly. Photos are optional at posting."
+      "Confirm rent, deposit and dates with the poster and visit the room before making a decision. Photos are optional."
   },
   {
     question: "Is my data safe?",
@@ -41,6 +41,6 @@ export const FAQ_ITEMS: FaqItem[] = [
   },
   {
     question: "How do I report someone?",
-    answer: "Use Report on any listing, profile or chat. Our team reviews every report within 24 hours."
+    answer: "Use Report on any listing, profile or chat. Include the details our team needs to review it."
   }
 ];

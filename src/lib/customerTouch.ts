@@ -12,6 +12,21 @@ export function measurementAllowed() {
   );
 }
 
+// These labels pass the server's slug validator. Never send a full referrer.
+const assistants: Record<string, string> = {
+  'chatgpt.com': 'ChatGPT',
+  'chat.openai.com': 'ChatGPT',
+  'perplexity.ai': 'Perplexity',
+  'claude.ai': 'Claude',
+  'gemini.google.com': 'Gemini',
+  'copilot.microsoft.com': 'Copilot',
+};
+
+function assistant(host: string) {
+  const key = Object.keys(assistants).find(domain => host === domain || host.endsWith('.' + domain));
+  return key ? assistants[key] : undefined;
+}
+
 export function landing(url: URL, referrer: string): Attribution {
   const tags: Attribution = {};
   for (const field of ['source', 'medium', 'campaign', 'content', 'referral']) {
@@ -21,6 +36,8 @@ export function landing(url: URL, referrer: string): Attribution {
         value.replace(/\D/g, '').length < 7) tags[field] = value;
   }
   const host = referrer ? new URL(referrer).hostname : '';
+  const tagged = assistant((url.searchParams.get('utm_source') || '').trim().toLowerCase());
+  if (tagged) tags.source = tagged;
   const channel = host !== url.hostname && [
     'google.com',
     'google.co.in',
@@ -36,6 +53,10 @@ export function landing(url: URL, referrer: string): Attribution {
     .filter((part) => part !== 'hi')[0];
   const page = !section
     ? 'Home'
+    : section.startsWith('best-') || section === 'compare' ? 'comparison'
+    : /^(list-a-room|replacement-flatmate)$/.test(section) ? 'hosting'
+    : /^(rent-split-calculator|flatmate-compatibility-test|360-photo-viewer)$/.test(section) ? 'tools'
+    : /^(guides|examples|features|pricing|about|developer-guides|pg-vs-shared-flat|roommate-interview|interactive-hotspots|panorama-formats|[a-z-]*virtual-tour[a-z-]*)$/.test(section) ? 'guides'
     : /^(discover|cities|chats|post|profile|waitlist|properties|property|search|buy|rent|flatmates|tours|pg|dashboard|blog|stays|login|register|projects|data-hub)$/.test(
           section,
         )
@@ -50,7 +71,7 @@ export function landing(url: URL, referrer: string): Attribution {
         ? 'Google Ads'
         : tags.referral
           ? 'Referral'
-          : channel || (host && host !== url.hostname ? 'External' : 'Unknown')),
+          : assistant(host) || channel || (host && host !== url.hostname ? 'External' : 'Unknown')),
   };
 }
 

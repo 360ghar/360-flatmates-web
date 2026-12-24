@@ -33,7 +33,9 @@ const LINK_GROUPS = [
   {
     title: "Learn",
     links: [
-      { to: "/blog", label: "Guides" },
+      { to: "/guides", label: "Tools and guides" },
+      { to: "/list-a-room", label: "List a room" },
+      { to: "/blog", label: "Blog" },
       { to: "/compare/360-flatmates-vs-nobroker", label: "Compare apps" },
       { to: "/best-flatmate-finder-apps-india", label: "Best flatmate apps" },
       { to: "/best-roommate-finder-apps-india", label: "Best roommate apps" },

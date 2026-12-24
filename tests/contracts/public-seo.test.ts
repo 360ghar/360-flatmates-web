@@ -1,0 +1,94 @@
+// @vitest-environment node
+import { afterEach, expect, it, vi } from "vitest";
+import worker from "../../worker";
+
+const serve = (path: string) =>
+  worker.fetch(
+    new Request("https://example.org" + path, {
+      headers: { Cookie: "private=abc", Authorization: "Bearer private" },
+    }),
+    {
+      ASSETS: {
+        fetch: async (request) =>
+          new URL(request.url).pathname === "/app-shell"
+            ? new Response("app", { headers: { "X-Robots-Tag": "noindex" } })
+            : new Response(null, { status: 404 }),
+      },
+    },
+  );
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
+
+it("serves private deep links and distinguishes unknown URLs", async () => {
+  for (const path of ["/login", "/dashboard"]) {
+    const response = await serve(path);
+    expect(response.status).toBe(200);
+    expect(response.headers.get("X-Robots-Tag")).toContain("noindex");
+  }
+  expect((await serve("/bogus")).status).toBe(404);
+  expect((await serve("/login/?next=1")).headers.get("Location")).toBe("https://example.org/login?next=1");
+});
+
+import { fetchDiscoverableListings } from "../../scripts/lib/listings";
+
+const room = { id: 12, purpose: "rent", property_type: "flatmate", is_available: true, status: "available" };
+it("uses the public rental subset for new and expired rooms", async () => {
+  expect((await serve("/discover/")).status).toBe(308);
+  const api = vi
+    .fn()
+    .mockResolvedValueOnce(Response.json({ items: [room] }))
+    .mockResolvedValueOnce(Response.json({ items: [{ ...room, is_available: false }] }))
+    .mockRejectedValueOnce(new Error("timeout"));
+  vi.stubGlobal("fetch", api);
+  const response = await serve("/discover/12?secret=abc");
+  expect(response.status).toBe(200);
+  expect(response.headers.has("X-Robots-Tag")).toBe(false);
+  expect(api.mock.calls[0][0]).toContain("ids=12");
+  expect(api.mock.calls[0][0]).not.toContain("secret");
+  expect(api.mock.calls[0][1].headers).toBeUndefined();
+  expect((await serve("/share/12")).status).toBe(404);
+  expect((await serve("/discover/12")).status).toBe(503);
+});
+
+it("filters other inventory and keeps personal data out of the build", async () => {
+  vi.stubEnv("CONTEXT", "production");
+  vi.stubGlobal(
+    "fetch",
+    vi.fn().mockResolvedValue(
+      Response.json({
+        items: [
+          { ...room, phone: "private", updated_at: "2025-02-30", created_at: "2025-02-28" },
+          { ...room, id: 2, purpose: "sale" },
+          { ...room, id: 3, purpose: "short_stay" },
+          { ...room, id: 4, property_type: "apartment" },
+          { ...room, id: 5, is_available: false },
+        ],
+        has_more: false,
+      }),
+    ),
+  );
+  const result = await fetchDiscoverableListings();
+  expect(result.ok).toBe(true);
+  expect(result.listings).toHaveLength(1);
+  expect(result.listings[0]).toMatchObject({ id: "12", lastmod: "2025-02-28" });
+  expect(result.listings[0]).not.toHaveProperty("phone");
+});
+
+it("discards partial snapshots and accepts an empty catalog", async () => {
+  vi.stubEnv("CONTEXT", "production");
+  vi.stubGlobal(
+    "fetch",
+    vi
+      .fn()
+      .mockResolvedValueOnce(Response.json({ items: [room], has_more: true, next_cursor: "next" }))
+      .mockResolvedValueOnce(
+        Response.json({ items: [{ ...room, id: 13 }], has_more: true, next_cursor: "next" }),
+      )
+      .mockResolvedValueOnce(Response.json({ items: [room] }))
+      .mockResolvedValueOnce(Response.json({ items: [], has_more: false })),
+  );
+  for (let i = 0; i < 2; i++) expect(await fetchDiscoverableListings()).toEqual({ ok: false, listings: [] });
+  expect(await fetchDiscoverableListings()).toEqual({ ok: true, listings: [] });
+});

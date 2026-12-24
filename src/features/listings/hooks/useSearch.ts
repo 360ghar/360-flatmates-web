@@ -41,6 +41,7 @@ function searchQuery(filters: Omit<SearchFilters, "cursor">): Record<string, Que
     price_max: filters.price_max,
     property_type: filters.property_type,
     purpose: filters.purpose,
+    status: filters.status,
     bedrooms_min: filters.bedrooms_min,
     bedrooms_max: filters.bedrooms_max,
     sharing_type: filters.sharing_type,

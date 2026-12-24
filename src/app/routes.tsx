@@ -1,3 +1,4 @@
+import { resources } from "@/features/places/lib/resources";
 import { Navigate, type RouteObject } from "react-router";
 import { PageSpinner } from "@/components/ui/Spinner";
 import type { RouteHandle } from "@/hooks/useRouteHandle";
@@ -28,6 +29,10 @@ const publicRoutes: RouteObject[] = [
     lazy: () => import("@/features/blog/pages/DynamicBlogPostPage").then((m) => ({ element: <m.BlogPostPage previewMode /> }))
   },
   { path: "compare/:slug", lazy: () => import("@/features/places/pages/ComparisonPage").then((m) => ({ Component: m.ComparisonPage })) },
+  ...resources.filter(page => !page.source).map((page): RouteObject => ({
+    path: page.slug,
+    lazy: () => import("@/features/places/pages/ResourcePage").then((m) => ({ element: <m.ResourcePage page={page} /> }))
+  })),
   ...BEST_PAGES.map((page): RouteObject => ({
     path: page.slug,
     lazy: () => import("@/features/places/pages/BestPage").then((m) => ({ element: <m.BestPage page={page} /> }))

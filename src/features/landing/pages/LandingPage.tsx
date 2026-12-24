@@ -14,8 +14,8 @@ export function LandingPage() {
   return (
     <>
       <SeoHelmet
-        title="Find Compatible Flatmates & Verified Rooms Across India"
-        description="Find compatible flatmates and verified rental listings across India. Lifestyle compatibility matching, verified listings, visit scheduling, and in-app chat."
+        title="Find Flatmates and Rooms in Bangalore and Gurugram"
+        description="Find flatmates in Bengaluru and Gurugram, compare daily routines and post a spare room for free."
         canonicalUrl={HOME_URL}
         jsonLd={[
           buildFaqPageSchema(FAQ_ITEMS),

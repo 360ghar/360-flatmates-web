@@ -1,0 +1,25 @@
+name: Refresh public rooms
+on:
+  schedule:
+    - cron: "27 2 * * *"
+  repository_dispatch:
+    types: [listing-published, listing-updated, listing-removed]
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: public-inventory
+  cancel-in-progress: false
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Request a production rebuild if configured
+        env:
+          HOOK: ${{ secrets.FLATMATES_DEPLOY_HOOK }}
+        run: |
+          if [[ -z "$HOOK" ]]; then
+            echo "::notice::Set FLATMATES_DEPLOY_HOOK to enable inventory refresh."
+            exit 0
+          fi
+          [[ "$HOOK" =~ ^https://api.cloudflare.com/client/v4/workers/builds/deploy_hooks/[a-zA-Z0-9_-]+$ ]] || exit 1
+          curl --fail --silent --show-error --max-time 30 --request POST "$HOOK" --output /dev/null

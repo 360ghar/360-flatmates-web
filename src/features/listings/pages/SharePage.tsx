@@ -1,3 +1,4 @@
+import { isActiveRoom } from "@/lib/seo/inventory";
 import { useEffect } from "react";
 import { useParams, useNavigate } from "react-router";
 import { SeoHelmet, SITE_URL } from "@/lib/seo";
@@ -36,13 +37,14 @@ export function SharePage() {
   const title = property ? `${property.title} · 360 Flatmates` : "View listing · 360 Flatmates";
   const description = property
     ? `View ${property.title} on 360 Flatmates.`
-    : "View this verified listing on 360 Flatmates.";
+    : "View this listing on 360 Flatmates.";
   const canonicalUrl = `${SITE_URL}/discover/${id}`;
   const ogImage = property?.main_image_url ?? `${SITE_URL}/og-image.webp`;
 
   return (
     <>
       <SeoHelmet
+        noindex={!property || !isActiveRoom(property)}
         title={title}
         description={description}
         canonicalUrl={canonicalUrl}

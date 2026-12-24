@@ -11,7 +11,6 @@ export default defineConfig({
       includeAssets: [
         "favicon.svg",
         "robots.txt",
-        "sitemap.xml",
         "favicon-192.webp",
         "favicon-512.webp",
         "favicon-192-maskable.webp",
@@ -19,14 +18,13 @@ export default defineConfig({
         "og-image.webp",
         "logo.webp",
         "favicon.ico",
-        "llms.txt",
         "screenshots/landing-wide.webp",
         "screenshots/discover-wide.webp",
       ],
       manifest: {
         name: "360 Flatmates",
         short_name: "360 Flatmates",
-        description: "Find compatible flatmates and verified rooms across India.",
+        description: "Find compatible flatmates and rooms in Bengaluru and Gurugram.",
         categories: ["lifestyle", "social", "productivity"],
         theme_color: "#E4EBE3",
         background_color: "#E4EBE3",
@@ -78,13 +76,12 @@ export default defineConfig({
             sizes: "1280x633",
             type: "image/webp",
             form_factor: "wide",
-            label: "Discover verified rooms across India",
+            label: "Discover rooms in Bengaluru and Gurugram",
           },
         ],
       },
       workbox: {
-        navigateFallback: "/index.html",
-        navigateFallbackDenylist: [/^\/api/, /^\/admin/],
+        navigateFallback: null,
         globPatterns: ["**/*.{js,css,html,svg,webp,ico,woff,woff2,ttf}"],
         runtimeCaching: [
           {

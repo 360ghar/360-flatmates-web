@@ -29,6 +29,7 @@ const eslintConfig = tseslint.config(
   {
     ignores: [
       "dist/**",
+      ".wrangler/**",
       "node_modules/**",
       ".next/**",
       ".agents/**",

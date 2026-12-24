@@ -1,3 +1,5 @@
+import { Link } from "react-router";
+import { BLOG_POSTS } from "../lib/evergreen";
 import { useMemo, useState } from "react";
 import { SeoHelmet, SITE_URL, buildCollectionPageSchema } from "@/lib/seo";
 import { useBlogCategories, useInfiniteBlogPosts } from "@/features/blog/hooks/useBlog";
@@ -60,6 +62,11 @@ export function BlogPage() {
       />
 
       <div className="page-container page-fade flex flex-col gap-8 py-10 md:py-14">
+        {category === "all" && <section>
+          <h2 className="text-h2">Start here</h2>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">{Object.values(BLOG_POSTS).map(p =>
+            <Link key={p.slug} className="text-body-lg underline" to={"/blog/" + p.slug}>{p.title}</Link>)}</div>
+        </section>}
         {topics.length > 0 ? (
           <ChoiceChips label="Guide topics" options={categoryOptions} value={category} onValueChange={setCategory} />
         ) : null}

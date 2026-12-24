@@ -1,3 +1,5 @@
+import { CITY_LEAD, placeMetadata } from "@/lib/seo/config";
+import { ROOM_QUERY, isActiveRoom } from "@/lib/seo/inventory";
 import { useMemo } from "react";
 import { Link, useParams } from "react-router";
 import { SeoHelmet, SITE_URL, SUPPORTED_CITIES, buildCollectionPageSchema, buildFaqPageSchema } from "@/lib/seo";
@@ -14,21 +16,16 @@ import type { ListingCardData } from "@/features/listings/components/ListingCard
 import { AreaLinks, PlaceHero, TrustFacts } from "@/features/places/components/PlaceHero";
 import { cityFaq } from "@/features/places/lib/place-faq";
 
-const CITY_LEAD: Record<string, string> = {
-  bangalore: "Rooms and flatmates across Koramangala, Indiranagar, HSR Layout, Whitefield and more, matched on how you live.",
-  gurugram: "Rooms and flatmates across the DLF phases, Golf Course Road, Cyber City and the sectors, matched on how you live."
-};
-
 export function CityPage() {
   const { slug } = useParams<{ slug: string }>();
   const city = SUPPORTED_CITIES.find((c) => c.slug === slug);
   const areas = city ? getNeighborhoodsForCity(city.slug) : [];
 
-  const filters: SearchFilters = { city: city?.name || "", limit: 12 };
+  const filters: SearchFilters = { ...ROOM_QUERY, property_type: [ROOM_QUERY.property_type], city: city?.name || "", limit: 12 };
   const { data: searchResults, isLoading, isError, refetch } = useWebSearch(filters);
   const listings: ListingCardData[] = useMemo(() => {
     if (!searchResults?.results) return [];
-    return searchResults.results.map(propertyToListingCardProps);
+    return searchResults.results.filter(isActiveRoom).map(propertyToListingCardProps);
   }, [searchResults]);
 
   if (!city) {
@@ -36,7 +33,7 @@ export function CityPage() {
       <>
         <SeoHelmet
           title="City not found"
-          description="We don't have listings for this city yet. Browse all verified rooms and compatible flatmates on 360 Flatmates."
+          description="We don't have listings for this city yet. Browse all rooms and compatible flatmates on 360 Flatmates."
           canonicalUrl={`${SITE_URL}/cities/${slug ?? ""}`}
           noindex
         />
@@ -58,7 +55,7 @@ export function CityPage() {
   const faq = cityFaq(city.name, areas);
   const collectionLd = buildCollectionPageSchema({
     name: `Flatmates & Rooms in ${city.name}`,
-    description: `Find compatible flatmates and verified rental listings in ${city.name}.`,
+    description: `Find compatible flatmates and rental listings in ${city.name}.`,
     url,
     breadcrumb
   });
@@ -66,8 +63,7 @@ export function CityPage() {
   return (
     <>
       <SeoHelmet
-        title={`Find Flatmates & Rooms in ${city.name}`}
-        description={`Find compatible flatmates and verified rental listings in ${city.name}. ${CITY_LEAD[city.slug] ?? ""}`}
+        {...placeMetadata(city.name)}
         canonicalUrl={url}
         breadcrumb={breadcrumb}
         jsonLd={[collectionLd, buildFaqPageSchema(faq)]}
@@ -76,7 +72,7 @@ export function CityPage() {
       <PlaceHero
         crumbs={[{ label: "Home", to: "/" }, { label: city.name }]}
         title={`Rooms and flatmates in ${city.name}`}
-        lead={CITY_LEAD[city.slug] ?? `Verified rooms and compatible flatmates in ${city.name}.`}
+        lead={CITY_LEAD[city.slug] ?? `Rooms and compatible flatmates in ${city.name}.`}
         city={city.slug as CityArtName}
         action={
           <Link to={`/search?q=${encodeURIComponent(city.name)}`} className={buttonClasses("primary", "tall")}>
@@ -107,8 +103,14 @@ export function CityPage() {
             error={isError ? true : undefined}
             onRetry={() => refetch()}
             emptyTitle={`No rooms in ${city.name} yet`}
-            emptyDescription="New rooms go up every week. Save a search to hear first."
+            emptyDescription="Try nearby areas or save a search."
           />
+          <nav className="mt-6 flex flex-wrap gap-5 underline" aria-label="Room resources">
+            <Link to="/list-a-room">List a room</Link>
+            <Link to="/alerts">Search alerts</Link>
+            <Link to="/rent-split-calculator">Split rent</Link>
+            <Link to="/flatmate-compatibility-test">Try matching</Link>
+          </nav>
         </section>
 
         <section aria-labelledby="how-heading">
