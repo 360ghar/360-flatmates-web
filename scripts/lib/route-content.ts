@@ -1,3 +1,7 @@
+import { resources } from "../../src/features/places/lib/resources";
+import { FAQ_ITEMS } from "../../src/features/landing/lib/landing-data";
+import { cityFaq, neighbourhoodFaq } from "../../src/features/places/lib/place-faq";
+import { CITY_LEAD, placeMetadata } from "../../src/lib/seo/config";
 /**
  * Static HTML content for each public route, used by the build-time static
  * HTML generator to produce crawler-friendly pages without a browser.
@@ -45,6 +49,10 @@ function breadcrumbSchema(items: { name: string; item?: string }[]) {
       ...(item.item ? { item: item.item } : {}),
     })),
   };
+}
+
+function placeAnswers(items: { question: string; answer: string }[]) {
+  return items.map(item => "<h2>" + esc(item.question) + "</h2><p>" + esc(item.answer) + "</p>").join("\n");
 }
 
 function faqSchema(items: { question: string; answer: string }[]) {
@@ -134,131 +142,6 @@ function blogPostToHtml(post: BlogPost): string {
 
 // ── Comparison data ──────────────────────────────────────────────────────
 
-interface ComparisonDef {
-  slug: string;
-  title: string;
-  description: string;
-  theirName: string;
-  features: { name: string; us: boolean; them: boolean; note?: string }[];
-  faqs: { question: string; answer: string }[];
-}
-
-const COMPARISONS: ComparisonDef[] = [
-  {
-    slug: "360-flatmates-vs-nobroker",
-    title: "360 Flatmates vs NoBroker: Which is Better for Finding Flatmates?",
-    description: "Compare 360 Flatmates and NoBroker for flatmate matching, listing quality, and safety features.",
-    theirName: "NoBroker",
-    features: [
-      { name: "Compatibility-based matching", us: true, them: false },
-      { name: "Phone-verified users", us: true, them: true },
-      { name: "Listing verification", us: true, them: true },
-      { name: "Society vibe tags", us: true, them: false },
-      { name: "In-app chat with context", us: true, them: false },
-      { name: "Visit scheduling", us: true, them: true },
-      { name: "Free to use", us: true, them: false, note: "NoBroker charges brokerage" },
-      { name: "Flatmate-focused platform", us: true, them: false },
-    ],
-    faqs: [
-      { question: "Is 360 Flatmates better than NoBroker for finding flatmates?", answer: "360 Flatmates is built specifically for flatmate matching with 6-dimension compatibility scoring, verified listings, and in-app chat. NoBroker is more general-purpose." },
-      { question: "Is 360 Flatmates free compared to NoBroker?", answer: "Searching, matching, and visit scheduling on 360 Flatmates are completely free. NoBroker charges brokerage fees." },
-    ],
-  },
-  {
-    slug: "360-flatmates-vs-facebook-groups",
-    title: "360 Flatmates vs Facebook Groups: Safer Flatmate Matching",
-    description: "See why 360 Flatmates is safer and more effective than Facebook groups for finding flatmates.",
-    theirName: "Facebook Groups",
-    features: [
-      { name: "Verified listings", us: true, them: false },
-      { name: "Phone verification", us: true, them: false },
-      { name: "Compatibility scoring", us: true, them: false },
-      { name: "Structured profiles", us: true, them: false },
-      { name: "In-app messaging", us: true, them: true },
-      { name: "Report & moderation", us: true, them: false },
-      { name: "Search filters", us: true, them: false },
-      { name: "Visit scheduling", us: true, them: false },
-    ],
-    faqs: [
-      { question: "Is 360 Flatmates better than Facebook Groups for finding flatmates?", answer: "360 Flatmates offers verified listings, phone verification, compatibility scoring, and structured profiles — none of which Facebook Groups provide." },
-      { question: "Is 360 Flatmates safer than Facebook Groups?", answer: "Yes. 360 Flatmates phone-verifies every user and reviews listings before they go live, reducing scams and fake profiles." },
-    ],
-  },
-  {
-    slug: "360-flatmates-vs-housing",
-    title: "360 Flatmates vs Housing.com: Which is Better for Finding Flatmates?",
-    description: "Compare 360 Flatmates and Housing.com for flatmate matching, compatibility scoring, and listing quality.",
-    theirName: "Housing.com",
-    features: [
-      { name: "Compatibility-based matching", us: true, them: false },
-      { name: "Phone-verified users", us: true, them: true },
-      { name: "Listing verification", us: true, them: true },
-      { name: "Society vibe tags", us: true, them: false },
-      { name: "In-app chat with context", us: true, them: true },
-      { name: "Visit scheduling", us: true, them: true },
-      { name: "Free to use", us: true, them: false, note: "Housing.com charges for premium" },
-      { name: "Flatmate-focused platform", us: true, them: false },
-    ],
-    faqs: [
-      { question: "Is 360 Flatmates better than Housing.com for finding flatmates?", answer: "360 Flatmates is purpose-built for flatmate matching with 6-dimension compatibility scoring. Housing.com is property-focused." },
-      { question: "How does pricing compare?", answer: "360 Flatmates is completely free. Housing.com charges for premium features." },
-    ],
-  },
-  {
-    slug: "360-flatmates-vs-magicbricks",
-    title: "360 Flatmates vs MagicBricks: Which is Better for Finding Flatmates?",
-    description: "Compare 360 Flatmates and MagicBricks for flatmate matching, listing quality, and user experience.",
-    theirName: "MagicBricks",
-    features: [
-      { name: "Compatibility-based matching", us: true, them: false },
-      { name: "Phone-verified users", us: true, them: true },
-      { name: "Listing verification", us: true, them: true },
-      { name: "Society vibe tags", us: true, them: false },
-      { name: "In-app chat with context", us: true, them: false },
-      { name: "Visit scheduling", us: true, them: false },
-      { name: "Free to use", us: true, them: false, note: "MagicBricks charges for owner plans" },
-      { name: "Flatmate-focused platform", us: true, them: false },
-    ],
-    faqs: [
-      { question: "Is 360 Flatmates better than MagicBricks for finding flatmates?", answer: "360 Flatmates is designed specifically for flatmate matching. MagicBricks is a general property portal." },
-      { question: "How does pricing compare?", answer: "360 Flatmates is free for all core features. MagicBricks operates a freemium model." },
-    ],
-  },
-  {
-    slug: "360-flatmates-vs-flatmate-india",
-    title: "360 Flatmates vs FlatMate India: Which is Better for Finding Flatmates?",
-    description: "Compare 360 Flatmates and FlatMate India for flatmate matching, safety features, and overall experience.",
-    theirName: "FlatMate India",
-    features: [
-      { name: "Compatibility-based matching", us: true, them: false },
-      { name: "Phone-verified users", us: true, them: true },
-      { name: "Listing verification", us: true, them: false },
-      { name: "Society vibe tags", us: true, them: false },
-      { name: "In-app chat with context", us: true, them: false },
-      { name: "Visit scheduling", us: true, them: false },
-      { name: "Free to use", us: true, them: true },
-      { name: "Flatmate-focused platform", us: true, them: true },
-    ],
-    faqs: [
-      { question: "Is 360 Flatmates better than FlatMate India?", answer: "Both focus on flatmate matching, but 360 Flatmates offers 6-dimension compatibility scoring, society vibe tags, and verified listings." },
-      { question: "How does pricing compare?", answer: "Both platforms are free for core features. 360 Flatmates keeps all matching, scheduling, and chat free." },
-    ],
-  },
-];
-
-function comparisonToHtml(comp: ComparisonDef): string {
-  let html = `<p>${esc(comp.description)}</p>\n`;
-  html += `<table>\n<thead><tr><th>Feature</th><th>360 Flatmates</th><th>${esc(comp.theirName)}</th></tr></thead>\n<tbody>\n`;
-  for (const f of comp.features) {
-    html += `<tr><td>${esc(f.name)}${f.note ? ` <small>(${esc(f.note)})</small>` : ""}</td>`;
-    html += `<td>${f.us ? "Yes" : "No"}</td><td>${f.them ? "Yes" : "No"}</td></tr>\n`;
-  }
-  html += `</tbody>\n</table>\n`;
-  return html;
-}
-
-// ── Best-of pages ────────────────────────────────────────────────────────
-
 function bestPageToHtml(page: BestPage): string {
   const rows = page.products
     .map(
@@ -275,15 +158,15 @@ function bestPageToHtml(page: BestPage): string {
     <p>${esc(page.answer.join(" "))}</p>
     <p>${esc(PUBLISHER_LINE)}</p>
     <p>Checked on <time datetime="${CHECKED_ON}">${CHECKED_ON}</time>. Each fact links to the product's own website.</p>
-    <h2>Ranked list</h2>
+    <h2>Product comparison</h2>
     <table>
-      <thead><tr><th>Rank</th><th>Product</th><th>Facts</th><th>Sources</th></tr></thead>
+      <thead><tr><th>No.</th><th>Product</th><th>Facts</th><th>Sources</th></tr></thead>
       <tbody>
 ${rows}
       </tbody>
     </table>
-    <h2>How we picked</h2>
-    <p>A product must meet these criteria on its own website:</p>
+    <h2>What to check</h2>
+    <p>Check whether each of the following statements holds for the service you are considering.</p>
     <ol>
 ${criteria}
     </ol>
@@ -298,73 +181,29 @@ ${faqs}
 export function buildStaticRoutes(): RouteContent[] {
   const routes: RouteContent[] = [];
 
-  // ── Home ───────────────────────────────────────────────────────────────
   routes.push({
     path: "/",
-    title: "Find Compatible Flatmates & Verified Rooms Across India",
-    description: "Find compatible flatmates and verified rental listings across India. 6-dimension compatibility matching, society vibe tags, visit scheduling, and in-app chat for better living.",
-    h1: "Find Compatible Flatmates & Verified Rooms Across India",
-    bodyHtml: `
-      <p>360 Flatmates is an India-first flatmate and room-rental platform that matches people on a 6-dimension compatibility score, society vibe tags, budget, and lifestyle — then handles visit scheduling, in-app chat, and verified listings.</p>
-      <h2>How It Works</h2>
-      <ol>
-        <li><strong>Tell us your vibe</strong> — budget, location, and the stuff that actually matters, like whether you're a night owl or a 6 AM gym person.</li>
-        <li><strong>Get matched</strong> — our engine finds flatmates and rooms that fit how you actually live. Not just where. How.</li>
-        <li><strong>Move in</strong> — book a visit, chat with context, sign up. Welcome home.</li>
-      </ol>
-      <h2>Why 360 Flatmates?</h2>
-      <ul>
-        <li><strong>6-dimension compatibility scoring</strong> — sleep, cleanliness, food, guests, work, and lifestyle</li>
-        <li><strong>Verified listings</strong> — every room is reviewed before it goes live. Real rent, real availability.</li>
-        <li><strong>Book visits in 2 taps</strong> — no WhatsApp ping-pong. Pick a slot, show up, done.</li>
-        <li><strong>Chat that starts with context</strong> — every chat already carries the listing, the match score, and visit details.</li>
-        <li><strong>Safety built in</strong> — phone OTP, profile checks, and in-app reporting.</li>
-      </ul>
-      <h2>Find Your Room or Flatmate</h2>
-      <ul>
-        <li><a href="/discover">Browse all verified listings</a></li>
-        <li><a href="/cities/bangalore">Flats &amp; flatmates in Bangalore</a></li>
-        <li><a href="/cities/gurugram">Flats &amp; flatmates in Gurugram</a></li>
-        <li><a href="/best-flatmate-finder-apps-india">Best flatmate finder apps India</a></li>
-        <li><a href="/best-roommate-finder-apps-india">Best roommate finder apps India</a></li>
-        <li><a href="/best-pg-finder-apps-gurgaon">Best PG finder apps Gurgaon</a></li>
-      </ul>
-      <h2>Guides &amp; Resources</h2>
-      <ul>
-        <li><a href="/blog/how-to-find-compatible-flatmates">How to Find Compatible Flatmates</a></li>
-        <li><a href="/blog/flatmate-agreement-essentials">The Essential Flatmate Agreement Checklist</a></li>
-        <li><a href="/blog/bangalore-rental-market-guide">Bangalore Rental Market Guide 2025</a></li>
-        <li><a href="/blog">All guides</a></li>
-      </ul>
-      <h2>Frequently Asked Questions</h2>
-      <details><summary>How do you actually match people?</summary><p>We compare 6 lifestyle dimensions (sleep schedule, cleanliness, food habits, guests policy, work style, and general vibe) alongside budget and location.</p></details>
-      <details><summary>Are the listings legit?</summary><p>Every listing gets reviewed before it goes live. Rent and availability are checked.</p></details>
-      <details><summary>Is it free?</summary><p>Searching and matching is 100% free. Optional paid plans exist for priority listings.</p></details>
-      <details><summary>Which cities are you in?</summary><p>We're live in Gurugram and Bangalore right now, with more cities dropping every month.</p></details>
-    `,
-    jsonLd: [
-      buildOrganizationSchema(),
-      buildWebSiteSchema(),
-      buildWebApplicationSchema(),
-      buildServiceSchema(),
-      faqSchema([
-        { question: "How do you actually match people?", answer: "We compare 6 lifestyle dimensions alongside budget and location." },
-        { question: "Are the listings legit?", answer: "Every listing gets reviewed before it goes live. Rent and availability are checked." },
-        { question: "Is it free?", answer: "Searching and matching is 100% free." },
-        { question: "Which cities are you in?", answer: "We're live in Gurugram and Bangalore right now." },
-      ]),
-    ],
-    ogImage: `${SITE_URL}/og-image.webp`,
+    title: "Find Flatmates and Rooms in Bangalore and Gurugram",
+    description: "Find flatmates in Bengaluru and Gurugram, compare daily routines and post a spare room for free.",
+    h1: "Find your flatmate, not a nightmare.",
+    bodyHtml: [
+      "<p>360 Flatmates helps people in Bengaluru and Gurugram compare household routines, chat and arrange room visits.</p>",
+      ...SUPPORTED_CITIES.map(c => '<a href="/cities/' + c.slug + '">' + esc(c.name) + ' rooms and flatmates</a> '),
+      '<p><a href="/list-a-room">Post a room</a> · <a href="/flatmate-compatibility-test">Try matching</a></p>',
+      ...BEST_PAGES.map(p => '<p><a href="/' + p.slug + '">' + esc(p.title) + '</a></p>'),
+      ...FAQ_ITEMS.map(f => "<h2>" + esc(f.question) + "</h2><p>" + esc(f.answer) + "</p>")
+    ].join(""),
+    jsonLd: [buildOrganizationSchema(), buildWebSiteSchema(), buildWebApplicationSchema(), buildServiceSchema(), faqSchema(FAQ_ITEMS)]
   });
 
   // ── Discover ───────────────────────────────────────────────────────────
   routes.push({
     path: "/discover",
-    title: "Discover Verified Rooms & Flatmates",
-    description: "Browse verified room and flatmate listings across Indian cities with compatibility scores, society vibe tags, and visit scheduling.",
-    h1: "Discover Verified Rooms & Flatmates",
+    title: "Discover Rooms & Flatmates",
+    description: "Browse room and flatmate listings in Bengaluru and Gurugram with compatibility scores, society vibe tags, and visit scheduling.",
+    h1: "Discover Rooms & Flatmates",
     bodyHtml: `
-      <p>Browse verified room and flatmate listings across Indian cities. Every listing is reviewed before going live — real rent, real availability.</p>
+      <p>Browse room and flatmate listings in Bengaluru and Gurugram. Confirm rent and dates directly with the poster.</p>
       <h2>Browse by City</h2>
       <ul>
         <li><a href="/cities/bangalore">Rooms and flatmates in Bangalore</a></li>
@@ -374,8 +213,8 @@ export function buildStaticRoutes(): RouteContent[] {
     `,
     jsonLd: [
       collectionPageSchema({
-        name: "Discover Verified Rooms & Flatmates",
-        description: "Browse verified room and flatmate listings across Indian cities.",
+        name: "Discover Rooms & Flatmates",
+        description: "Browse room and flatmate listings in Bengaluru and Gurugram.",
         url: `${SITE_URL}/discover`,
       }),
       breadcrumbSchema([{ name: "Home", item: HOME_URL }, { name: "Discover" }]),
@@ -385,11 +224,11 @@ export function buildStaticRoutes(): RouteContent[] {
   // ── Search ─────────────────────────────────────────────────────────────
   routes.push({
     path: "/search",
-    title: "Search Verified Rooms & Compatible Flatmates",
-    description: "Search verified rooms, flatmates, budgets, amenities, move-in timelines, and lifestyle preferences across 360 Flatmates.",
-    h1: "Search Verified Rooms & Compatible Flatmates",
+    title: "Search Rooms & Compatible Flatmates",
+    description: "Search rooms, flatmates, budgets, amenities, move-in timelines, and lifestyle preferences across 360 Flatmates.",
+    h1: "Search Rooms & Compatible Flatmates",
     bodyHtml: `
-      <p>Use advanced search to narrow verified listings and compatible flatmates by city, locality, budget, room type, furnishing, amenities, gender preference, move-in timeline, and society vibe.</p>
+      <p>Use advanced search to narrow listings and compatible flatmates by city, locality, budget, room type, furnishing, amenities, gender preference, move-in timeline, and society vibe.</p>
       <h2>Popular Search Filters</h2>
       <ul>
         <li>City and neighborhood</li>
@@ -398,12 +237,12 @@ export function buildStaticRoutes(): RouteContent[] {
         <li>Furnishing, amenities, and society type</li>
         <li>Move-in timeline and lifestyle compatibility</li>
       </ul>
-      <p><a href="/search">Open advanced search</a> · <a href="/discover">Browse verified listings</a></p>
+      <p><a href="/search">Open advanced search</a> · <a href="/discover">Browse listings</a></p>
     `,
     jsonLd: [
       collectionPageSchema({
-        name: "Search Verified Rooms & Compatible Flatmates",
-        description: "Search verified rooms and compatible flatmates across 360 Flatmates.",
+        name: "Search Rooms & Compatible Flatmates",
+        description: "Search rooms and compatible flatmates across 360 Flatmates.",
         url: `${SITE_URL}/search`,
       }),
       breadcrumbSchema([{ name: "Home", item: HOME_URL }, { name: "Search" }]),
@@ -414,20 +253,20 @@ export function buildStaticRoutes(): RouteContent[] {
   routes.push({
     path: "/about",
     title: "About 360 Flatmates",
-    description: "360 Flatmates is an India-first platform for finding compatible flatmates and verified rental rooms. Learn about our mission and values.",
+    description: "360 Flatmates is an India-first platform for finding compatible flatmates and rental rooms. Learn about our mission and values.",
     h1: "About 360 Flatmates",
     bodyHtml: `
       <p>360 Flatmates is an India-first platform that matches flatmates on lifestyle compatibility, not just budget and location. We believe a compatible flatmate can make your living experience enjoyable, while an incompatible one can turn your home into a source of daily stress.</p>
       <h2>Our Values</h2>
       <ul>
         <li><strong>Compatibility over convenience</strong> — a cheap room with the wrong flatmate costs more than rent.</li>
-        <li><strong>Verified, always</strong> — listings are reviewed before they go live, and phone verification helps keep profiles genuine.</li>
+        <li><strong>Check before moving</strong> — confirm the costs and visit before committing.</li>
         <li><strong>Safety as default</strong> — in-app chat, scheduled visits, and reporting tools. Your phone number stays private.</li>
         <li><strong>Context-rich decisions</strong> — compatibility scores, society vibe tags, and visit scheduling built into the flow.</li>
       </ul>
       <h2>The Team</h2>
       <p>We're a small team based in India, building the platform we wish existed when we were looking for flatmates.</p>
-      <p><a href="/discover">Browse verified listings</a> · <a href="/blog">Read our guides</a></p>
+      <p><a href="/discover">Browse listings</a> · <a href="/blog">Read our guides</a></p>
     `,
     jsonLd: [
       buildOrganizationSchema(),
@@ -494,18 +333,16 @@ export function buildStaticRoutes(): RouteContent[] {
     });
   }
 
-  // ── Comparison pages ───────────────────────────────────────────────────
-  for (const comp of COMPARISONS) {
+  for (const page of resources) {
+    const path = "/" + page.slug;
     routes.push({
-      path: `/compare/${comp.slug}`,
-      title: comp.title,
-      description: comp.description,
-      h1: comp.title,
-      bodyHtml: comparisonToHtml(comp),
-      jsonLd: [
-        faqSchema(comp.faqs),
-        breadcrumbSchema([{ name: "Home", item: HOME_URL }, { name: "Compare", item: `${SITE_URL}/compare` }, { name: `360 Flatmates vs ${comp.theirName}` }]),
-      ],
+      path, title: page.title, description: page.answer, h1: page.title,
+      bodyHtml: "<p>" + esc(page.answer) + "</p>" +
+        page.sections.map(([heading, body]) => "<h2>" + esc(heading) + "</h2><p>" + esc(body) + "</p>").join("") +
+        (page.comparison ? "<table><caption>Comparison checklist</caption><tbody>" + page.comparison.map(item => "<tr><th scope='row'>" + esc(item.question) + "</th><td>" + esc(item.answer) + "</td></tr>").join("") + "</tbody></table>" : "") +
+        (page.source ? '<a href="' + esc(page.source) + '">Check current offers on ' + esc(new URL(page.source).hostname) + '</a>' : "") +
+        '<ul>' + resources.filter(other => other !== page).map(other => '<li><a href="/' + other.slug + '">' + esc(other.title) + '</a></li>').join("") + '</ul>',
+      jsonLd: [...(page.comparison ? [faqSchema(page.comparison)] : []), breadcrumbSchema([{ name: "Home", item: HOME_URL }, ...(path === "/guides" ? [] : [{name: "Guides", item: SITE_URL + "/guides"}]), { name: page.title }])]
     });
   }
 
@@ -513,15 +350,16 @@ export function buildStaticRoutes(): RouteContent[] {
   for (const city of SUPPORTED_CITIES) {
     const cityUrl = `${SITE_URL}/cities/${city.slug}`;
     const neighborhoods = CITY_NEIGHBORHOODS.find((c) => c.citySlug === city.slug)?.neighborhoods ?? [];
+    const cityQuestions = cityFaq(city.name, neighborhoods);
     const hoodListHtml = neighborhoods.map((n) => `<li><a href="/cities/${city.slug}/${n.slug}">${esc(n.name)}</a> — ${esc(n.blurb)}</li>`).join("\n");
 
     routes.push({
       path: `/cities/${city.slug}`,
-      title: `Flats & Flatmates in ${city.name}`,
-      description: `Find verified rooms and compatible flatmates in ${city.name}. Browse listings with compatibility scores, society vibe tags, and visit scheduling.`,
+      ...placeMetadata(city.name),
       h1: `Flats & Flatmates in ${city.name}`,
       bodyHtml: `
-        <p>Find verified rooms and compatible flatmates in ${esc(city.name)}, ${esc(city.state)}. Browse listings with compatibility scores, society vibe tags, and visit scheduling.</p>
+        <p>${esc(CITY_LEAD[city.slug] ?? "Compare rooms and flatmates in " + city.name)}</p>
+        ${placeAnswers(cityQuestions)}
         <h2>Popular Neighborhoods</h2>
         <ul>${hoodListHtml}</ul>
         <p><a href="/discover">Browse all ${esc(city.name)} listings →</a></p>
@@ -529,24 +367,25 @@ export function buildStaticRoutes(): RouteContent[] {
       jsonLd: [
         collectionPageSchema({
           name: `Flats & Flatmates in ${city.name}`,
-          description: `Verified rooms and compatible flatmates in ${city.name}.`,
+          description: `Rooms and compatible flatmates in ${city.name}.`,
           url: cityUrl,
         }),
+        faqSchema(cityQuestions),
         breadcrumbSchema([{ name: "Home", item: HOME_URL }, { name: city.name }]),
       ],
     });
 
     // ── Neighborhood pages ───────────────────────────────────────────────
     for (const hood of neighborhoods) {
+      const areaQuestions = neighbourhoodFaq(city.name, hood, neighborhoods.filter(n => n.slug !== hood.slug));
       const hoodUrl = `${SITE_URL}/cities/${city.slug}/${hood.slug}`;
       routes.push({
         path: `/cities/${city.slug}/${hood.slug}`,
-        title: `Flats & Flatmates in ${hood.name}, ${city.name}`,
-        description: `Find verified rooms and compatible flatmates in ${hood.name}, ${city.name}. ${hood.blurb}`,
+        ...placeMetadata(city.name, hood.name),
         h1: `Flats & Flatmates in ${hood.name}`,
         bodyHtml: `
-          <p>${esc(hood.blurb)}</p>
-          <p>Find verified rooms and compatible flatmates in ${esc(hood.name)}, ${esc(city.name)}. Browse listings with compatibility scores and visit scheduling.</p>
+          ${placeAnswers(areaQuestions)}
+          <p>Find rooms and compatible flatmates in ${esc(hood.name)}, ${esc(city.name)}. Browse listings with compatibility scores and visit scheduling.</p>
           <p><a href="/cities/${city.slug}">← Back to ${esc(city.name)}</a> · <a href="/discover">Browse all listings</a></p>
         `,
         jsonLd: [
@@ -555,6 +394,7 @@ export function buildStaticRoutes(): RouteContent[] {
             description: hood.blurb,
             url: hoodUrl,
           }),
+          faqSchema(areaQuestions),
           breadcrumbSchema([
             { name: "Home", item: HOME_URL },
             { name: city.name, item: cityUrl },

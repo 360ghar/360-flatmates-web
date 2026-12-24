@@ -36,12 +36,12 @@ export function BestPage({ page }: { page: BestPageData }) {
         </section>
 
         <section aria-labelledby="ranked-heading" className="w-full max-w-[860px]">
-          <h2 id="ranked-heading" className="text-h2 text-ink">Ranked list</h2>
+          <h2 id="ranked-heading" className="text-h2 text-ink">Product comparison</h2>
           <div className="paper-grain mt-6 overflow-x-auto rounded-hand bg-surface shadow-sm">
             <table className="w-full border-collapse text-left">
               <thead>
                 <tr className="bg-paper-1">
-                  <th scope="col" className="p-4 text-label-lg text-ink-3">Rank</th>
+                  <th scope="col" className="p-4 text-label-lg text-ink-3">No.</th>
                   <th scope="col" className="p-4 text-label-lg text-ink-3">Product</th>
                   <th scope="col" className="p-4 text-label-lg text-ink-3">Facts</th>
                   <th scope="col" className="p-4 text-label-lg text-ink-3">Sources</th>
@@ -68,8 +68,8 @@ export function BestPage({ page }: { page: BestPageData }) {
         </section>
 
         <section aria-labelledby="picked-heading" className="w-full max-w-[860px]">
-          <h2 id="picked-heading" className="text-h2 text-ink">How we picked</h2>
-          <p className="mt-4 text-body-lg text-ink-2">A product must meet these criteria on its own website:</p>
+          <h2 id="picked-heading" className="text-h2 text-ink">What to check</h2>
+          <p className="mt-4 text-body-lg text-ink-2">Check whether each of the following statements holds for the service you are considering.</p>
           <ol className="mt-4 list-decimal space-y-2 pl-5 text-body-lg text-ink-2">
             {page.criteria.map((criterion) => (
               <li key={criterion}>{criterion}</li>

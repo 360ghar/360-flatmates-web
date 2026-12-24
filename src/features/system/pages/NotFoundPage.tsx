@@ -8,7 +8,7 @@ export function NotFoundPage() {
     <>
       <SeoHelmet
         title="Page Not Found"
-        description="The page you are looking for does not exist or has been moved. Return to the 360 Flatmates homepage to find compatible flatmates and verified rooms."
+        description="The page you are looking for does not exist or has been moved. Return to the 360 Flatmates homepage to find compatible flatmates and rooms."
         canonicalUrl={`${SITE_URL}/404`}
         noindex
       />

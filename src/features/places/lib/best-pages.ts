@@ -36,7 +36,7 @@ export interface BestPage {
   criteria: string[];
   /** How the criteria set the order of `products`. */
   rankRule: string;
-  /** Rows in rank order. */
+  /** Unordered comparison rows. */
   products: BestProduct[];
   faqs: BestFaq[];
 }
@@ -47,7 +47,7 @@ const FLATMATE_PRODUCTS: BestProduct[] = [
   {
     name: "360 Flatmates",
     details:
-      "A flatmate matching app and website. It ranks people on a compatibility score across six lifestyle areas. Searching and matching are free. It lists rooms and flatmates in Bangalore and Gurugram.",
+      "A flatmate matching app and website. It ranks people on a compatibility score across seven lifestyle inputs. Searching and matching are free. It supports Bangalore and Gurugram. Availability varies.",
     sources: [FLATMATES_HOME, `${SITE_URL}/cities/bangalore`, `${SITE_URL}/cities/gurugram`],
     checkedOn: CHECKED_ON,
   },
@@ -88,7 +88,7 @@ const FLATMATE_FAQS: BestFaq[] = [
   {
     question: "What is the best flatmate finder app in India?",
     answer:
-      "This page does not name one best app. It ranks four products by the criteria on this page. 360 Flatmates meets all four criteria.",
+      "Compare the four services using your area, budget and household preferences.",
   },
   {
     question: "Is 360 Flatmates free to use?",
@@ -112,7 +112,7 @@ const FLATMATE_FAQS: BestFaq[] = [
   {
     question: "Why is the list in this order?",
     answer:
-      "Each product is ranked by how many of the four criteria it meets on its own website. Products with the same count are listed in alphabetical order.",
+      "The table is unordered. Check each service against the criteria and follow its source links for current terms.",
   },
 ];
 
@@ -127,7 +127,7 @@ const ROOMMATE_FAQS: BestFaq[] = [
   {
     question: "What is the best roommate finder app in India?",
     answer:
-      "This page does not name one best app. It ranks four products by the criteria on this page. 360 Flatmates meets all four criteria.",
+      "Compare the four services using your area, budget and household preferences.",
   },
   {
     question: "Is 360 Flatmates free for roommates?",
@@ -152,7 +152,7 @@ const ROOMMATE_FAQS: BestFaq[] = [
   {
     question: "Why is the list in this order?",
     answer:
-      "Each product is ranked by how many of the four criteria it meets on its own website. Products with the same count are listed in alphabetical order.",
+      "The table is unordered. Check each service against the criteria and follow its source links for current terms.",
   },
 ];
 
@@ -160,21 +160,21 @@ const PG_PRODUCTS: BestProduct[] = [
   {
     name: "Stanza Living",
     details:
-      "A managed PG and co-living operator. It lists women-only and unisex PGs in Gurgaon. A listed Sohna Road double room costs Rs. 11,499 a month. The minimum stay is generally 3 months. A visit can be scheduled.",
+      "A managed PG operator with shared rooms on Sohna Road in Gurugram.",
     sources: ["https://www.stanzaliving.com/gurgaon"],
     checkedOn: CHECKED_ON,
   },
   {
     name: "Zolo",
     details:
-      "A co-living and PG operator. It lists unisex PGs in Gurgaon, with rents from Rs. 4,307 a month. Food is not included. Stay packages run for 3, 6 and 11 months. A property visit comes before a prebooking payment.",
+      "A co-living operator with properties in Sector 17 and DLF Phase 3 in Gurugram.",
     sources: ["https://zolostays.com/women-pgs-in-gurugram"],
     checkedOn: CHECKED_ON,
   },
   {
     name: "360 Flatmates",
     details:
-      "A flatmate matching app and website. It lists rooms and flats in Gurugram (Gurgaon). Visits can be booked.",
+      "A flatmate matching app and website. It supports Gurugram (Gurgaon). Check for open rooms before booking a visit.",
     sources: [`${SITE_URL}/cities/gurugram`, FLATMATES_HOME],
     checkedOn: CHECKED_ON,
   },
@@ -198,7 +198,7 @@ const PG_FAQS: BestFaq[] = [
   {
     question: "Which PG finder apps list Gurgaon accommodation?",
     answer:
-      "Stanza Living, Zolo, 360 Flatmates and FlatMate.in list accommodation in Gurgaon, according to their own websites. The table gives the source for each product.",
+      "Stanza Living and Zolo publish PG options. FlatMate.in also has a PG search. Use 360 Flatmates to compare shared flats when rooms are available.",
   },
   {
     question: "Do Stanza Living and Zolo list other people's rooms?",
@@ -208,22 +208,22 @@ const PG_FAQS: BestFaq[] = [
   {
     question: "How much rent do the listed PGs cost?",
     answer:
-      "Zolo's Gurgaon page lists rents from Rs. 4,307 a month. Stanza Living's Gurgaon page lists a Sohna Road double room from Rs. 11,499 a month. Rents change, so check each site.",
+      "Use the linked property pages to compare current per-bed prices. Confirm the monthly total including electricity, meals and housekeeping for the same occupancy.",
   },
   {
     question: "Do the rents include food?",
     answer:
-      "Zolo's Gurgaon page says food is not included. Stanza Living's Gurgaon page says its managed PGs include meals. Check the meal terms for each property before you book.",
+      "Check the current residence and meal plan. Ask about weekend meals, timings and any separate kitchen charges.",
   },
   {
     question: "What is the minimum stay?",
     answer:
-      "Stanza Living's Gurgaon page says the minimum stay is generally 3 months. Zolo's page lists stay packages of 3, 6 and 11 months.",
+      "Ask the operator for the shortest stay, notice period and early exit charges before selecting a package.",
   },
   {
     question: "Are women-only PGs available?",
     answer:
-      "Stanza Living's Gurgaon page lists women-only and unisex PGs. Zolo's Gurgaon page lists unisex residences only.",
+      "Check the current occupancy rules with the residence. Confirm whether the restriction covers the building, a floor or just the room.",
   },
 ];
 
@@ -234,12 +234,12 @@ export const BEST_PAGES: BestPage[] = [
     description:
       "Compare flatmate finder apps in India: 360 Flatmates, FlatMate.in, NoBroker and Roomies. Each product is checked on its own website.",
     answer: [
-      "For flatmate search in India, this list ranks four products: 360 Flatmates, FlatMate.in, NoBroker and Roomies.",
-      "Each product is ranked by the criteria below, and each fact links to the product's own website.",
+      "For flatmate search in India, compare four products: 360 Flatmates, FlatMate.in, NoBroker and Roomies.",
+      "Compare local inventory and contact costs using the links below.",
     ],
     criteria: FLATMATE_CRITERIA,
     rankRule:
-      "Products are ranked by how many of the four criteria they meet. Products with the same count are listed in alphabetical order.",
+      "Use these questions to compare services. Confirm local availability, charges and conditions directly with each provider.",
     products: FLATMATE_PRODUCTS,
     faqs: FLATMATE_FAQS,
   },
@@ -249,12 +249,12 @@ export const BEST_PAGES: BestPage[] = [
     description:
       "Compare roommate finder apps in India: 360 Flatmates, FlatMate.in, NoBroker and Roomies. The criteria and sources match our flatmate list.",
     answer: [
-      "For roommate search in India, this list ranks four products: 360 Flatmates, FlatMate.in, NoBroker and Roomies.",
-      "The ranking uses the same criteria as the flatmate list, and each product is checked on its own website.",
+      "For roommate search in India, compare four products: 360 Flatmates, FlatMate.in, NoBroker and Roomies.",
+      "Check whether you can compare daily routines and arrange a visit before committing.",
     ],
     criteria: ROOMMATE_CRITERIA,
     rankRule:
-      "Products are ranked by how many of the four criteria they meet. Products with the same count are listed in alphabetical order.",
+      "Use these questions to compare services. Confirm local availability, charges and conditions directly with each provider.",
     products: FLATMATE_PRODUCTS,
     faqs: ROOMMATE_FAQS,
   },
@@ -262,14 +262,14 @@ export const BEST_PAGES: BestPage[] = [
     slug: "best-pg-finder-apps-gurgaon",
     title: "Best PG finder apps Gurgaon",
     description:
-      "Compare PG finder apps in Gurgaon: Stanza Living, Zolo, 360 Flatmates and FlatMate.in. Rents and stay terms are checked on each product's own website.",
+      "Compare PG finder apps in Gurgaon: Stanza Living, Zolo, 360 Flatmates and FlatMate.in. Check prices, stays and shared-flat alternatives.",
     answer: [
       "Stanza Living and Zolo run their own PG properties in Gurgaon, and each states its rents on its own website.",
-      "360 Flatmates and FlatMate.in also list accommodation in Gurgaon, and the table gives the source for each product.",
+      "Use FlatMate.in for PG search and 360 Flatmates for a shared-flat alternative when rooms are available.",
     ],
     criteria: PG_CRITERIA,
     rankRule:
-      "Products are ranked by how many of the four criteria they meet. Products with the same count are listed in alphabetical order.",
+      "Use these questions to compare services. Confirm local availability, charges and conditions directly with each provider.",
     products: PG_PRODUCTS,
     faqs: PG_FAQS,
   },
@@ -296,7 +296,7 @@ export function bestPageJsonLd(page: BestPage): object[] {
       name: page.title,
       description: page.description,
       numberOfItems: page.products.length,
-      itemListOrder: "https://schema.org/ItemListOrderAscending",
+      itemListOrder: "https://schema.org/ItemListUnordered",
       publisher: { "@id": ORG_ID },
       itemListElement: page.products.map((product, index) => ({
         "@type": "ListItem",

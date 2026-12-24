@@ -26,6 +26,7 @@ export interface SearchFilters {
   radius?: number;
   property_type?: PropertyType[];
   purpose?: PropertyPurpose;
+  status?: "available";
   city?: string;
   locality?: string;
   price_min?: number;

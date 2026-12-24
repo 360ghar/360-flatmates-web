@@ -8,8 +8,8 @@ const VALUES = [
     body: "A cheap room with the wrong flatmate costs more than rent. We match on how people live, not only on location and budget."
   },
   {
-    title: "Verified, always",
-    body: "Listings are reviewed before they go live, and phone verification helps keep profiles genuine. Most people verify their number; Google sign-ups can skip it and add one later."
+    title: "Check before moving",
+    body: "Confirm costs with the poster and visit the room. Ask who handles the deposit and how expenses are shared."
   },
   {
     title: "Safety as the default",
@@ -28,7 +28,7 @@ export function AboutPage() {
     <>
       <SeoHelmet
         title="About Us"
-        description="360 Flatmates is an India-first flatmate and room-rental platform built around lifestyle compatibility, reviewed listings, and in-app visit scheduling. Meet the team and the values behind the product."
+        description="360 Flatmates is an India-first flatmate and room-rental platform built around lifestyle compatibility, room listings, and in-app visit scheduling. Meet the team and the values behind the product."
         canonicalUrl={`${SITE_URL}/about`}
         breadcrumb={[{ name: "About", item: `${SITE_URL}/about` }]}
       />

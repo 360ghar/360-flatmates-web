@@ -92,6 +92,13 @@ try {
 }
 
 const rootEl = document.getElementById("root")!;
+// A redirect can reach a private route before any SeoHelmet mounts.
+const initialPath = window.location.pathname;
+const stopWatching = router.subscribe(({ location }) => {
+  if (location.pathname === initialPath) return;
+  document.head.querySelectorAll("[data-prerender]").forEach(node => node.remove());
+  stopWatching();
+});
 createRoot(rootEl).render(
   <StrictMode>
     <HelmetProvider>

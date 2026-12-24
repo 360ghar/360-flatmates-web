@@ -10,14 +10,14 @@ const MESSAGES: ChatMessageData[] = [
 ];
 
 const FACTS = [
-  { title: "Checked before it is live", body: "Every room is reviewed first: rent and dates are checked before it goes live." },
+  { title: "Check before moving", body: "Ask the poster to confirm the rent, deposit and move-in date." },
   { title: "Every chat knows the room", body: "The listing and your score come with the first message. No cold hellos." },
   { title: "A visit in two taps", body: "Pick a slot in the chat. It lands in Visits for both of you." }
 ];
 
 /**
  * From match to move-in, told with the app's own parts: the chat about a
- * room, the visit pass it produced and the verified stamp on the listing.
+ * room, the visit pass it produced and the stamp on the listing.
  */
 export function MoveInStory() {
   return (
@@ -81,7 +81,7 @@ export function MoveInStory() {
           </div>
 
           {/* Layer 3: the stamp pressed across the chat's corner. */}
-          <Stamp className="absolute -right-2 -top-12 size-20 -rotate-12 sm:-top-10 sm:right-[10%] sm:size-28" />
+          <Stamp text="360 FLATMATES · ROOM TOUR ·" className="absolute -right-2 -top-12 size-20 -rotate-12 sm:-top-10 sm:right-[10%] sm:size-28" />
         </div>
       </figure>
     </section>

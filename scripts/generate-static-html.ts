@@ -1,23 +1,5 @@
-/**
- * Build-time static HTML generator for the 360 Flatmates SPA.
- *
- * Replaces the Playwright-based prerender.ts. Runs AFTER `vite build`.
- * Reads the built dist/index.html as a shell template, injects per-route
- * meta tags, JSON-LD, and semantic body HTML, then writes one flat file per route:
- * dist/<route>.html (for example dist/about.html). Netlify serves dist/about.html at /about
- * with a 200 and no trailing-slash redirect, so the canonical URL is the URL that serves.
- *
- * Listing pages (/discover/:id) are generated from API data fetched at build
- * time via the shared scripts/lib/listings.ts helper.
- *
- * No browser, no Chromium, no preview server — pure string manipulation.
- *
- * CONTRACT:
- *  - Requires `dist/index.html` to exist (run `vite build` first).
- *  - Listing fetch failures are non-fatal (logged, build continues).
- *  - Infrastructure failures (no dist/) are fatal.
- */
-
+/** Render public HTML and XML from one anonymous, validated catalogue. */
+import { writeSitemap } from "./generate-sitemap";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -28,8 +10,8 @@ import { HOME_URL, SITE_URL, SITE_NAME } from "../src/lib/seo/config";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const DIST_DIR = resolve(__dirname, "..", "dist");
 
-/** Set GENERATE_LISTINGS=0 to skip per-listing pages (fast smoke build). */
-const GENERATE_LISTINGS = process.env.PRERENDER_LISTINGS !== "0";
+/** Production cannot skip inventory because this build also replaces the sitemap. */
+const GENERATE_LISTINGS = shouldFetchListingData() || process.env.PRERENDER_LISTINGS !== "0";
 
 // ── Helpers ──────────────────────────────────────────────────────────────
 
@@ -156,17 +138,10 @@ function generatePage(shell: ShellTemplate, route: RouteContent): string {
   const jsonLdHtml = route.jsonLd.map(jsonLdBlock).join("\n  ");
 
   const bodyContent = `
-    <noscript>
-      <div class="noscript-fallback" role="main">
-        <h1>${esc(route.h1)}</h1>
-        ${route.bodyHtml}
-        <p style="margin-top:24px"><a class="cta" href="/discover">Browse Verified Rooms</a></p>
-        <p style="margin-top:16px;font-size:12px;color:#6B6359">Enable JavaScript for the full interactive experience.</p>
-      </div>
-    </noscript>
-    <main id="main">
+    <main id="main" class="noscript-fallback">
       <h1>${esc(route.h1)}</h1>
       ${route.bodyHtml}
+      <nav aria-label="Explore"><a href="/">360 Flatmates</a> · <a href="/discover">Browse rooms</a> · <a href="/search">Search</a> · <a href="/guides">Tools and guides</a> · <a href="/blog">Blog</a> · <a href="/about">About</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></nav>
     </main>
   </div>
   `;
@@ -175,8 +150,8 @@ function generatePage(shell: ShellTemplate, route: RouteContent): string {
   // Inject meta + jsonLd between them.
   return [
     shell.headPreMeta,
-    metaTags,
-    jsonLdHtml,
+    metaTags.replace(/<(meta|link) /g, '<$1 data-prerender ').replace("<title>", "<title data-prerender>"),
+    jsonLdHtml.replace(/<script /g, '<script data-prerender '),
     route.headExtra ?? "",
     shell.bodyOpen,
     bodyContent,
@@ -204,8 +179,7 @@ function generateListingPage(shell: ShellTemplate, listing: ListingData): { rout
   const url = `${SITE_URL}${route}`;
 
   const title = listing.title ?? `Listing #${listing.id}`;
-  const description = listing
-    ? [
+  const description = [
         title,
         listing.locality && listing.city ? `${listing.locality}, ${listing.city}` : listing.city,
         listing.monthly_rent ? `₹${listing.monthly_rent.toLocaleString("en-IN")}/mo` : undefined,
@@ -213,8 +187,7 @@ function generateListingPage(shell: ShellTemplate, listing: ListingData): { rout
         listing.area_sqft ? `${listing.area_sqft} sq ft` : undefined,
       ]
         .filter(Boolean)
-        .join(", ") + ". Verified listing on 360 Flatmates."
-    : "View verified room and flatmate listings on 360 Flatmates.";
+        .join(", ") + ". Room listed on 360 Flatmates.";
 
   let bodyHtml = `<p>${esc(description)}</p>\n`;
   if (listing.monthly_rent) {
@@ -227,7 +200,7 @@ function generateListingPage(shell: ShellTemplate, listing: ListingData): { rout
     bodyHtml += `<p><strong>Area:</strong> ${listing.area_sqft} sq ft</p>\n`;
   }
   if (listing.locality || listing.city) {
-    bodyHtml += `<p><strong>Location:</strong> ${[listing.locality, listing.city].filter(Boolean).join(", ")}</p>\n`;
+    bodyHtml += `<p><strong>Location:</strong> ${esc([listing.locality, listing.city].filter(Boolean).join(", "))}</p>\n`;
   }
   if (listing.features?.length) {
     bodyHtml += `<h2>Features</h2>\n<ul>\n`;
@@ -295,8 +268,7 @@ function generateSharePage(shell: ShellTemplate, listing: ListingData): { route:
   const url = `${SITE_URL}${discoverRoute}`;
 
   const title = listing.title ?? `Listing #${listing.id}`;
-  const description = listing
-    ? [
+  const description = [
         title,
         listing.locality && listing.city ? `${listing.locality}, ${listing.city}` : listing.city,
         listing.monthly_rent ? `₹${listing.monthly_rent.toLocaleString("en-IN")}/mo` : undefined,
@@ -304,8 +276,7 @@ function generateSharePage(shell: ShellTemplate, listing: ListingData): { route:
         listing.area_sqft ? `${listing.area_sqft} sq ft` : undefined,
       ]
         .filter(Boolean)
-        .join(", ") + ". Verified listing on 360 Flatmates."
-    : "View verified room and flatmate listings on 360 Flatmates.";
+        .join(", ") + ". Room listed on 360 Flatmates.";
 
   let bodyHtml = `<p>${esc(description)}</p>\n`;
   bodyHtml += `<p><a href="${discoverRoute}">View listing</a></p>\n`;
@@ -374,82 +345,28 @@ async function main(): Promise<void> {
   const staticRoutes = buildStaticRoutes();
   console.log(`[static-html] ${staticRoutes.length} static routes defined.`);
 
-  // 2) Listing routes from API. The shared helper already gates the fetch on
-  //    CONTEXT=production (see scripts/lib/listings.ts), so non-production
-  //    builds (local + Netlify deploy-preview / branch-deploy) skip every
-  //    listing call entirely and the SPA fallback handles deep listing links
-  //    client-side at runtime.
-  const listingRoutes: { route: string; html: string }[] = [];
-  const shareRoutes: { route: string; html: string }[] = [];
-  if (!GENERATE_LISTINGS) {
-    console.log("[static-html] Listing generation disabled via PRERENDER_LISTINGS=0.");
-  } else if (!shouldFetchListingData()) {
-    console.log(
-      "[static-html] Per-listing pages skipped — CONTEXT is not \"production\".",
-    );
-  } else {
-    const { listings, ok } = await fetchDiscoverableListings();
-    if (!ok) {
-      console.warn("[static-html] Listing fetch failed — skipping listing pages.");
-    } else if (listings.length === 0) {
-      console.log("[static-html] No listings found.");
-    } else {
-      // Fetch full listing data for each listing. We use the same API that
-      // the frontend uses. For the static generator, we only need the basic
-      // fields — the frontend fetches the rest client-side.
-      const LISTING_API = process.env.SITEMAP_API_BASE_URL ?? "https://api.360ghar.com/api/v1";
-      const apiToken = process.env.SITEMAP_API_TOKEN;
-
-      let fetched = 0;
-      let failed = 0;
-
-      for (const l of listings) {
-        try {
-          const controller = new AbortController();
-          const timeout = setTimeout(() => controller.abort(), 8_000);
-
-          const headers: HeadersInit = { Accept: "application/json" };
-          if (apiToken) headers["Authorization"] = `Bearer ${apiToken}`;
-
-          const res = await fetch(`${LISTING_API}/properties/${l.id}`, { headers, signal: controller.signal });
-          clearTimeout(timeout);
-
-          if (!res.ok) {
-            failed++;
-            continue;
-          }
-
-          const data = (await res.json()) as { property?: ListingData } & ListingData;
-          const property = data.property ?? data;
-          const listingData: ListingData = {
-            id: l.id,
-            title: property.title ?? l.title,
-            description: property.description,
-            monthly_rent: property.monthly_rent,
-            city: property.city,
-            locality: property.locality,
-            bedrooms: property.bedrooms,
-            area_sqft: property.area_sqft,
-            main_image_url: property.main_image_url ?? l.images?.[0],
-            features: property.features,
-          };
-          listingRoutes.push(generateListingPage(shell, listingData));
-          shareRoutes.push(generateSharePage(shell, listingData));
-          fetched++;
-        } catch {
-          failed++;
-        }
-
-        // Rate limit
-        if (fetched % 20 === 0) {
-          await new Promise((r) => setTimeout(r, 100));
-        }
-      }
-
-      console.log(`[static-html] Listings: ${fetched} fetched, ${failed} failed.`);
-    }
+  const { listings, ok } = GENERATE_LISTINGS ? await fetchDiscoverableListings() : { listings: [], ok: true };
+  if (!ok) throw new Error("Incomplete inventory. Keep the previous deployment.");
+  const listingRoutes = listings.map(listing => generateListingPage(shell, listing));
+  const shareRoutes = listings.map(listing => generateSharePage(shell, listing));
+  for (const route of staticRoutes) {
+    if (route.path !== "/discover" && !route.path.startsWith("/cities/")) continue;
+    const [, , city, area] = route.path.split("/");
+    const slug = (value = "") => value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^bengaluru$/, "bangalore").replace(/^gurgaon$/, "gurugram");
+    const rooms = listings.filter(room => (!city || slug(room.city) === city) && (!area || slug(room.locality) === area));
+    route.bodyHtml += "<h2>Current rooms</h2>" + (rooms.length
+      ? "<ul>" + rooms.map(room => '<li><a href="/discover/' + room.id + '">' + esc(room.title || "Room " + room.id) + "</a>" +
+        (room.monthly_rent ? " · ₹" + room.monthly_rent.toLocaleString("en-IN") + " per month" : "") + "</li>").join("") + "</ul>"
+      : "<p>No rooms in this snapshot. Check the live search for new posts.</p>");
   }
-
+  writeSitemap(resolve(DIST_DIR, "sitemap.xml"), staticRoutes, listings);
+  const links = staticRoutes.map(route => "- [" + route.title + "](" + SITE_URL + route.path + ")");
+  writeFileSync(resolve(DIST_DIR, "llms.txt"), [
+    "# 360 Flatmates by 360Ghar", "", "> " + staticRoutes[0].description,
+    "", "The lifestyle score compares sleep, cleanliness, food, smoking, drinking, guest policy and work style. Availability changes. Check individual listings before arranging a visit.",
+    "", ...links, ""
+  ].join("\n"));
+  writeFileSync(resolve(DIST_DIR, "app-shell.html"), shell.headPreMeta + "<title data-prerender>360 Flatmates</title>" + shell.bodyOpen + "</div>" + shell.tail);
   // 3) Generate and write all pages
   const allRoutes = [
     ...staticRoutes.map((r) => ({ route: r.path, html: generatePage(shell, r) })),

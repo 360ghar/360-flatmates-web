@@ -119,7 +119,8 @@ function buildNeighborhoodRoutes(): string[] {
  */
 async function buildListingRoutes(): Promise<string[]> {
   if (!PRERENDER_LISTINGS) return [];
-  const { listings } = await fetchDiscoverableListings();
+  const { listings, ok } = await fetchDiscoverableListings();
+  if (!ok) throw new Error("Incomplete public inventory");
   const routes: string[] = [];
   for (const l of listings) {
     routes.push(`/discover/${l.id}`);

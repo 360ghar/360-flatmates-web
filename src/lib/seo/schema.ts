@@ -62,7 +62,7 @@ export function buildOrganizationSchema() {
     knowsAbout: [
       "Flatmate matching",
       "Roommate compatibility",
-      "Verified rental listings",
+      "Rental listings",
       "Rental visit scheduling",
       "Flatmate compatibility scoring",
       "Rental listings in India",
@@ -130,7 +130,7 @@ export function buildServiceSchema() {
     "@context": "https://schema.org",
     "@type": "Service",
     name: `${SITE_NAME} Flatmate Matching`,
-    serviceType: "Flatmate matching and verified rental listings",
+    serviceType: "Flatmate matching and room listings",
     provider: { "@id": ORG_ID },
     areaServed: { "@type": "Country", name: "India" },
     url: HOME_URL,

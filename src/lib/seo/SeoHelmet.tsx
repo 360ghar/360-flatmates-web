@@ -1,3 +1,4 @@
+import { useLayoutEffect } from "react";
 import { Helmet } from "react-helmet-async";
 import {
   SITE_URL,
@@ -81,6 +82,12 @@ export function SeoHelmet({
   breadcrumb,
   children,
 }: SeoHelmetProps) {
+  // Retain the static head while the first route chunk loads. React owns it
+  // from the first committed Helmet onwards, including client navigation.
+  useLayoutEffect(() => {
+    document.head.querySelectorAll("[data-prerender]").forEach(node => node.remove());
+  }, []);
+
   const fullTitle = title ? `${title} | ${SITE_NAME}` : `${SITE_NAME}: ${SITE_TAGLINE}`;
   const metaDescription = description ?? DEFAULT_DESCRIPTION;
   const canonical = canonicalUrl ?? HOME_URL;

@@ -6,6 +6,13 @@ import { sourceDate } from '../../scripts/lib/listings';
 const origin = 'https://flatmates.360ghar.com';
 const staticPaths = new Set(`/
 /discover
+/guides
+/list-a-room
+/replacement-flatmate
+/pg-vs-shared-flat
+/rent-split-calculator
+/flatmate-compatibility-test
+/roommate-interview
 /search
 /about
 /terms

@@ -83,7 +83,7 @@ test.describe("About page — /about", () => {
     await expect(page.getByRole("heading", { name: "Why we built it" })).toBeVisible();
     await expect(page.getByText(/small team of engineers and designers/i)).toBeVisible();
     await expect(page.getByRole("heading", { name: "What we hold to" })).toBeVisible();
-    for (const value of ["Compatibility over convenience", "Verified, always", "Safety as the default", "Decisions with context"]) {
+    for (const value of ["Compatibility over convenience", "Check before moving", "Safety as the default", "Decisions with context"]) {
       await expect(page.getByRole("heading", { name: value })).toBeVisible();
     }
   });
@@ -190,10 +190,9 @@ test.describe("SEO static files", () => {
     expect(response.ok()).toBeTruthy();
     const llms = await response.text();
 
-    expect(llms).toContain("[Search listings](https://flatmates.360ghar.com/search)");
-    expect(llms).toContain("[Semantic search](https://flatmates.360ghar.com/search/semantic)");
-    expect(llms).toContain("/search` and `/search/semantic` are public acquisition routes");
-    expect(llms).not.toContain("Authenticated areas (e.g. `/search`");
+    expect(llms).toContain("[Search Rooms & Compatible Flatmates](https://flatmates.360ghar.com/search)");
+    expect(llms).toContain("[Rent split and move-in cost calculator](https://flatmates.360ghar.com/rent-split-calculator)");
+    expect(llms).not.toContain("/search/semantic");
     expect(llms).not.toMatch(LEGACY_HOST);
   });
 });
@@ -204,7 +203,7 @@ test.describe("best-of pages", () => {
     { path: "/best-roommate-finder-apps-india", title: "Best roommate finder apps India" },
     { path: "/best-pg-finder-apps-gurgaon", title: "Best PG finder apps Gurgaon" },
   ]) {
-    test(`${title} page has its term, a ranked table and its own canonical`, async ({ page }) => {
+    test(`${title} page has its term, a comparison table and its own canonical`, async ({ page }) => {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
       await expect(page.getByRole("table")).toBeVisible();
@@ -271,4 +270,15 @@ test.describe("Public layout — navigation links", () => {
     await page.getByRole("banner").getByRole("link", { name: /360 flatmates home/i }).click();
     await expect(page).toHaveURL(/\/$/);
   });
+});
+
+test("room tools calculate a complete first month and reject invalid household sizes", async ({ page }) => {
+  await page.goto("/rent-split-calculator");
+  const people = page.getByRole("spinbutton", { name: "People" });
+  await people.fill("2");
+  await expect(page.locator("output")).toContainText("₹25,500.00 monthly per person");
+  await expect(page.locator("output")).toContainText("₹72,000.00 per person at move-in");
+  await people.fill("0");
+  await expect(page.locator("output")).toContainText("whole number of people");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href','https://flatmates.360ghar.com/rent-split-calculator');
 });

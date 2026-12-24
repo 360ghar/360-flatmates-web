@@ -15,7 +15,7 @@ export function HeroSection() {
             Find your flatmate, not a nightmare.
           </h1>
           <p data-hero-summary className="mt-4 max-w-[44ch] text-body-lg text-ink-2">
-            Verified rooms, lifestyle fit and visits, in one place.
+            Find rooms and compare routines in Bengaluru and Gurugram.
           </p>
         </div>
       </PaperScene>

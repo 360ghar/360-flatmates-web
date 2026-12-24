@@ -12,7 +12,7 @@ export function cityFaq(cityName: string, areas: ReadonlyArray<Neighborhood>): F
     },
     {
       question: `Are the listings in ${cityName} verified?`,
-      answer: "Yes. Every listing is reviewed before it goes live: rent and availability are checked. Photos are optional at posting."
+      answer: "We do not guarantee that every room has been independently verified. Confirm the rent and move-in date with the poster and visit the room. Photos are optional at posting."
     },
     {
       question: `Is 360 Flatmates free to use in ${cityName}?`,
@@ -20,7 +20,7 @@ export function cityFaq(cityName: string, areas: ReadonlyArray<Neighborhood>): F
     },
     {
       question: `Which ${cityName} areas can I search?`,
-      answer: `${areas.slice(0, 5).map((area) => area.name).join(", ")} and more. Each area has its own page with the rooms listed there.`
+      answer: `${areas.slice(0, 5).map((area) => area.name).join(", ")} and more. Each area has its own page where you can check current availability.`
     }
   ];
 }
@@ -37,10 +37,10 @@ export function neighbourhoodFaq(cityName: string, area: Neighborhood, nearby: R
     },
     {
       question: `Are rooms in ${area.name} verified?`,
-      answer: "Yes. Every listing is reviewed before it goes live: rent and availability are checked. Photos are optional at posting."
+      answer: "We do not guarantee that every room has been independently verified. Confirm the rent and move-in date with the poster and visit the room. Photos are optional at posting."
     },
     {
-      question: `Which areas are near ${area.name}?`,
+      question: `Which other areas can I compare with ${area.name}?`,
       answer: `${nearby.slice(0, 3).map((n) => n.name).join(", ")} are also on 360 Flatmates, each with its own page.`
     }
   ];

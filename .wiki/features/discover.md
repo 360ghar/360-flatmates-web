@@ -76,7 +76,7 @@ These are the programmatic SEO surfaces. They target high-intent queries like "f
 
 The source of truth for both is two small data files:
 
-- `src/lib/seo/config.ts` exports `SUPPORTED_CITIES` (currently Bangalore and Gurugram, with name, state, slug, and listing count).
+- `src/lib/seo/config.ts` exports `SUPPORTED_CITIES` (currently Bangalore and Gurugram, with name, state and slug).
 - `src/lib/seo/neighborhoods.ts` exports `CITY_NEIGHBORHOODS` (10 Bangalore areas, 6 Gurugram areas, each with a slug, display name, and a short factual blurb).
 
 Both build-time consumers (the sitemap generator and the prerenderer) read these files, so the sitemap and the prerendered output always cover the same set of URLs. Adding a city or neighborhood means editing one of these files and rebuilding.

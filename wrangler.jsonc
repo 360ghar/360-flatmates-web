@@ -1,16 +1,18 @@
-// Cloudflare Worker that serves flatmates.360ghar.com: static assets only.
+// Cloudflare Worker that serves flatmates.360ghar.com: public assets and explicit app routes.
 // Workers Builds: `npm run build`, then `npx wrangler deploy`.
 // Local production deploy: `CONTEXT=production npm run build` (fetches listings), then `npx wrangler deploy`.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "360-flatmates-web",
   "compatibility_date": "2026-11-02",
+  "main": "worker.ts",
   "assets": {
+    "run_worker_first": ["/discover/*", "/share/*"],
+    "binding": "ASSETS",
     "directory": "./dist",
     // dist/<route>.html is served at /<route> with no slash redirect, matching the canonicals.
     "html_handling": "auto-trailing-slash",
-    // Client-side routes (/login, /discover?...) get index.html with 200.
-    "not_found_handling": "single-page-application"
+    "not_found_handling": "none"
   },
   // The proxied DNS record stays; the route sends every request to this Worker.
   "routes": [{ "pattern": "flatmates.360ghar.com/*", "zone_name": "360ghar.com" }],
@@ -22,6 +24,7 @@
   "observability": {
     "enabled": true,
     // Keep user query parameters out of persisted Worker logs and traces.
+    "logs": { "invocation_logs": false },
     "redact_query_string": true
   }
 }

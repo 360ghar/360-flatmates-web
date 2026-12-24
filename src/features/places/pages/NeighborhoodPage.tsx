@@ -1,3 +1,5 @@
+import { placeMetadata } from "@/lib/seo/config";
+import { ROOM_QUERY, isActiveRoom } from "@/lib/seo/inventory";
 import { useMemo } from "react";
 import { Link, useParams } from "react-router";
 import { SeoHelmet, SITE_URL, SUPPORTED_CITIES, buildCollectionPageSchema, buildFaqPageSchema } from "@/lib/seo";
@@ -22,11 +24,11 @@ export function NeighborhoodPage() {
 
   // Filter on the locality field, not free text, so the grid holds rooms
   // actually tagged with this area.
-  const filters: SearchFilters = { city: city?.name || "", locality: area?.name || "", limit: 12 };
+  const filters: SearchFilters = { ...ROOM_QUERY, property_type: [ROOM_QUERY.property_type], city: city?.name || "", locality: area?.name || "", limit: 12 };
   const { data: searchResults, isLoading, isError, refetch } = useWebSearch(filters);
   const listings: ListingCardData[] = useMemo(() => {
     if (!searchResults?.results) return [];
-    return searchResults.results.map(propertyToListingCardProps);
+    return searchResults.results.filter(isActiveRoom).map(propertyToListingCardProps);
   }, [searchResults]);
 
   if (!city || !area) {
@@ -34,7 +36,7 @@ export function NeighborhoodPage() {
       <>
         <SeoHelmet
           title="Area not found"
-          description="We don't have listings for this area yet. Browse all verified rooms and compatible flatmates on 360 Flatmates."
+          description="We don't have listings for this area yet. Browse all rooms and compatible flatmates on 360 Flatmates."
           canonicalUrl={`${SITE_URL}/cities/${slug ?? ""}/${neighborhood ?? ""}`}
           noindex
         />
@@ -59,7 +61,7 @@ export function NeighborhoodPage() {
   const faq = neighbourhoodFaq(city.name, area, nearby);
   const collectionLd = buildCollectionPageSchema({
     name: `Flatmates & Rooms in ${area.name}, ${city.name}`,
-    description: `Find compatible flatmates and verified rental listings in ${area.name}, ${city.name}. ${area.blurb}`,
+    description: `Find compatible flatmates and rental listings in ${area.name}, ${city.name}. ${area.blurb}`,
     url,
     breadcrumb
   });
@@ -68,8 +70,7 @@ export function NeighborhoodPage() {
   return (
     <>
       <SeoHelmet
-        title={`Flatmates in ${area.name}, ${city.name}`}
-        description={`Find compatible flatmates and verified rooms in ${area.name}, ${city.name}. ${area.blurb}`}
+        {...placeMetadata(city.name, area.name)}
         canonicalUrl={url}
         breadcrumb={breadcrumb}
         jsonLd={[collectionLd, buildFaqPageSchema(faq)]}
@@ -104,10 +105,16 @@ export function NeighborhoodPage() {
             emptyTitle={`No rooms in ${area.name} yet`}
             emptyDescription="Try a nearby area below, or save a search to hear first."
           />
+          <nav className="mt-6 flex flex-wrap gap-5 underline" aria-label="Room resources">
+            <Link to="/list-a-room">List a room</Link>
+            <Link to="/alerts">Search alerts</Link>
+            <Link to="/rent-split-calculator">Split rent</Link>
+            <Link to="/flatmate-compatibility-test">Try matching</Link>
+          </nav>
         </section>
 
         <section aria-labelledby="nearby-heading">
-          <h2 id="nearby-heading" className="text-h2 text-ink">Nearby areas</h2>
+          <h2 id="nearby-heading" className="text-h2 text-ink">Other areas in {city.name}</h2>
           <div className="mt-6">
             <AreaLinks citySlug={city.slug} areas={nearby} />
           </div>

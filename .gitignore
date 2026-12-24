@@ -36,3 +36,5 @@ Thumbs.db
 
 # Temp font cache
 .tmp-inter-font/
+
+.wrangler/

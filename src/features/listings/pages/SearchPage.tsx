@@ -1,3 +1,4 @@
+import { ROOM_QUERY, isActiveRoom } from "@/lib/seo/inventory";
 import { useMemo, useCallback, useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router";
 import { useStore } from "zustand";
@@ -176,6 +177,7 @@ export function SearchPage() {
     // The backend declares bedrooms as an integer: 2.5 would be a 422.
     const bedrooms = params.bedrooms === "4+" ? 4 : Number.isInteger(bedroomCount) ? inRangeOrUndefined(bedroomCount, 0, 50) : undefined;
     return {
+      ...ROOM_QUERY, property_type: [ROOM_QUERY.property_type],
       q: params.q || undefined,
       city: cities?.find((c) => c.id === params.city)?.name,
       // "4+" is an open-ended BHK filter (no upper bound); numeric strings
@@ -227,7 +229,7 @@ export function SearchPage() {
   const listings: ListingCardData[] = useMemo(() => {
     if (!searchResults?.pages) return [];
     const allListings = searchResults.pages.flatMap((page) =>
-      (page.results || []).map(propertyToListingCardProps)
+      (page.results || []).filter(isActiveRoom).map(propertyToListingCardProps)
     );
 
     const seen = new Set<string | number>();
@@ -317,7 +319,7 @@ export function SearchPage() {
     <>
       <SeoHelmet
         title="Search Flatmates & Rooms"
-        description="Search for compatible flatmates and verified rental listings across Indian cities by budget, location, amenities, and lifestyle preferences."
+        description="Search for compatible flatmates and rental listings in Bengaluru and Gurugram by budget, location, amenities, and lifestyle preferences."
         canonicalUrl={`${SITE_URL}/search`}
         breadcrumb={breadcrumb}
       />

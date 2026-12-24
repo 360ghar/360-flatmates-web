@@ -2,15 +2,15 @@
 
 Active contributors: Saksham
 
-360 Flatmates is a client-rendered SPA deployed as static files on a Cloudflare Worker (Netlify before 2026-11-08). There is no server runtime in this repo: the build produces a `dist/` folder, the Worker serves it as static assets from Cloudflare's network, and the SPA fallback turns every unknown path into a client-side navigation. The only "server" the app talks to at runtime is the FastAPI backend at `/api/v1` (and Supabase for auth). This page covers the build command, the publish directory, the SPA fallback and how prerendered files take precedence, the full build pipeline, the environment variables, and the service worker registration. For the prerender engine itself, see [SEO and prerendering](features/seo-prerendering.md). For the installable shell, see [PWA and install](features/pwa-install.md).
+360 Flatmates runs on Cloudflare Workers. A production build writes public HTML, XML and an app shell into dist. The edge script handles dynamic routes and missing URLs.
 
 ## Cloudflare Worker (production host since 2026-11-08)
 
-flatmates.360ghar.com is served by the Cloudflare Worker `360-flatmates-web`, a static-assets Worker with no script. `wrangler.jsonc` is the config:
+The `360-flatmates-web` Worker serves flatmates.360ghar.com using `wrangler.jsonc` and `worker.ts`.
 
 - `assets.directory` is `./dist`. `html_handling: auto-trailing-slash` serves `dist/<route>.html` at `/<route>` with no slash redirect, so the URL matches the canonical.
-- `not_found_handling: single-page-application` serves `index.html` with 200 for client-side routes. This replaces the Netlify `/* /index.html 200` rule, which Cloudflare rejects as an infinite loop; that rule now lives in `netlify.toml` only.
-- `routes` attaches the Worker to `flatmates.360ghar.com/*`. The proxied DNS record still points at Netlify, but the route sends every request to the Worker. To roll back to Netlify, delete the route in the Cloudflare dashboard.
+- Missing assets pass to the Worker. It serves a noindex shell for registered app routes, checks eligibility for room and share requests before serving assets, and returns 404 for missing routes. Temporary upstream failures return 503.
+- `routes` attaches the Worker to `flatmates.360ghar.com/*`. The proxied DNS record still points at Netlify, but the route sends every request to the Worker. Roll back to a known good Worker version that rechecks room availability. Keep the route in place because the Netlify fallback cannot enforce withdrawals.
 - Security headers are in `public/_headers`, which both Cloudflare and Netlify read.
 - Build values (`VITE_API_BASE_URL`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`) are Workers Builds build variables on the Worker (Settings > Build > Variables and secrets). Do not commit `.env` files.
 
@@ -33,64 +33,14 @@ The Netlify sections below describe the previous host. They stay until the Netli
 
 - **Build command.** `npm run build`. The build needs no browser: the static HTML step is string-based.
 - **Publish directory.** `dist`. Vite writes the production bundle here, and the static HTML step writes one `dist/<route>.html` per public route on top.
-- **Build environment.** One variable is baked into the build. `VITE_API_BASE_URL` is the production backend URL the bundle is compiled against (Vite inlines `VITE_*` vars at build time, so the served bundle already knows its backend). There is no explicit `PRERENDER_FETCH_DATA` env var: build-time listing fetches gate themselves on Netlify's automatic `CONTEXT` variable (see [SEO and prerendering](features/seo-prerendering.md#build-context-gating-local--preview) — only `CONTEXT=production` fetches listing data; previews and local builds skip the backend entirely).
+- **Build environment.** One variable is baked into the build. `VITE_API_BASE_URL` is the production backend URL the bundle is compiled against (Vite inlines `VITE_*` vars at build time, so the served bundle already knows its backend). There is no explicit `PRERENDER_FETCH_DATA` env var: build-time listing fetches gate themselves on Netlify's automatic `CONTEXT` variable (see [SEO and prerendering](features/seo-prerendering.md#route-coverage-and-sitemap-generation) — only `CONTEXT=production` fetches listing data; previews and local builds skip the backend entirely).
 
-## SPA fallback and static HTML precedence
+## Routing and build order
 
-On Cloudflare, `not_found_handling: single-page-application` in `wrangler.jsonc` is the SPA fallback. On Netlify, it is this rule in `netlify.toml` (not in `public/_redirects`, which Cloudflare would reject):
+Cloudflare serves public pages before the script except on room and share paths. The script checks room eligibility before serving HTML. Missing URLs receive a real 404 with a React error page. The previous Netlify configuration still uses a catch-all rewrite.
+For /blog/:slug without a static file, the Worker checks the public blog endpoint. Missing posts return 404 and upstream failures return 503.
 
-```toml
-[[redirects]]
-  from = "/*"
-  to = "/index.html"
-  status = 200
-```
-
-Both are SPA fallbacks: any path that does not match a real file on disk is served from `dist/index.html` with a 200 status, so React Router can take over. The 200 (not 301 or 302) is what keeps deep links shareable without redirect chains.
-
-Real files on disk take precedence over the fallback. That is the whole point of the static HTML step: `scripts/generate-static-html.ts` writes a real `dist/discover.html`, `dist/cities/bangalore.html`, `dist/discover/123.html`, and so on, so a crawler that fetches `/discover/123` gets the static HTML (with real meta, JSON-LD, and visible content) instead of the empty SPA shell. See [SEO and prerendering](features/seo-prerendering.md) for the route inventory and the generation mechanics.
-
-## The build pipeline
-
-`npm run build` expands (in `package.json`) to a six-step pipeline. Each step feeds the next, and the static HTML step depends on every prior step having succeeded.
-
-```bash
-tsc --noEmit &&
-npx tsx scripts/generate-pwa-icons.ts &&
-npx tsx scripts/generate-favicon-ico.ts &&
-npx tsx scripts/generate-sitemap.ts &&
-vite build &&
-npx tsx scripts/generate-static-html.ts
-```
-
-| Step | Script | Output |
-| --- | --- | --- |
-| 1 | `tsc --noEmit` | Type-check the whole project. A failure halts the build before any artifacts are produced. |
-| 2 | `scripts/generate-pwa-icons.ts` | `public/favicon-192.webp`, `public/favicon-512.webp`, plus maskable variants, all derived from `public/favicon.svg`. |
-| 3 | `scripts/generate-favicon-ico.ts` | `public/favicon.ico` (multi-resolution legacy icon). |
-| 4 | `scripts/generate-sitemap.ts` | `public/sitemap.xml`, derived from the same route inventory and city/neighborhood catalog the static HTML step uses. |
-| 5 | `vite build` | `dist/` with the production bundle, the service worker, and a clean `dist/index.html` shell. |
-| 6 | `scripts/generate-static-html.ts` | `dist/<route>.html` files, one per public route, built from the shell as strings. |
-
-The social card (`scripts/generate-og-image.ts`) is manual (`npm run generate:og-image`) and committed.
-
-Steps 2 through 4 write into `public/` so Vite copies them into `dist/` during step 5. The static HTML step runs last because it reads the built `dist/index.html` shell. A listing fetch failure logs a warning and the build continues. A missing `dist/` fails the build. See [SEO and prerendering](features/seo-prerendering.md) for the internals.
-
-```mermaid
-flowchart TD
-    A["Netlify trigger\n(push to main)"] --> C["npm run build"]
-    C --> C1["tsc --noEmit"]
-    C1 --> C2["generate-pwa-icons.ts"]
-    C2 --> C4["generate-favicon-ico.ts"]
-    C4 --> C5["generate-sitemap.ts"]
-    C5 --> C6["vite build -> dist/"]
-    C6 --> C7["generate-static-html.ts\nwrite per-route HTML"]
-    C7 --> D["dist/ published to Netlify CDN"]
-    D --> E["public/_redirects\n/* -> /index.html 200"]
-    D --> F["static dist/<route>.html\ntakes precedence over fallback"]
-    E --> G["Visitors and crawlers"]
-    F --> G
-```
+The build runs type checking, icon generation, Vite, static HTML and sitemap generation, the crawl check and optional IndexNow key preparation. See [SEO and prerendering](features/seo-prerendering.md) for the scope of the inventory check.
 
 ## Vite build configuration
 
@@ -115,7 +65,7 @@ Vite only exposes variables prefixed with `VITE_` to the client bundle, and it i
 | `VITE_VAPID_PUBLIC_KEY` | Optional | VAPID public key for web push (FCM). |
 | `VITE_AUTH_REDIRECT_URL` | Optional | Override for the Google/Apple OAuth callback URL. Defaults to `${window.location.origin}/auth/callback`. |
 | `PRERENDER_CONCURRENCY` | Optional | Bounded concurrency for the prerender capture (default 4 in the script, 20 in production via `netlify.toml`). Not a `VITE_` var, so it never reaches the client; it is read by `scripts/prerender.ts` directly. |
-| `PRERENDER_LISTINGS` | Optional | Set to `0` to skip per-listing prerender pages (for a fast smoke build). |
+| `PRERENDER_LISTINGS` | Optional | Production always requires a complete inventory snapshot. Local builds skip the API. |
 | `PRERENDER_PORT` | Optional | Override the preview server port the prerender step uses (default 4178). |
 
 `src/entry.tsx` calls `validateEnv()` before mounting the app. If a required variable is missing or invalid, it renders a configuration-error screen instead of a blank page, so a misconfigured deploy fails loudly rather than silently shipping a broken app. See [Configuration](reference/configuration.md) for the full variable reference and [Security](security.md) for why only `VITE_`-prefixed vars reach the client.
@@ -135,9 +85,9 @@ The service worker is registered by `VitePWA` via `injectRegister: "auto"`, whic
 
 | File | Role |
 | --- | --- |
-| `wrangler.jsonc` | Cloudflare Worker: assets directory, SPA fallback, route (production host) |
+| `wrangler.jsonc` | Cloudflare Worker assets, script and route |
 | `netlify.toml` | Legacy Netlify host: build command, publish directory, SPA fallback |
-| `public/_redirects` | SPA fallback: `/* /index.html 200` |
+| `worker.ts` | Dynamic routes, visibility and response status |
 | `vite.config.ts` | Vite + `VitePWA` + `vite-tsconfig-paths` config, manual chunks, dev proxy |
 | `package.json` | The `build` script that chains the seven-step pipeline |
 | `scripts/prerender.ts` | Post-build prerender step: serve `dist/`, capture routes with Chromium, write `dist/<route>.html` |

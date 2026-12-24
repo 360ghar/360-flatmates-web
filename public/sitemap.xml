@@ -4,37 +4,37 @@
 
   <url>
     <loc>https://flatmates.360ghar.com/</loc>
-    <changefreq>daily</changefreq>
+    <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
       <image:loc>https://flatmates.360ghar.com/og-image.webp</image:loc>
-      <image:title>360 Flatmates</image:title>
+      <image:title>Find Flatmates and Rooms in Bangalore and Gurugram</image:title>
     </image:image>
   </url>
   <url>
     <loc>https://flatmates.360ghar.com/discover</loc>
-    <changefreq>hourly</changefreq>
-    <priority>0.9</priority>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://flatmates.360ghar.com/search</loc>
-    <changefreq>hourly</changefreq>
-    <priority>0.8</priority>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://flatmates.360ghar.com/about</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://flatmates.360ghar.com/terms</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.3</priority>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://flatmates.360ghar.com/privacy</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.3</priority>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://flatmates.360ghar.com/blog</loc>
@@ -42,171 +42,294 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://flatmates.360ghar.com/best-flatmate-finder-apps-india</loc>
-    <changefreq>monthly</changefreq>
+    <loc>https://flatmates.360ghar.com/blog/how-to-find-compatible-flatmates</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=1200&amp;auto=format&amp;fit=crop&amp;q=80</image:loc>
+      <image:title>How to Find Compatible Flatmates: A Complete Guide</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://flatmates.360ghar.com/blog/flatmate-agreement-essentials</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://images.unsplash.com/photo-1450101499163-c8848c66ca85?w=1200&amp;auto=format&amp;fit=crop&amp;q=80</image:loc>
+      <image:title>The Essential Flatmate Agreement Checklist</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://flatmates.360ghar.com/blog/bangalore-rental-market-guide</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://images.unsplash.com/photo-1596176530529-78163a4f7af2?w=1200&amp;auto=format&amp;fit=crop&amp;q=80</image:loc>
+      <image:title>Bangalore Rental Guide for Shared Flats</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://flatmates.360ghar.com/blog/moving-in-with-strangers</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=1200&amp;auto=format&amp;fit=crop&amp;q=80</image:loc>
+      <image:title>Moving in with Strangers: Tips from Real Flatmates</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://flatmates.360ghar.com/blog/room-inspection-checklist</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=1200&amp;auto=format&amp;fit=crop&amp;q=80</image:loc>
+      <image:title>Room Inspection Checklist: What to Look For</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://flatmates.360ghar.com/blog/flatmate-conflict-resolution</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://images.unsplash.com/photo-1573497620053-ea5300f94f21?w=1200&amp;auto=format&amp;fit=crop&amp;q=80</image:loc>
+      <image:title>How to Handle Flatmate Conflicts Gracefully</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://flatmates.360ghar.com/guides</loc>
+    <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://flatmates.360ghar.com/best-roommate-finder-apps-india</loc>
-    <changefreq>monthly</changefreq>
+    <loc>https://flatmates.360ghar.com/list-a-room</loc>
+    <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://flatmates.360ghar.com/best-pg-finder-apps-gurgaon</loc>
-    <changefreq>monthly</changefreq>
+    <loc>https://flatmates.360ghar.com/replacement-flatmate</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://flatmates.360ghar.com/pg-vs-shared-flat</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://flatmates.360ghar.com/rent-split-calculator</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://flatmates.360ghar.com/flatmate-compatibility-test</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://flatmates.360ghar.com/roommate-interview</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://flatmates.360ghar.com/compare/360-flatmates-vs-nobroker</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://flatmates.360ghar.com/compare/360-flatmates-vs-facebook-groups</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://flatmates.360ghar.com/compare/360-flatmates-vs-housing</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://flatmates.360ghar.com/compare/360-flatmates-vs-magicbricks</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://flatmates.360ghar.com/compare/360-flatmates-vs-flatmate-india</loc>
+    <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://flatmates.360ghar.com/cities/bangalore</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
     <image:image>
       <image:loc>https://flatmates.360ghar.com/og-image.webp</image:loc>
-      <image:title>Flatmates &amp; rooms in Bangalore</image:title>
+      <image:title>Find Flatmates &amp; Rooms in Bangalore</image:title>
     </image:image>
-  </url>
-  <url>
-    <loc>https://flatmates.360ghar.com/cities/gurugram</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://flatmates.360ghar.com/og-image.webp</image:loc>
-      <image:title>Flatmates &amp; rooms in Gurugram</image:title>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://flatmates.360ghar.com/blog/how-to-find-compatible-flatmates</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://flatmates.360ghar.com/blog/flatmate-agreement-essentials</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://flatmates.360ghar.com/blog/bangalore-rental-market-guide</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://flatmates.360ghar.com/blog/moving-in-with-strangers</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://flatmates.360ghar.com/blog/room-inspection-checklist</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://flatmates.360ghar.com/blog/flatmate-conflict-resolution</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://flatmates.360ghar.com/compare/360-flatmates-vs-nobroker</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://flatmates.360ghar.com/compare/360-flatmates-vs-facebook-groups</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://flatmates.360ghar.com/compare/360-flatmates-vs-housing</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://flatmates.360ghar.com/compare/360-flatmates-vs-magicbricks</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://flatmates.360ghar.com/compare/360-flatmates-vs-flatmate-india</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
   </url>
   <url>
     <loc>https://flatmates.360ghar.com/cities/bangalore/koramangala</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.55</priority>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://flatmates.360ghar.com/og-image.webp</image:loc>
+      <image:title>Find Flatmates &amp; Rooms in Koramangala, Bangalore</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://flatmates.360ghar.com/cities/bangalore/indiranagar</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.55</priority>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://flatmates.360ghar.com/og-image.webp</image:loc>
+      <image:title>Find Flatmates &amp; Rooms in Indiranagar, Bangalore</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://flatmates.360ghar.com/cities/bangalore/whitefield</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.55</priority>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://flatmates.360ghar.com/og-image.webp</image:loc>
+      <image:title>Find Flatmates &amp; Rooms in Whitefield, Bangalore</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://flatmates.360ghar.com/cities/bangalore/electronic-city</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.55</priority>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://flatmates.360ghar.com/og-image.webp</image:loc>
+      <image:title>Find Flatmates &amp; Rooms in Electronic City, Bangalore</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://flatmates.360ghar.com/cities/bangalore/hsr-layout</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.55</priority>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://flatmates.360ghar.com/og-image.webp</image:loc>
+      <image:title>Find Flatmates &amp; Rooms in HSR Layout, Bangalore</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://flatmates.360ghar.com/cities/bangalore/jayanagar</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.55</priority>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://flatmates.360ghar.com/og-image.webp</image:loc>
+      <image:title>Find Flatmates &amp; Rooms in Jayanagar, Bangalore</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://flatmates.360ghar.com/cities/bangalore/btm-layout</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.55</priority>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://flatmates.360ghar.com/og-image.webp</image:loc>
+      <image:title>Find Flatmates &amp; Rooms in BTM Layout, Bangalore</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://flatmates.360ghar.com/cities/bangalore/marathahalli</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.55</priority>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://flatmates.360ghar.com/og-image.webp</image:loc>
+      <image:title>Find Flatmates &amp; Rooms in Marathahalli, Bangalore</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://flatmates.360ghar.com/cities/bangalore/bellandur</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.55</priority>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://flatmates.360ghar.com/og-image.webp</image:loc>
+      <image:title>Find Flatmates &amp; Rooms in Bellandur, Bangalore</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://flatmates.360ghar.com/cities/bangalore/hebbal</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.55</priority>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://flatmates.360ghar.com/og-image.webp</image:loc>
+      <image:title>Find Flatmates &amp; Rooms in Hebbal, Bangalore</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://flatmates.360ghar.com/cities/gurugram</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://flatmates.360ghar.com/og-image.webp</image:loc>
+      <image:title>Find Flatmates &amp; Rooms in Gurugram</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://flatmates.360ghar.com/cities/gurugram/dlf-phase-1-5</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.55</priority>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://flatmates.360ghar.com/og-image.webp</image:loc>
+      <image:title>Find Flatmates &amp; Rooms in DLF Phase 1-5, Gurugram</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://flatmates.360ghar.com/cities/gurugram/golf-course-road</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.55</priority>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://flatmates.360ghar.com/og-image.webp</image:loc>
+      <image:title>Find Flatmates &amp; Rooms in Golf Course Road, Gurugram</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://flatmates.360ghar.com/cities/gurugram/sector-29</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.55</priority>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://flatmates.360ghar.com/og-image.webp</image:loc>
+      <image:title>Find Flatmates &amp; Rooms in Sector 29, Gurugram</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://flatmates.360ghar.com/cities/gurugram/mg-road</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.55</priority>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://flatmates.360ghar.com/og-image.webp</image:loc>
+      <image:title>Find Flatmates &amp; Rooms in MG Road, Gurugram</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://flatmates.360ghar.com/cities/gurugram/sohna-road</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.55</priority>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://flatmates.360ghar.com/og-image.webp</image:loc>
+      <image:title>Find Flatmates &amp; Rooms in Sohna Road, Gurugram</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://flatmates.360ghar.com/cities/gurugram/cyber-city</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.55</priority>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://flatmates.360ghar.com/og-image.webp</image:loc>
+      <image:title>Find Flatmates &amp; Rooms in Cyber City, Gurugram</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://flatmates.360ghar.com/best-flatmate-finder-apps-india</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://flatmates.360ghar.com/best-roommate-finder-apps-india</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://flatmates.360ghar.com/best-pg-finder-apps-gurgaon</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
   </url>
 </urlset>

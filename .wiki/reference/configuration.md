@@ -30,7 +30,7 @@ The key detail is the Zod gate at `src/lib/env.ts`: nothing reads `import.meta.e
 | `VITE_VAPID_PUBLIC_KEY` | VAPID public key for web push (FCM). Used by the push subscription flow. | Optional | `replace-me` |
 | `VITE_AUTH_REDIRECT_URL` | Overrides the Google/Apple OAuth callback URL. Defaults to `window.location.origin + "/auth/callback"`. Set for Docker or reverse-proxy setups where the browser origin differs from the intended callback. | Optional | `http://localhost:5173` |
 
-Build-time listing fetches (sitemap + per-listing prerender) gate themselves on Netlify's automatic `CONTEXT` variable: `production` fetches, every other context (`deploy-preview`, `branch-deploy`, or unset on local builds) skips. No `PRERENDER_*` env var is required. See [SEO and prerendering](../features/seo-prerendering.md#build-context-gating-local--preview).
+Builds fetch public inventory when `CONTEXT=production` or `WORKERS_CI_BRANCH=main`. Other builds skip inventory.
 
 `VITE_AUTH_REDIRECT_URL` is not in the Zod schema in `src/lib/env.ts` because it is read inline by the auth code only when set; the four schema-validated variables are the ones that must parse or the app refuses to boot.
 

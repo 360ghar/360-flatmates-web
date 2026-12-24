@@ -1,19 +1,16 @@
-/**
- * Shared build-time listing discovery for generate-sitemap.ts and prerender.ts.
- *
- * Both scripts need the SAME set of discoverable listing IDs — the sitemap
- * emits `/discover/:id` URLs, and prerender renders those exact
- * pages — so the fetch lives here once and the two consumers cannot drift out
- * of sync (which previously left sitemap URLs unrendered for JS-less crawlers).
- *
- * Resilience: any network / parse / timeout failure resolves to an empty list
- * and logs a warning, so a local or offline build never hard-fails here.
- * `generate-sitemap.ts` honors `SITEMAP_STRICT=1` to make an empty result
- * fatal, so production deploys surface an API outage instead of shipping a
- * listings-less sitemap.
- */
+import { isActiveRoom, ROOM_QUERY } from "../../src/lib/seo/inventory";
+import type { Property } from "../../src/lib/api/types";
+
+/** Only these public fields may enter the build snapshot. */
 export interface DiscoverableListing {
   id: string;
+  monthly_rent?: number;
+  city?: string;
+  locality?: string;
+  bedrooms?: number;
+  area_sqft?: number;
+  main_image_url?: string;
+  features?: string[];
   /** Source-supplied modification date, falling back to the known creation date. */
   lastmod?: string;
   /** Listing image URLs for image-sitemap entries (main + additional). */
@@ -27,8 +24,7 @@ export interface FetchListingsResult {
   /**
    * `false` if the fetch failed (network error, non-2xx, parse error, timeout).
    * `true` if the API responded OK — including an empty result (genuinely zero
-   * listings). Lets `generate-sitemap.ts` strict mode distinguish a real outage
-   * from an legitimately empty catalog.
+   * listings). Distinguishes an outage from a genuinely empty catalog.
    */
   ok: boolean;
 }
@@ -38,8 +34,7 @@ export interface FetchListingsResult {
  * Override via SITEMAP_API_BASE_URL (the name is shared with the sitemap for
  * backward compatibility) if the endpoint changes (staging vs production).
  *
- * If /properties ever requires auth, set SITEMAP_API_TOKEN and it will be sent
- * as a Bearer header automatically.
+ * Keep the build anonymous to match the public edge eligibility check.
  */
 const API_BASE =
   process.env.SITEMAP_API_BASE_URL ?? "https://api.360ghar.com/api/v1";
@@ -85,9 +80,7 @@ export function sourceDate(value: unknown): string | undefined {
  * (`items`, `next_cursor`, `has_more`; `limit` at most 100); this function
  * follows `next_cursor` until `has_more` is false.
  *
- * On any failure the result is `{ listings: [], ok: false }` so the build never
- * hard-fails because of a listing fetch — callers decide whether a failed fetch
- * is fatal (sitemap strict mode).
+ * A failed or incomplete fetch must stop the production build.
  */
 export async function fetchDiscoverableListings(): Promise<FetchListingsResult> {
   if (!shouldFetchListingData()) {
@@ -98,16 +91,17 @@ export async function fetchDiscoverableListings(): Promise<FetchListingsResult> 
     return { listings: [], ok: true };
   }
 
-  const apiToken = process.env.SITEMAP_API_TOKEN;
-
   const listings: DiscoverableListing[] = [];
   let cursor: string | null = null;
   let page = 0;
+  const ids = new Set<number>();
+  const cursors = new Set<string>();
 
   try {
     do {
       page++;
       const url = new URL(`${API_BASE}/properties`);
+      for (const [key, value] of Object.entries(ROOM_QUERY)) url.searchParams.set(key, value);
       if (cursor) url.searchParams.set("cursor", cursor);
       url.searchParams.set("limit", String(LISTING_PAGE_SIZE));
       // sort_by=newest gives most-recently-created first — useful order for a
@@ -118,9 +112,7 @@ export async function fetchDiscoverableListings(): Promise<FetchListingsResult> 
       const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
       const headers: HeadersInit = { Accept: "application/json" };
-      if (apiToken) {
-        headers["Authorization"] = `Bearer ${apiToken}`;
-      }
+
 
       const res = await fetch(url.toString(), {
         headers,
@@ -136,42 +128,43 @@ export async function fetchDiscoverableListings(): Promise<FetchListingsResult> 
         return { listings: [], ok: false };
       }
 
-      const data = (await res.json()) as {
-        items: Array<{
-          id: number;
-          created_at?: string;
-          updated_at?: string;
-          main_image_url?: string | null;
-          images?: Array<{ image_url: string }> | null;
-          title?: string;
-        }>;
-        next_cursor: string | null;
-        has_more: boolean;
-      };
-
+      const data = await res.json() as { items: Property[]; next_cursor: string | null; has_more: boolean };
+      if (!Array.isArray(data.items) || typeof data.has_more !== "boolean" ||
+          (data.has_more && (!data.next_cursor || typeof data.next_cursor !== "string" || !data.items.length))) {
+        throw new Error("Incomplete properties page");
+      }
       for (const prop of data.items) {
-        const allImages = [prop.main_image_url, ...(prop.images ?? []).map((image) => image.image_url)].filter(
-          (u): u is string => Boolean(u),
-        );
-        const uniqueImages = [...new Set(allImages)];
-
+        if (!Number.isSafeInteger(prop.id) || prop.id <= 0 || ids.has(prop.id) ||
+            !prop.purpose || !prop.property_type || !prop.status || typeof prop.is_available !== "boolean") {
+          throw new Error("Invalid or repeated property");
+        }
+        ids.add(prop.id);
+        if (!isActiveRoom(prop)) continue;
+        const images = [...new Set([prop.main_image_url, ...(prop.images ?? []).map(i => i.image_url)]
+          .filter((url): url is string => !!url && url.startsWith("https://") && URL.canParse(url)))];
+        for (const amount of [prop.monthly_rent, prop.bedrooms, prop.area_sqft]) {
+          if (amount != null && (!Number.isFinite(amount) || amount < 0)) throw new Error("Invalid numeric listing field");
+        }
         listings.push({
-          id: String(prop.id),
+          id: String(prop.id), title: prop.title?.trim() || undefined,
+          city: prop.city ?? undefined, locality: prop.locality ?? undefined,
+          monthly_rent: prop.monthly_rent ?? undefined,
+          bedrooms: prop.bedrooms ?? undefined, area_sqft: prop.area_sqft ?? undefined,
+          features: prop.features ?? undefined, images, main_image_url: images[0],
           lastmod: sourceDate(prop.updated_at) ?? sourceDate(prop.created_at),
-          images: uniqueImages.length > 0 ? uniqueImages : undefined,
-          title: prop.title,
         });
       }
 
       const nextCursor = data.has_more ? data.next_cursor : null;
-      if (nextCursor && (nextCursor === cursor || page >= LISTING_MAX_PAGES)) {
-        // Truncated: report it as a failed fetch so SITEMAP_STRICT builds do not ship a partial set.
+      if (nextCursor && (cursors.has(nextCursor) || page >= LISTING_MAX_PAGES)) {
+        // Truncated: report it as a failed fetch so builds do not ship a partial set.
         console.warn(
           `[listings] Stopped after ${page} page(s): the API kept reporting more rows ` +
-            "(repeated cursor or page cap). Returning a partial listing set.",
+            "(repeated cursor or page cap). Discarding the partial listing set.",
         );
-        return { listings, ok: false };
+        return { listings: [], ok: false };
       }
+      if (nextCursor) cursors.add(nextCursor);
       cursor = nextCursor;
 
       // Brief delay between paginated requests to respect rate limits.

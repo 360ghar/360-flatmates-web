@@ -1,3 +1,5 @@
+import { Link } from "react-router";
+import { ROOM_QUERY, isActiveRoom } from "@/lib/seo/inventory";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useQueryStates } from "nuqs";
 import { SeoHelmet, SITE_URL, buildCollectionPageSchema } from "@/lib/seo";
@@ -42,8 +44,8 @@ const QUICK_FILTER_MAP: Record<string, Partial<SearchFilters>> = {
 const breadcrumb = [{ name: "Discover Listings", item: `${SITE_URL}/discover` }];
 
 const collectionLd = buildCollectionPageSchema({
-  name: "Discover Verified Rooms & Flatmates",
-  description: "Browse verified room and flatmate listings across Indian cities with compatibility scores, society vibe tags, and visit scheduling.",
+  name: "Discover Rooms & Flatmates",
+  description: "Browse room and flatmate listings in Bengaluru and Gurugram with compatibility scores, society vibe tags, and visit scheduling.",
   url: `${SITE_URL}/discover`,
   breadcrumb,
 });
@@ -128,8 +130,7 @@ export function DiscoverPage() {
   const filters: SearchFilters = useMemo(
     () => {
       const base: SearchFilters = {
-        property_type: ["flatmate"],
-        purpose: "rent",
+        ...ROOM_QUERY, property_type: [ROOM_QUERY.property_type],
         city: cities?.find((c) => c.id === params.city)?.name,
         sort_by: "newest",
         limit: 20,
@@ -161,7 +162,7 @@ export function DiscoverPage() {
 
   const listings: ListingCardData[] = useMemo(() => {
     if (!searchResults?.results) return [];
-    return searchResults.results.map(propertyToListingCardProps);
+    return searchResults.results.filter(isActiveRoom).map(propertyToListingCardProps);
   }, [searchResults]);
 
   const cityOptions: SelectOption[] = useMemo(
@@ -205,8 +206,8 @@ export function DiscoverPage() {
   return (
     <>
       <SeoHelmet
-        title="Discover Verified Rooms & Flatmates"
-        description="Browse verified room and flatmate listings across Indian cities with compatibility scores, society vibe tags, and visit scheduling."
+        title="Discover Rooms & Flatmates"
+        description="Browse room and flatmate listings in Bengaluru and Gurugram with compatibility scores, society vibe tags, and visit scheduling."
         canonicalUrl={`${SITE_URL}/discover`}
         breadcrumb={breadcrumb}
         jsonLd={collectionLd}
@@ -215,8 +216,8 @@ export function DiscoverPage() {
         title="Browse rooms"
         description={
           user
-            ? "Verified rooms and flatmates. Open one to see the details and message the owner."
-            : "Verified rooms and flatmates. Sign in to like a room or message the owner."
+            ? "Rooms and flatmates. Open one to see the details and message the owner."
+            : "Rooms and flatmates. Sign in to like a room or message the owner."
         }
         aside={<PaperMiniScene prop="house" />}
         actions={
@@ -265,6 +266,12 @@ export function DiscoverPage() {
           onClearFilters={hasActiveFilters ? handleClearFilters : undefined}
           emptyDescription="Try a different city or fewer filters."
         />
+          <nav className="mt-6 flex flex-wrap gap-5 underline" aria-label="Room resources">
+            <Link to="/list-a-room">List a room</Link>
+            <Link to="/alerts">Search alerts</Link>
+            <Link to="/rent-split-calculator">Split rent</Link>
+            <Link to="/flatmate-compatibility-test">Try matching</Link>
+          </nav>
       </PageContainer>
     </>
   );
