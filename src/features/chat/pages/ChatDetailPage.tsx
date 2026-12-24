@@ -54,19 +54,19 @@ export function ChatDetailPage() {
     (state) => state.failedSends[conversationId] ?? NO_FAILED_SENDS
   );
 
-  // Audit F6 #4: mark conversation as read on mount and whenever the tab
-  // regains visibility. Guard against spamming while a call is in flight.
+  // Audit F6 #4: mark the conversation as read when it opens and whenever the
+  // tab regains visibility. In the split view this page stays mounted between
+  // chats, so opening one must not depend on an earlier chat's call.
   const markReadRef = useRef(markRead);
   useEffect(() => {
     markReadRef.current = markRead;
   });
   useEffect(() => {
     if (!Number.isFinite(conversationId) || conversationId <= 0) return;
-    if (!markReadRef.current.isIdle) return;
     markReadRef.current.mutate(conversationId);
 
     function onVisibility() {
-      if (document.visibilityState === "visible" && markReadRef.current.isIdle) {
+      if (document.visibilityState === "visible" && !markReadRef.current.isPending) {
         markReadRef.current.mutate(conversationId);
       }
     }
