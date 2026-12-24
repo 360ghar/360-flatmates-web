@@ -40,7 +40,7 @@ export function PostPropertyDetailsStep({
               type="number"
               placeholder="1"
               value={form.bedrooms !== undefined ? String(form.bedrooms) : ""}
-              onChange={(e) => onChange({ bedrooms: optionalNumberValue(e.target.value) })}
+              onChange={(e) => onChange({ bedrooms: intValue(e.target.value) })}
             />
           </label>
           <label className="flex flex-col gap-1.5">
@@ -49,7 +49,7 @@ export function PostPropertyDetailsStep({
               type="number"
               placeholder="1"
               value={form.bathrooms !== undefined ? String(form.bathrooms) : ""}
-              onChange={(e) => onChange({ bathrooms: optionalNumberValue(e.target.value) })}
+              onChange={(e) => onChange({ bathrooms: intValue(e.target.value) })}
             />
           </label>
         </div>
@@ -77,7 +77,7 @@ export function PostPropertyDetailsStep({
             <span className="text-label-md text-ink-2">Floor number</span>
             <Input
               type="number"
-              min={0}
+              min={-5}
               placeholder="3"
               value={form.floor_number !== undefined ? String(form.floor_number) : ""}
               onChange={(e) => onChange({ floor_number: intValue(e.target.value) })}

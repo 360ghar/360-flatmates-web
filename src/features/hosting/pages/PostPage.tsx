@@ -7,7 +7,7 @@ import { uiStore } from "@/lib/stores/ui-store";
 import { userMessage } from "@/lib/api/errors";
 import { LISTING_DRAFT_STORAGE_KEY, LISTING_DRAFT_VERSION } from "@/lib/schemas/listing-builder";
 import { toPropertyCreate, type ListingDraftForm } from "@/features/hosting/lib/listing-payload";
-import { AREA_MAX, FLOOR_MAX, MONEY_MAX } from "@/lib/api/property-fields";
+import { listingSchema } from "@/features/hosting/lib/listing-form";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { ListingBuilder, type ListingBuilderStep } from "@/features/hosting/components/ListingBuilder";
@@ -86,49 +86,30 @@ export function loadDraft(): DraftState {
   }
 }
 
-/** Returns true when the given step has all required fields filled in.
- *  Constraints mirror the Zod schema in `lib/schemas/listing-builder.ts`
- *  (propertyCreateSchema): title ≥ 5 chars, monthly_rent ≥ 500, city &
- *  locality non-empty, numeric fields within their schema bounds. The
- *  wizard never runs propertyCreateSchema itself, so out-of-range values
- *  would otherwise pass gating and fail with a 422 only at publish time. */
-function isStepValid(step: number, form: ListingDraftForm): boolean {
-  const inRange = (
-    value: number | undefined,
-    min: number,
-    max: number
-  ): boolean =>
-    value === undefined || (Number.isFinite(value) && value >= min && value <= max);
+/** Returns true when the given step has all required fields filled in and every
+ *  number within the bounds of `listingSchema`, which the edit form also uses. An
+ *  out-of-range value would otherwise fail with a 422 only at publish time. */
+export function isStepValid(step: number, form: ListingDraftForm): boolean {
+  const valid = (...fields: (keyof typeof listingSchema.shape & keyof ListingDraftForm)[]) =>
+    fields.every((field) => listingSchema.shape[field].safeParse(form[field]).success);
 
   switch (step) {
     case 0:
-      return (
-        Boolean(form.title?.trim()) &&
-        (form.title?.trim().length ?? 0) >= 5 &&
-        Number.isFinite(form.monthly_rent) &&
-        inRange(form.monthly_rent, 500, MONEY_MAX) &&
-        inRange(form.setup_cost, 0, MONEY_MAX) &&
-        inRange(form.other_charges, 0, MONEY_MAX)
-      );
+      return (form.title?.trim().length ?? 0) >= 5 && valid("monthly_rent", "setup_cost", "other_charges");
     case 1:
       return Boolean(form.city?.trim()) && Boolean(form.locality?.trim());
     case 2:
-      /* All fields optional per the schema; require bounds when set. */
-      return (
-        inRange(form.bedrooms, 0, 20) &&
-        inRange(form.bathrooms, 0, 20) &&
-        inRange(form.area_sqft, 0, AREA_MAX) &&
-        inRange(form.security_deposit, 0, MONEY_MAX) &&
-        inRange(form.floor_number, 0, FLOOR_MAX) &&
-        inRange(form.total_floors, 1, FLOOR_MAX) &&
-        inRange(form.windows_count, 0, 100) &&
-        inRange(form.ventilation_shafts, 0, 50)
+      /* All fields are optional; the bounds apply when one is set. */
+      return valid(
+        "bedrooms",
+        "bathrooms",
+        "area_sqft",
+        "security_deposit",
+        "floor_number",
+        "total_floors",
+        "windows_count",
+        "ventilation_shafts"
       );
-    case 3:
-    case 4:
-    case 5:
-    case 6:
-      return true;
     case 7:
       return isStepValid(0, form) && isStepValid(1, form);
     default:

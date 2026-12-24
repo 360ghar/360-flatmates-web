@@ -111,7 +111,7 @@ export function ListingBasicInfoFields({
         <Input
           label="Floor Number"
           type="number"
-          min={0}
+          min={-5}
           error={errors.floor_number?.message}
           placeholder="3"
           {...register("floor_number", { valueAsNumber: true })}
