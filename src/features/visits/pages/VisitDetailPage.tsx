@@ -1,7 +1,7 @@
 import { userMessage } from "@/lib/api/errors";
 import { useState } from "react";
 import { useParams, useNavigate } from "react-router";
-import { useVisit, useCancelVisit, useRescheduleVisit, useUpdateVisit } from "@/features/visits/hooks/useVisits";
+import { canTransitionVisitStatus, useVisit, useCancelVisit, useRescheduleVisit, useUpdateVisit } from "@/features/visits/hooks/useVisits";
 import { visitDateToUtcIso } from "@/features/visits/lib/schedule";
 import { visitToVisitCardProps, visitStatusToCardStatus } from "@/features/visits/lib/adapters";
 import { uiStore } from "@/lib/stores/ui-store";
@@ -231,7 +231,7 @@ export function VisitDetailPage() {
 
       {isUpcoming ? (
         <div className="flex flex-col gap-3 sm:flex-row">
-          {visit.status === "requested" ? (
+          {canTransitionVisitStatus(visit.status, "confirmed") ? (
             <Button fullWidth onClick={handleConfirm} loading={updateVisit.isPending} disabled={isMutating}>
               Confirm visit
             </Button>
