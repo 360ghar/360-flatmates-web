@@ -119,3 +119,5 @@ For the page-by-page spec of every public surface (copy, layout, CTAs, SEO inten
 | `src/lib/seo/config.ts` | `SUPPORTED_CITIES`, site URL, social handles |
 | `src/lib/seo/neighborhoods.ts` | `CITY_NEIGHBORHOODS` source of truth, `getNeighborhoodsForCity` |
 | `src/features/listings/lib/search-params.ts` | `nuqs` parsers for `/discover` URL state |
+
+When no rooms are available without filters, Discover points seekers to alerts and hosts to room submission. Filtered empty results suggest broadening the search.

@@ -171,11 +171,13 @@ export function DiscoverPage() {
   );
 
   const totalResults = searchResults?.total ?? listings.length;
-  const hasActiveFilters = params.city !== 0 || Boolean(params.filter);
+  const hasActiveFilters = Boolean(filters.city) || (params.filter === "Nearby"
+    ? filters.lat != null && filters.lng != null
+    : Object.hasOwn(QUICK_FILTER_MAP, params.filter));
 
   const handleClearFilters = () => {
     latestFilterRef.current = null;
-    setParams(null);
+    setParams({ city: null, filter: "", latitude: null, longitude: null, cursor: null });
   };
 
   const handleQuickFilter = (item: string) => {
@@ -264,7 +266,7 @@ export function DiscoverPage() {
           error={searchError}
           onRetry={() => refetch()}
           onClearFilters={hasActiveFilters ? handleClearFilters : undefined}
-          emptyDescription="Try a different city or fewer filters."
+          emptyDescription={hasActiveFilters ? "Try a different city or fewer filters." : "No rooms are available right now. Set a search alert or list a spare room below."}
         />
           <nav className="mt-6 flex flex-wrap gap-5 underline" aria-label="Room resources">
             <Link to="/list-a-room">List a room</Link>
