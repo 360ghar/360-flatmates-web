@@ -130,7 +130,7 @@ it('normalizes assistant referrals without exposing queries or personal links', 
   expect(landing(page, 'https://chatgpt.com.example.org/').source).toBe('External');
 });
 
-it('keeps a campaign that ends in a real date, as the server does', () => {
+it('keeps a campaign that ends in a real date, as the server does', async () => {
   const campaign = (value: string) =>
     landing(new URL('https://example.org/?utm_campaign=' + encodeURIComponent(value)), '').campaign;
   expect(campaign('diwali-2026-12-24')).toBe('diwali-2026-12-24');
@@ -138,7 +138,7 @@ it('keeps a campaign that ends in a real date, as the server does', () => {
   expect(campaign('call-98765-43210')).toBeUndefined();
   const content = new URL('https://example.org/?utm_content=diwali-2026-12-24');
   expect(landing(content, '')).not.toHaveProperty('content');
-  fc.assert(fc.property(
+  await fc.assert(fc.property(
     fc.date({ min: new Date('2000-01-01'), max: new Date('2099-12-31'), noInvalidDate: true }),
     fc.stringMatching(/^[A-Za-z][A-Za-z_-]{0,20}$/),
     (day, name) => {

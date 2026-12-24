@@ -12,8 +12,8 @@ const load = createLoader(searchPageParams);
 // nuqs reads a literal "%2C" inside a list item as a comma, so leave "%" out.
 const text = fc.string({ minLength: 1 }).filter((value) => value.trim() !== "" && !value.includes("%"));
 
-it("opens a saved search with the exact filters it was saved with", () => {
-  fc.assert(
+it("opens a saved search with the exact filters it was saved with", async () => {
+  await fc.assert(
     fc.property(
       fc.record({
         q: fc.option(text, { nil: "" }),

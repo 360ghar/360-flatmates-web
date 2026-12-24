@@ -8,8 +8,8 @@ it("keeps a local number that itself starts with 91", () => {
   expect(normalizePhone("9123456789")).toBe("+919123456789");
 });
 
-it("gives the same number for every way of writing it", () => {
-  fc.assert(
+it("gives the same number for every way of writing it", async () => {
+  await fc.assert(
     fc.property(
       digits(10),
       fc.constantFrom("", "0", "91", "+91", "+91 ", "0091"),
@@ -22,8 +22,8 @@ it("gives the same number for every way of writing it", () => {
   );
 });
 
-it("never turns a number of the wrong length into a valid one", () => {
-  fc.assert(
+it("never turns a number of the wrong length into a valid one", async () => {
+  await fc.assert(
     fc.property(fc.integer({ min: 0, max: 9 }).chain(digits), (short) => {
       expect(normalizePhone(short)).not.toMatch(INDIAN_PHONE_RE);
     })
