@@ -88,6 +88,7 @@ export type FlatmatesProfileUpdateInput = z.infer<
   typeof _flatmatesProfileUpdateSchema
 >;
 
+/** The broadcast events this app handles. `useFlatmatesRealtime` subscribes to these. */
 export const flatmatesRealtimeEventSchema = z.enum([
   "new_match",
   "new_message",
@@ -101,7 +102,10 @@ export const flatmatesRealtimeConfigSchema = z.object({
   provider: z.literal("supabase"),
   channel: z.string().min(1),
   private: z.boolean(),
-  events: z.array(flatmatesRealtimeEventSchema)
+  // The server can add an event before the app knows it. Drop that name; do not fail the whole bootstrap.
+  events: z.array(z.string()).transform((events) =>
+    events.flatMap((event) => flatmatesRealtimeEventSchema.safeParse(event).data ?? [])
+  )
 });
 
 export const flatmatesBootstrapSchema = z.object({

@@ -1,19 +1,11 @@
-import { useEffect, useMemo } from "react";
+import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { FlatmatesRealtimeConfig } from "@/lib/api/types";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { flatmatesRealtimeEventSchema } from "@/lib/schemas/profile";
 import { uiStore } from "@/lib/stores/ui-store";
 
-export const FLATMATES_REALTIME_EVENTS = [
-  "new_match",
-  "new_message",
-  "conversation_updated",
-  "visit_updated",
-  "listing_status_changed",
-  "new_notification",
-] as const;
-
-type FlatmatesRealtimeEvent = (typeof FLATMATES_REALTIME_EVENTS)[number];
+type FlatmatesRealtimeEvent = FlatmatesRealtimeConfig["events"][number];
 
 interface UseFlatmatesRealtimeOptions {
   enabled: boolean;
@@ -27,17 +19,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function toPositiveNumber(value: unknown): number | null {
-  if (typeof value === "number" && Number.isFinite(value) && value > 0) {
-    return value;
-  }
-  if (typeof value === "string" && value.trim() !== "") {
-    const parsed = Number(value);
-    if (Number.isFinite(parsed) && parsed > 0) return parsed;
-  }
-  return null;
-}
-
 function toOptionalString(value: unknown): string | undefined {
   return typeof value === "string" && value.trim() !== "" ? value : undefined;
 }
@@ -46,14 +27,6 @@ function normalizeBroadcastData(payload: unknown): Record<string, unknown> {
   if (!isRecord(payload)) return {};
   const inner = isRecord(payload.payload) ? payload.payload : payload;
   return isRecord(inner.data) ? inner.data : inner;
-}
-
-function configuredEvents(events: readonly string[] | undefined): FlatmatesRealtimeEvent[] {
-  // ponytail: `undefined` (no config) → subscribe to all; an explicit `[]`
-  // is an opt-out and must be honored as "nothing", not widened to all.
-  if (events === undefined) return [...FLATMATES_REALTIME_EVENTS];
-  const allowed = new Set<string>(FLATMATES_REALTIME_EVENTS);
-  return events.filter((event): event is FlatmatesRealtimeEvent => allowed.has(event));
 }
 
 function trackChannelRemoval(channelName: string, removal: Promise<unknown> | unknown) {
@@ -75,7 +48,9 @@ export function useFlatmatesRealtime({
   realtime,
 }: UseFlatmatesRealtimeOptions): void {
   const queryClient = useQueryClient();
-  const events = useMemo(() => configuredEvents(realtime?.events), [realtime?.events]);
+  // `undefined` (no config) subscribes to all; an explicit `[]` is an opt-out
+  // and must be honored as "nothing", not widened to all.
+  const events = realtime?.events ?? flatmatesRealtimeEventSchema.options;
   const eventKey = events.join("|");
 
   useEffect(() => {
@@ -140,49 +115,22 @@ export function useFlatmatesRealtime({
           });
           break;
 
-        case "new_message": {
+        // Each key below also covers its details: ["conversations"] matches
+        // ["conversations", id, "messages"], so one call refetches the open chat once.
+        case "new_message":
+        case "conversation_updated":
           queryClient.invalidateQueries({ queryKey: ["conversations"] });
-          const conversationId = toPositiveNumber(data.conversation_id);
-          if (conversationId !== null) {
-            queryClient.invalidateQueries({ queryKey: ["conversations", conversationId] });
-            queryClient.invalidateQueries({
-              queryKey: ["conversations", conversationId, "messages"],
-            });
-          }
           break;
-        }
 
-        case "conversation_updated": {
-          queryClient.invalidateQueries({ queryKey: ["conversations"] });
-          const conversationId = toPositiveNumber(data.conversation_id);
-          if (conversationId !== null) {
-            queryClient.invalidateQueries({ queryKey: ["conversations", conversationId] });
-            queryClient.invalidateQueries({
-              queryKey: ["conversations", conversationId, "messages"],
-            });
-          }
-          break;
-        }
-
-        case "visit_updated": {
+        case "visit_updated":
           queryClient.invalidateQueries({ queryKey: ["visits"] });
-          const visitId = toPositiveNumber(data.visit_id);
-          if (visitId !== null) {
-            queryClient.invalidateQueries({ queryKey: ["visits", visitId] });
-          }
           break;
-        }
 
-        case "listing_status_changed": {
+        case "listing_status_changed":
           queryClient.invalidateQueries({ queryKey: ["properties"] });
           queryClient.invalidateQueries({ queryKey: ["search", "web"] });
           queryClient.invalidateQueries({ queryKey: ["map"] });
-          const propertyId = toPositiveNumber(data.property_id);
-          if (propertyId !== null) {
-            queryClient.invalidateQueries({ queryKey: ["properties", propertyId] });
-          }
           break;
-        }
 
         case "new_match":
           queryClient.invalidateQueries({ queryKey: ["swipes", "deck"] });

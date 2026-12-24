@@ -124,6 +124,7 @@ describe("useFlatmatesRealtime", () => {
 
   it("invalidates chat queries for new_message broadcasts", async () => {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    queryClient.setQueryData(["conversations", 42, "messages"], []);
     const invalidateSpy = vi.spyOn(queryClient, "invalidateQueries");
 
     renderHook(
@@ -147,11 +148,9 @@ describe("useFlatmatesRealtime", () => {
       });
     });
 
-    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ["conversations"] });
-    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ["conversations", 42] });
-    expect(invalidateSpy).toHaveBeenCalledWith({
-      queryKey: ["conversations", 42, "messages"],
-    });
+    // One prefix covers the list, the chat and its messages: each refetches once.
+    expect(invalidateSpy.mock.calls).toEqual([[{ queryKey: ["conversations"] }]]);
+    expect(queryClient.getQueryState(["conversations", 42, "messages"])?.isInvalidated).toBe(true);
   });
 
   it("invalidates domain queries for each backend broadcast event", async () => {
@@ -179,11 +178,9 @@ describe("useFlatmatesRealtime", () => {
     });
 
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ["notifications"] });
-    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ["conversations", 42] });
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ["conversations"] });
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ["visits"] });
-    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ["visits", 5] });
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ["properties"] });
-    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ["properties", 9] });
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ["matches"] });
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ["incoming-likes"] });
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ["outgoing-likes"] });
@@ -197,6 +194,7 @@ describe("useFlatmatesRealtime", () => {
 
   it("invalidates message cache for conversation_updated broadcasts", async () => {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    queryClient.setQueryData(["conversations", 42, "messages"], []);
     const invalidateSpy = vi.spyOn(queryClient, "invalidateQueries");
 
     renderHook(
@@ -217,11 +215,9 @@ describe("useFlatmatesRealtime", () => {
       });
     });
 
-    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ["conversations"] });
-    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ["conversations", 42] });
-    expect(invalidateSpy).toHaveBeenCalledWith({
-      queryKey: ["conversations", 42, "messages"],
-    });
+    // One prefix covers the list, the chat and its messages: each refetches once.
+    expect(invalidateSpy.mock.calls).toEqual([[{ queryKey: ["conversations"] }]]);
+    expect(queryClient.getQueryState(["conversations", 42, "messages"])?.isInvalidated).toBe(true);
   });
 
   it("catches up broad query namespaces after reconnecting", async () => {

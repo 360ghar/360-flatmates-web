@@ -1,6 +1,7 @@
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
-import { flatmatesBootstrapSchema, flatmatesRealtimeConfigSchema } from "../profile";
+import { flatmatesBootstrapSchema, flatmatesRealtimeConfigSchema, flatmatesRealtimeEventSchema } from "../profile";
 
 describe("flatmates realtime config schema", () => {
   it("accepts the Supabase Broadcast channel config", () => {
@@ -28,15 +29,20 @@ describe("flatmates realtime config schema", () => {
     ).toThrow();
   });
 
-  it("rejects legacy backend stream event names", () => {
-    expect(() =>
-      flatmatesRealtimeConfigSchema.parse({
-        provider: "supabase",
-        channel: "private-flatmates-user-1",
-        private: true,
-        events: ["message"]
+  // One unknown name used to fail the whole bootstrap answer, and with it the app.
+  it("drops event names it does not know and keeps the rest", async () => {
+    const known: string[] = flatmatesRealtimeEventSchema.options;
+    await fc.assert(
+      fc.property(fc.array(fc.oneof(fc.constantFrom(...known, "message"), fc.string())), (events) => {
+        const config = flatmatesRealtimeConfigSchema.parse({
+          provider: "supabase",
+          channel: "private-flatmates-user-1",
+          private: true,
+          events
+        });
+        expect(config.events).toEqual(events.filter((event) => known.includes(event)));
       })
-    ).toThrow();
+    );
   });
 
   it("requires bootstrap realtime config from the backend", () => {

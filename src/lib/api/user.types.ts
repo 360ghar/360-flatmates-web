@@ -16,13 +16,6 @@ export type PeerListingSummary = Schemas["PeerListingSummary"];
 export type PeerCursorPage = Schemas["CursorPage_FlatmatesPeer_"];
 
 export type FlatmatesRealtimeConfig = Schemas["FlatmatesRealtimeConfig"];
-export type FlatmatesRealtimeEventType =
-  | "new_match"
-  | "new_message"
-  | "conversation_updated"
-  | "visit_updated"
-  | "listing_status_changed"
-  | "new_notification";
 
 export type FlatmatesBootstrap = Schemas["FlatmatesBootstrap"];
 
