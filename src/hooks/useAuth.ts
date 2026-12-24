@@ -90,9 +90,6 @@ export function _resetAuthForTests() {
     session: null,
     loading: true,
     midAuthFlow: false,
-    authStage: "unknown",
-    authStageError: null,
-    missingProfileFields: [],
   });
 }
 
@@ -136,7 +133,6 @@ function initAuthSubscription() {
         } else if (refreshResult.error || !refreshResult.data.session) {
           currentSession = null;
           clearPlaywrightSession();
-          authStore.getState().resetAuthFlow();
         } else {
           currentSession = refreshResult.data.session;
         }
@@ -322,7 +318,6 @@ export function useAuth(): UseAuthReturn {
     }
     clearPlaywrightSession();
     const error = await signOutBrowserSession();
-    authStore.getState().resetAuthFlow();
     authStore.getState().setSession(null);
     // Only report local cleanup after both storage and SDK sign-out succeed.
     if (error) debug.warn("Auth", "Server sign-out failed; local session cleared", error);

@@ -14,6 +14,7 @@ import type {
 } from "@/lib/api/types";
 import type { QueryValue } from "@/lib/api/client";
 import { flatmatesProfileSchema } from "@/lib/schemas/profile";
+import { authStageOptions } from "@/hooks/queries/useAuthStage";
 
 export const myProfileOptions = queryOptions({
   queryKey: ["profile", "me"],
@@ -86,6 +87,9 @@ export function useUpdateProfile() {
       // The cache holds the parsed profile, like `myProfileOptions` returns.
       queryClient.setQueryData(["profile", "me"], flatmatesProfileSchema.parse(updated));
       queryClient.invalidateQueries({ queryKey: ["profile", "me"] });
+      // A save can complete the profile gate. Wait for the new stage, so the
+      // caller can navigate without GateGuard sending the user back.
+      return queryClient.invalidateQueries({ queryKey: authStageOptions.queryKey });
     }
   });
 }
@@ -102,6 +106,7 @@ export function useCreateProfile() {
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["profile", "me"] });
+      return queryClient.invalidateQueries({ queryKey: authStageOptions.queryKey });
     }
   });
 }

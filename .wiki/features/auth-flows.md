@@ -6,7 +6,7 @@ Active contributors: Saksham
 
 ## The single source of auth state
 
-Auth state lives in a Zustand vanilla store, not in component state. `src/lib/stores/auth-store.ts` exposes `authStore` with the user, session, loading flag, and the gate-related fields:
+Auth state lives in a Zustand vanilla store, not in component state. `src/lib/stores/auth-store.ts` exposes `authStore` with the user, session, loading flag, and the multi-step flow flag:
 
 | Field | Type | Purpose |
 | --- | --- | --- |
@@ -14,8 +14,6 @@ Auth state lives in a Zustand vanilla store, not in component state. `src/lib/st
 | `session` | `Session \| null` | Supabase session (carries the access token) |
 | `loading` | `boolean` | True while the initial `getSession()` is in flight |
 | `midAuthFlow` | `boolean` | True between OTP verify and the final set-password step (see below) |
-| `authStage` | `AuthStage` | Backend-computed gate stage: `active`, `profile_completion`, `app_onboarding` |
-| `missingProfileFields` | `string[]` | Profile fields still required when `authStage` is `profile_completion` |
 
 The store is a vanilla `createStore()` so it can be read from React-free code paths (realtime integration hooks, provider effects, tests). The `useAuth` hook (`src/hooks/useAuth.ts`) is the React-facing surface: it subscribes to `user`, `session`, and `loading` from the store and exposes the full action surface (sign-in methods, OTP verify, OAuth, add-phone, sign-out, `recordAuthSuccess`).
 
@@ -101,15 +99,16 @@ The full backend gate model is: `identifier_verification` then `password_setup` 
 
 ### How the gate is fetched and cached
 
-`ProviderInternals` in `src/app/providers.tsx` runs a `useEffect` keyed on `isAuthenticated`. When the user is authenticated and not in a mid-auth flow, it calls `getAuthState("flatmates")` and writes the result into `authStore` via `setAuthStage(data.stage, data.missing_fields)`. The fetch is non-fatal: on failure the stage stays at its default `"active"`, so the user proceeds rather than being blocked by a transient backend error.
+`useAuthStage` in `src/hooks/queries/useAuthStage.ts` is a TanStack Query hook that calls `getAuthState("flatmates")`. The guards, `AdaptiveLayout` and `ProviderInternals` all read it, and nothing copies the result. The query is off while `midAuthFlow` is true, and `ProviderInternals` drops the cached answer when such a flow starts, because the flow changes the stage. Saving or creating the profile refetches it before the caller navigates. If the request fails, the guards show a retry and sign-out screen.
 
-`GateGuard` in `src/app/guards.tsx` reads `authStage` and routes accordingly:
+`GateGuard` in `src/app/guards.tsx` reads the stage and routes accordingly:
 
-- `profile_completion` redirects to `/complete-profile`.
+- `password_setup` redirects to `/login?flow=set-password`.
+- `profile_completion` redirects to `/profile/edit`.
 - `app_onboarding` redirects to `/onboarding`.
 - `active` (and the unauthenticated or mid-auth cases) render the outlet.
 
-The guard skips enforcement when the user is already on a gate route (`/complete-profile`, `/onboarding`, `/add-phone`, or any `/onboarding/*` deep link) so the user is not bounced in a loop. The onboarding flow's final step advances `authStage` to `"active"` locally before navigating to `/home`, so the guard does not re-bounce the user while the backend state catches up. See [Profile and onboarding](profile-onboarding.md) for the full gate progression.
+The guard skips enforcement when the user is already on a gate route (`/complete-profile`, `/onboarding`, `/add-phone`, or any `/onboarding/*` deep link) so the user is not bounced in a loop. The final onboarding step saves the profile, which refetches the stage before the step navigates to `/home`. See [Profile and onboarding](profile-onboarding.md) for the full gate progression.
 
 ## The auth state machine
 
@@ -149,7 +148,7 @@ The API client does not long-lived-poll the Supabase session. Instead it relies 
 | --- | --- |
 | `AuthGuard` | Redirects unauthenticated users to `/login?redirect=...`; renders `<Outlet/>` otherwise |
 | `AuthRedirectGuard` | Redirects authenticated users away from `/login` and `/forgot-password` (to the `?redirect=` target or `/home`), but only when `midAuthFlow` is false |
-| `GateGuard` | Enforces the `profile_completion` and `app_onboarding` gates using `authStore.authStage`; skips enforcement during mid-auth flows and on gate routes |
+| `GateGuard` | Enforces the `profile_completion` and `app_onboarding` gates using `useAuthStage`; skips enforcement during mid-auth flows and on gate routes |
 | `AdminGuard` | Requires `user.app_metadata.role === "admin"`; otherwise bounces to `/home` |
 
 `AuthGuard` and `AuthRedirectGuard` are the pair that bracket the login experience: one protects app routes, the other stops an already-signed-in user from sitting on the login screen. `GateGuard` sits inside the authenticated area and is the consumer of the gate-state fetch described above. For the full route tree and which guard wraps which routes, see [Routing guards](../systems/routing-guards.md).
@@ -165,7 +164,8 @@ For the product spec of the login, OTP, OAuth, and add-phone flows, see [plans/u
 | `src/hooks/useAuth.ts` | The `useAuth` hook: bootstrap, sign-in methods, OTP verify, OAuth, add-phone, `recordAuthSuccess` |
 | `src/lib/api/auth.ts` | `checkIdentifierStatus`, `getAuthState`, `reportLastMethod`, `IdentifierStatus` and `AuthStage` types |
 | `src/lib/lastAuthMethod.ts` | Local last-method persistence with masked identifier hints |
-| `src/lib/stores/auth-store.ts` | Zustand auth store: user, session, loading, `midAuthFlow`, `authStage` |
+| `src/lib/stores/auth-store.ts` | Zustand auth store: user, session, loading, `midAuthFlow` |
+| `src/hooks/queries/useAuthStage.ts` | The backend gate stage, read by the guards |
 | `src/features/auth/pages/LoginPage.tsx` | Identifier check, password, OTP, mandatory set-password, Google, Apple |
 | `src/features/auth/pages/ForgotPasswordPage.tsx` | Three-step OTP reset flow (request, verify, new-password) |
 | `src/features/auth/pages/AuthCallbackPage.tsx` | OAuth code exchange, provider detection, add-phone routing |

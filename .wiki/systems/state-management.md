@@ -39,7 +39,7 @@ The one exception is auth: `authStore` does hold the Supabase `Session` and `Use
 
 | Store | File | Owns | Persisted |
 | --- | --- | --- | --- |
-| `authStore` | `src/lib/stores/auth-store.ts` | Supabase `user`/`session`, `loading`, login modal state, `pendingRedirect`, `midAuthFlow`, backend `authStage` + `missingProfileFields` | No |
+| `authStore` | `src/lib/stores/auth-store.ts` | Supabase `user`/`session`, `loading`, login modal state, `pendingRedirect`, `midAuthFlow` | No |
 | `uiStore` | `src/lib/stores/ui-store.ts` | `theme`, `palette`, sidebar state + width, active modal/drawer, realtime connection flags, `reducedMotion`, toast queue | Yes (theme, palette, sidebar, sidebarWidth, reducedMotion) |
 | `searchStore` | `src/lib/stores/search-store.ts` | `filters` (defaults in `DEFAULT_SEARCH_FILTERS`), `recentSearches`, `viewMode` (`grid`/`list`/`map`), active-filter counter | Yes (filters, recentSearches, viewMode) |
 | `mapStore` | `src/features/explore/store.ts` | Map `center`, `zoom`, `selectedPinId`, `bounds`, `MapFilters` | No |
@@ -70,7 +70,7 @@ For the broader architectural split between Zustand and TanStack Query, see [Arc
 
 | File | Role |
 | --- | --- |
-| `src/lib/stores/auth-store.ts` | Supabase session, login modal, `midAuthFlow`, backend gate stage |
+| `src/lib/stores/auth-store.ts` | Supabase session, login modal, `midAuthFlow` |
 | `src/lib/stores/ui-store.ts` | Theme, palette, sidebar, modals, drawers, realtime flags, toasts |
 | `src/lib/stores/search-store.ts` | Search filters, recent searches, view mode, active-filter counter |
 | `src/features/explore/store.ts` | Map viewport center/zoom/bounds, selected pin, map filters |

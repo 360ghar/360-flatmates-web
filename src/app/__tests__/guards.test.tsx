@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter, Routes, Route } from "react-router";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { User } from "@supabase/supabase-js";
 
 import { authStore } from "@/lib/stores/auth-store";
@@ -9,38 +10,41 @@ const mockUseAuth = vi.fn();
 vi.mock("@/hooks/useAuth", () => ({
   useAuth: () => mockUseAuth(),
 }));
+// The stage request never answers here; a test that needs a stage seeds the cache.
+vi.mock("@/lib/api/auth", () => ({ getAuthState: () => new Promise(() => {}) }));
 
 import { AuthRedirectGuard } from "@/app/guards";
+import { authStageOptions } from "@/hooks/queries/useAuthStage";
 
 const signedInUser = { id: "user-1" } as User;
 
+let queryClient: QueryClient;
+
 function renderLoginUnderGuard() {
   return render(
-    <MemoryRouter initialEntries={["/login"]}>
-      <Routes>
-        <Route element={<AuthRedirectGuard />}>
-          <Route path="/login" element={<div>login page</div>} />
-        </Route>
-        <Route path="/home" element={<div>home page</div>} />
-      </Routes>
-    </MemoryRouter>
+    <QueryClientProvider client={queryClient}>
+      <MemoryRouter initialEntries={["/login"]}>
+        <Routes>
+          <Route element={<AuthRedirectGuard />}>
+            <Route path="/login" element={<div>login page</div>} />
+          </Route>
+          <Route path="/home" element={<div>home page</div>} />
+        </Routes>
+      </MemoryRouter>
+    </QueryClientProvider>
   );
 }
 
 describe("AuthRedirectGuard", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    authStore.setState({
-      midAuthFlow: false,
-      authStage: "unknown",
-      authStageError: null,
-      missingProfileFields: [],
-    });
+    queryClient = new QueryClient();
+    authStore.setState({ midAuthFlow: false });
   });
 
   it("redirects a signed-in user off /login to /home", () => {
     mockUseAuth.mockReturnValue({ user: signedInUser, loading: false });
-    authStore.getState().setAuthStage("active");
+    queryClient.setQueryData(authStageOptions.queryKey, { stage: "active", missing_fields: [] });
 
     renderLoginUnderGuard();
 

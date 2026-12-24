@@ -380,7 +380,6 @@ export function useLoginPageForm() {
     try {
       await signOut();
     } catch {
-      authStore.getState().resetAuthFlow();
       authStore.getState().setSession(null);
     } finally {
       setSubmitting(false);

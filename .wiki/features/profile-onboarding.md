@@ -6,7 +6,7 @@ A signed-in user is not a usable user until they have chosen a mode, filled in t
 
 ## The gate progression
 
-After sign-in, `ProviderInternals` in `src/app/providers.tsx` fetches `GET /api/v1/users/me/auth-state?app=flatmates` and writes the `stage` into `authStore`. `GateGuard` in `src/app/guards.tsx` reads that stage and routes the user to the right screen. The progression is linear, and each step writes back to the profile before the next gate can advance.
+After sign-in, `useAuthStage` (`src/hooks/queries/useAuthStage.ts`) fetches `GET /api/v1/users/me/auth-state?app=flatmates`. `GateGuard` in `src/app/guards.tsx` reads its `stage` and routes the user to the right screen. The progression is linear, and each step writes back to the profile before the next gate can advance.
 
 | Stage | What it means | Where the user lands |
 | --- | --- | --- |
@@ -69,7 +69,7 @@ Both pages redirect to `/home` once `profile.onboarding_completed` is true. This
 - **lifestyle** and **smoking_guests** render the six compatibility dimensions as `Chip` selectors. These are the values that feed the compatibility engine (see [Compatibility matching](compatibility-matching/index.md)).
 - **budget_timeline** collects min and max budget plus a move-in timeline enum.
 
-On the last step (`preferences`), the "Complete Setup" button assembles a single payload from the draft (mode, basic info, location, profile image, lifestyle, budget and timeline, gender preference) plus `onboarding_completed: true`, then calls `updateProfile` (if a profile already exists) or `createProfile` (if it does not). On success it seeds the search filters from the draft (city, locality, budget range), clears the draft, advances `authStore.authStage` to `"active"` locally so `GateGuard` does not bounce the user back, and navigates to `/home`.
+On the last step (`preferences`), the "Complete Setup" button assembles a single payload from the draft (mode, basic info, location, profile image, lifestyle, budget and timeline, gender preference) plus `onboarding_completed: true`, then calls `updateProfile` (if a profile already exists) or `createProfile` (if it does not). On success it seeds the search filters from the draft (city, locality, budget range), clears the draft, waits for the refetched gate stage so `GateGuard` does not bounce the user back, and navigates to `/home`.
 
 ## Location page
 

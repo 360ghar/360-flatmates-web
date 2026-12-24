@@ -112,7 +112,7 @@ Callers can branch on `error instanceof ApiClientError && error.appError.type ==
 
 - `checkIdentifierStatus(identifier)` posts to the public `/auth/identifier-status` endpoint and returns whether the identifier exists, is verified, and whether the next step is `password` or `otp`. It powers the verified-vs-unverified login branch.
 - `reportLastMethod(method)` is a best-effort `POST /auth/last-method` that never throws, so a failing bookkeeping call cannot break a successful sign-in.
-- `getAuthState(app)` calls `GET /users/me/auth-state` to read the backend-computed gate stage (`identifier_verification`, `password_setup`, `profile_completion`, `app_onboarding`, `active`). The result feeds `authStore.authStage`, which the `GateGuard` reads to route users into profile completion or onboarding (see [Routing and guards](routing-guards.md)).
+- `getAuthState(app)` calls `GET /users/me/auth-state` to read the backend-computed gate stage (`identifier_verification`, `password_setup`, `profile_completion`, `app_onboarding`, `active`). `useAuthStage` caches the result, which the `GateGuard` reads to route users into profile completion or onboarding (see [Routing and guards](routing-guards.md)).
 
 `src/app/providers.tsx` also uses the same live Supabase session token to authorize Supabase Realtime before subscribing to the bootstrap-provided private Broadcast channel. REST requests and realtime therefore share the same session lifecycle without embedding tokens in backend stream URLs (see [Real-time](../features/real-time.md)).
 

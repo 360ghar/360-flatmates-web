@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Navigate, Outlet, useLocation, useNavigate, useSearchParams } from "react-router";
-import { useQueryClient } from "@tanstack/react-query";
-import { useStore } from "zustand";
 import { useAuth } from "@/hooks/useAuth";
-import { authStore } from "@/lib/stores/auth-store";
+import { useAuthStage } from "@/hooks/queries/useAuthStage";
+import { userMessage } from "@/lib/api/errors";
 import { PageSpinner } from "@/components/ui/Spinner";
 import { Button } from "@/components/ui/Button";
 import { resolveRedirect } from "@/lib/redirect";
@@ -78,18 +77,20 @@ export function AuthRedirectGuard() {
   const [searchParams] = useSearchParams();
   // OTP verification signs the user in mid-flow (before the mandatory
   // set-password / new-password step). Hold the redirect until the flow ends.
-  const midAuthFlow = useStore(authStore, (s) => s.midAuthFlow);
-  const authStage = useStore(authStore, (s) => s.authStage);
+  const { midAuthFlow, stage, error, retry } = useAuthStage();
 
   if (loading) {
     return <PageSpinner />;
   }
 
   if (user && !midAuthFlow && AUTH_ROUTES.has(location.pathname)) {
-    if (authStage === "unknown") {
+    if (error) {
+      return <AuthGateError error={error} onRetry={retry} />;
+    }
+    if (!stage) {
       return <PageSpinner />;
     }
-    if (authStage === "password_setup" && location.pathname === "/login") {
+    if (stage === "password_setup" && location.pathname === "/login") {
       return <Outlet />;
     }
     const target = resolveRedirect(searchParams.get("redirect"));
@@ -102,18 +103,14 @@ export function AuthRedirectGuard() {
 /**
  * Gate-state guard: enforces the PROFILE_COMPLETION and APP_ONBOARDING gates.
  *
- * After a user is authenticated, this guard fetches the backend-computed auth
- * stage (`GET /users/me/auth-state`) and redirects to the appropriate gate
- * screen if the stage is not yet `active`. The gate state is cached in the
- * authStore so it is not re-fetched on every navigation.
+ * After a user is authenticated, this guard reads the backend-computed auth
+ * stage (`GET /users/me/auth-state`, cached by `useAuthStage`) and redirects to
+ * the appropriate gate screen if the stage is not yet `active`.
  */
 export function GateGuard() {
   const { user, loading } = useAuth();
   const location = useLocation();
-  const queryClient = useQueryClient();
-  const authStage = useStore(authStore, (s) => s.authStage);
-  const authStageError = useStore(authStore, (s) => s.authStageError);
-  const midAuthFlow = useStore(authStore, (s) => s.midAuthFlow);
+  const { midAuthFlow, stage, error, retry } = useAuthStage();
 
   if (loading) {
     return <PageSpinner />;
@@ -126,23 +123,15 @@ export function GateGuard() {
     return <Outlet />;
   }
 
-  if (authStageError) {
-    return (
-      <AuthGateError
-        message={authStageError}
-        onRetry={() => {
-          authStore.getState().setAuthStageUnknown();
-          void queryClient.invalidateQueries({ queryKey: ["auth-state", "flatmates"] });
-        }}
-      />
-    );
+  if (error) {
+    return <AuthGateError error={error} onRetry={retry} />;
   }
 
-  if (authStage === "unknown") {
+  if (!stage) {
     return <PageSpinner />;
   }
 
-  if (authStage === "password_setup") {
+  if (stage === "password_setup") {
     const redirect = encodeURIComponent(location.pathname + location.search);
     return <Navigate to={`/login?flow=set-password&redirect=${redirect}`} replace />;
   }
@@ -156,11 +145,11 @@ export function GateGuard() {
     return <Outlet />;
   }
 
-  if (authStage === "profile_completion") {
+  if (stage === "profile_completion") {
     return <Navigate to="/profile/edit" replace />;
   }
 
-  if (authStage === "app_onboarding") {
+  if (stage === "app_onboarding") {
     return <Navigate to="/onboarding" replace />;
   }
 
@@ -168,10 +157,10 @@ export function GateGuard() {
 }
 
 function AuthGateError({
-  message,
+  error,
   onRetry,
 }: {
-  message: string;
+  error: unknown;
   onRetry: () => void;
 }) {
   const { signOut } = useAuth();
@@ -199,7 +188,7 @@ function AuthGateError({
       <section className="w-full max-w-md rounded-cut-md border border-line bg-surface p-6 text-center shadow-sm">
         <h1 className="text-h2">Could not verify your account</h1>
         <p className="mt-2 text-body-md text-ink-2">
-          {message || "Please check your connection and try again."}
+          {userMessage(error, "Could not verify your account status.")}
         </p>
         <Button className="mt-5" fullWidth onClick={onRetry}>
           Try again

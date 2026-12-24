@@ -35,7 +35,7 @@ The `midAuthFlow` exception is critical here. OTP verification signs the user in
 
 ### `GateGuard`
 
-Sits between `AuthGuard` and `AppLayout` and enforces the backend-computed gate stage. The stage is fetched once per authenticated session by `src/app/providers.tsx` via `getAuthState("flatmates")` and cached in `authStore.authStage` (defaulting to `"active"` so the guard does not fire until the first fetch completes). The recognized stages are `identifier_verification`, `password_setup`, `profile_completion`, `app_onboarding`, `active`.
+Sits between `AuthGuard` and `AppLayout` and enforces the backend-computed gate stage. The stage is a TanStack Query result, read by every guard through `useAuthStage` (`src/hooks/queries/useAuthStage.ts`). There is no second copy. The guard shows a spinner until the stage is known, and a retry screen when the request fails. The answer is dropped when a multi-step auth flow starts and refetched after a profile save. The recognized stages are `identifier_verification`, `password_setup`, `profile_completion`, `app_onboarding`, `active`.
 
 `GateGuard` skips enforcement when:
 
@@ -45,8 +45,8 @@ Sits between `AuthGuard` and `AppLayout` and enforces the backend-computed gate 
 
 Otherwise it redirects:
 
-- `authStage === "profile_completion"` to `/complete-profile`,
-- `authStage === "app_onboarding"` to `/onboarding`.
+- `stage === "profile_completion"` to `/profile/edit`,
+- `stage === "app_onboarding"` to `/onboarding`.
 
 See [Profile and onboarding](../features/profile-onboarding.md) for what those screens do.
 
@@ -83,7 +83,7 @@ Every page is loaded through `React.lazy(() => import(...).then((m) => ({ defaul
 ## Where guards connect to the rest of the system
 
 - The gate stage comes from the backend through `getAuthState` in `src/lib/api/auth.ts` (see [API client](api-client.md)).
-- `authStore` and its `midAuthFlow` / `authStage` fields live in `src/lib/stores/auth-store.ts` (see [State management](state-management.md)).
+- `authStore` and its `midAuthFlow` field live in `src/lib/stores/auth-store.ts` (see [State management](state-management.md)).
 - The auth pages that set `midAuthFlow` are documented in [Auth flows](../features/auth-flows.md).
 - The admin routes behind `AdminGuard` drive the moderation queue described in [Admin moderation](../features/admin-moderation.md).
 
@@ -98,6 +98,7 @@ Every page is loaded through `React.lazy(() => import(...).then((m) => ({ defaul
 | `src/app/layouts/AppLayout.tsx` | `AppShell` wrapper, reads profile for nav mode |
 | `src/app/layouts/AdminLayout.tsx` | Admin sidebar + responsive top bar |
 | `src/app/route-inventory.ts` | Canonical list of concrete URLs (consumed by route-contracts test) |
-| `src/lib/stores/auth-store.ts` | `midAuthFlow`, `authStage`, `missingProfileFields` |
+| `src/lib/stores/auth-store.ts` | `midAuthFlow` |
+| `src/hooks/queries/useAuthStage.ts` | The gate stage, its error and its retry |
 | `src/lib/api/auth.ts` | `getAuthState` (the backend gate stage fetch) |
-| `src/app/providers.tsx` | Triggers the gate-stage fetch on authentication |
+| `src/app/providers.tsx` | Resets the gate stage when a multi-step auth flow starts |

@@ -3,7 +3,6 @@ import { useNavigate } from "react-router";
 import { useStore } from "zustand";
 import { useMyProfile, useCreateProfile, useUpdateProfile } from "@/hooks/queries/useProfiles";
 import { onboardingStore, ONBOARDING_STEPS, type OnboardingStepKey } from "@/features/onboarding/store";
-import { authStore } from "@/lib/stores/auth-store";
 import { searchStore } from "@/lib/stores/search-store";
 import { uiStore } from "@/lib/stores/ui-store";
 import {
@@ -162,9 +161,6 @@ export function OnboardingStepContent({ stepKey }: OnboardingStepContentProps) {
           price_max: draft.budget_timeline?.budget_max,
         });
         onboardingStore.getState().clearDraft();
-        // Advance authStage before navigating so GateGuard does not bounce
-        // the user back to /onboarding.
-        authStore.getState().setAuthStage("active");
         navigate("/home");
       };
 

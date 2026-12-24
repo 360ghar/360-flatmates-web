@@ -1,0 +1,134 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { act, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter, Route, Routes, useNavigate } from "react-router";
+import type { Session } from "@supabase/supabase-js";
+
+import { authStore } from "@/lib/stores/auth-store";
+
+const { getAuthState, request } = vi.hoisted(() => ({ getAuthState: vi.fn(), request: vi.fn() }));
+
+vi.mock("@/hooks/useAuth", async () => {
+  const { useStore } = await import("zustand");
+  const { authStore: store } = await import("@/lib/stores/auth-store");
+  return {
+    useAuth: () => ({
+      user: useStore(store, (s) => s.user),
+      session: useStore(store, (s) => s.session),
+      loading: false,
+      signOut: vi.fn()
+    })
+  };
+});
+vi.mock("@/hooks/useFlatmatesRealtime", () => ({ useFlatmatesRealtime: vi.fn() }));
+vi.mock("@/lib/api/auth", async (original) => ({
+  ...(await original<typeof import("@/lib/api/auth")>()),
+  getAuthState
+}));
+vi.mock("@/lib/api", async (original) => {
+  const actual = await original<typeof import("@/lib/api")>();
+  return { ...actual, apiClient: { request } };
+});
+
+import { AuthRedirectGuard, GateGuard } from "@/app/guards";
+import { Providers } from "@/app/providers";
+import { useUpdateProfile } from "@/hooks/queries/useProfiles";
+
+const session = { access_token: "t", user: { id: "user-1" } } as unknown as Session;
+const stage = (name: string) => ({ stage: name, missing_fields: [] });
+
+function LoginStub() {
+  const navigate = useNavigate();
+  return <button onClick={() => navigate("/home")}>finish login</button>;
+}
+
+function EditStub() {
+  const navigate = useNavigate();
+  const save = useUpdateProfile();
+  return (
+    <button onClick={() => save.mutate({ full_name: "A" }, { onSuccess: () => navigate("/profile") })}>save</button>
+  );
+}
+
+function renderApp(entry: string) {
+  return render(
+    <MemoryRouter initialEntries={[entry]}>
+      <Providers>
+        <Routes>
+          <Route element={<AuthRedirectGuard />}>
+            <Route path="/login" element={<LoginStub />} />
+          </Route>
+          <Route element={<GateGuard />}>
+            <Route path="/home" element={<p>home page</p>} />
+            <Route path="/profile" element={<p>profile page</p>} />
+            <Route path="/profile/edit" element={<EditStub />} />
+          </Route>
+        </Routes>
+      </Providers>
+    </MemoryRouter>
+  );
+}
+
+/** What the auth pages do when their last step completes: navigate, then unmount and drop the hold. */
+async function finishLogin() {
+  await act(async () => screen.getByText("finish login").click());
+  await act(async () => authStore.getState().setMidAuthFlow(false));
+}
+
+describe("auth stage", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    Object.defineProperty(window, "matchMedia", {
+      writable: true,
+      value: () => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() })
+    });
+    request.mockResolvedValue({ id: 1, full_name: "A" });
+    authStore.getState().setSession(null);
+    authStore.getState().setSession(session);
+  });
+
+  it("lets the user in after a sign-in with a mid-flow step", async () => {
+    getAuthState.mockResolvedValue(stage("active"));
+    authStore.getState().setMidAuthFlow(true);
+    renderApp("/login");
+    await act(async () => {});
+
+    await finishLogin();
+
+    expect(await screen.findByText("home page")).toBeInTheDocument();
+  });
+
+  it("asks for the stage again once the password is set", async () => {
+    getAuthState.mockResolvedValue(stage("password_setup"));
+    renderApp("/login?flow=set-password");
+    const button = await screen.findByText("finish login");
+    await act(async () => authStore.getState().setMidAuthFlow(true));
+    expect(button).toBeInTheDocument();
+
+    getAuthState.mockResolvedValue(stage("active"));
+    await finishLogin();
+
+    expect(await screen.findByText("home page")).toBeInTheDocument();
+  });
+
+  it("leaves the profile gate after the missing fields are saved", async () => {
+    getAuthState.mockResolvedValue(stage("profile_completion"));
+    renderApp("/profile/edit");
+    const save = await screen.findByText("save");
+
+    getAuthState.mockResolvedValue(stage("active"));
+    await act(async () => save.click());
+
+    expect(await screen.findByText("profile page")).toBeInTheDocument();
+  });
+
+  it("offers a retry on /login when the stage request fails", async () => {
+    getAuthState.mockRejectedValue(new Error("down"));
+    renderApp("/login");
+
+    const retry = await screen.findByText("Try again", {}, { timeout: 4000 });
+    getAuthState.mockResolvedValue(stage("active"));
+    await act(async () => retry.click());
+
+    await waitFor(() => expect(screen.getByText("home page")).toBeInTheDocument());
+  });
+});

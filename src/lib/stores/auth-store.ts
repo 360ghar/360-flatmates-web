@@ -1,8 +1,5 @@
 import { createStore } from "zustand/vanilla";
 import type { Session, User } from "@supabase/supabase-js";
-import type { AuthStage } from "@/lib/api/core.types";
-
-export type ClientAuthStage = AuthStage | "unknown";
 
 export interface AuthStoreState {
   /** Supabase user object (null when signed out or still loading) */
@@ -19,21 +16,11 @@ export interface AuthStoreState {
    * AuthRedirectGuard would bounce the user to /home before the flow ends.
    */
   midAuthFlow: boolean;
-  /** Backend-computed auth gate stage, or unknown while it is being resolved. */
-  authStage: ClientAuthStage;
-  /** Error from the auth-stage fetch. Protected app routes fail closed on this. */
-  authStageError: string | null;
-  /** Profile fields still missing (when authStage === "profile_completion"). */
-  missingProfileFields: string[];
 
   /* ── Actions ── */
   setSession: (session: Session | null) => void;
   setLoading: (loading: boolean) => void;
   setMidAuthFlow: (midAuthFlow: boolean) => void;
-  setAuthStage: (stage: AuthStage, missingFields?: string[]) => void;
-  setAuthStageUnknown: () => void;
-  setAuthStageError: (error: string | null) => void;
-  resetAuthFlow: () => void;
 }
 
 export const authStore = createStore<AuthStoreState>()((set) => ({
@@ -42,67 +29,16 @@ export const authStore = createStore<AuthStoreState>()((set) => ({
   loading: true,
 
   midAuthFlow: false,
-  authStage: "unknown",
-  authStageError: null,
-  missingProfileFields: [],
 
   setSession: (session) =>
-    set((state) => {
-      if (!session) {
-        return {
-          session: null,
-          user: null,
-          midAuthFlow: false,
-          authStage: "unknown",
-          authStageError: null,
-          missingProfileFields: [],
-        };
-      }
-
-      const wasSignedOut = !state.user;
-      return {
-        session,
-        user: session.user,
-        ...(wasSignedOut
-          ? {
-              authStage: "unknown" as const,
-              authStageError: null,
-              missingProfileFields: [],
-            }
-          : {}),
-      };
-    }),
+    set(
+      session
+        ? { session, user: session.user }
+        : { session: null, user: null, midAuthFlow: false }
+    ),
 
   setLoading: (loading) => set((s) => (s.loading === loading ? s : { loading })),
 
   setMidAuthFlow: (midAuthFlow) =>
     set((s) => (s.midAuthFlow === midAuthFlow ? s : { midAuthFlow })),
-
-  setAuthStage: (stage, missingFields) =>
-    set({
-      authStage: stage,
-      authStageError: null,
-      missingProfileFields: missingFields ?? [],
-    }),
-
-  setAuthStageUnknown: () =>
-    set({
-      authStage: "unknown",
-      authStageError: null,
-      missingProfileFields: [],
-    }),
-
-  setAuthStageError: (error) =>
-    set({
-      authStageError: error,
-      authStage: "unknown",
-    }),
-
-  resetAuthFlow: () =>
-    set({
-      midAuthFlow: false,
-      authStage: "unknown",
-      authStageError: null,
-      missingProfileFields: [],
-    }),
 }));

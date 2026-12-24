@@ -1,4 +1,3 @@
-import { userMessage } from "@/lib/api/errors";
 import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from "@tanstack/react-query";
 import { NuqsAdapter } from "nuqs/adapters/react-router/v7";
 import { MotionConfig } from "framer-motion";
@@ -6,12 +5,11 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { useAuth } from "@/hooks/useAuth";
 import { useFlatmatesRealtime } from "@/hooks/useFlatmatesRealtime";
+import { authStageOptions, useAuthStage } from "@/hooks/queries/useAuthStage";
 import { bootstrapOptions } from "@/hooks/queries/useBootstrap";
 import { ApiClientError, setInactiveUserHandler, setRefreshTokenHandler } from "@/lib/api";
 import { queryRetryDelay, withinAutoRetryWait } from "@/lib/api/retry";
-import { getAuthState } from "@/lib/api/auth";
 import { recoverDeadSession, refreshAccessToken } from "@/lib/auth/refresh";
-import { authStore } from "@/lib/stores/auth-store";
 import { useStore } from "zustand";
 import { uiStore } from "@/lib/stores/ui-store";
 import type { ThemePreference } from "@/lib/stores/ui-store";
@@ -38,7 +36,7 @@ function ProviderInternals({
   const { session, loading } = useAuth();
 
   const isAuthenticated = !loading && !!session;
-  const authStage = useStore(authStore, (s) => s.authStage);
+  const { stage, midAuthFlow } = useAuthStage();
 
   const queryClient = useQueryClient();
   const wasAuthenticated = useRef(isAuthenticated);
@@ -48,7 +46,6 @@ function ProviderInternals({
       queryClient.clear();
       searchStore.getState().resetFilters();
       onboardingStore.getState().clearDraft();
-      authStore.getState().resetAuthFlow();
       chatStore.getState().reset();
       searchStore.getState().clearRecentSearches();
       // Per-user data kept in localStorage must not leak to the next user (W17).
@@ -72,12 +69,11 @@ function ProviderInternals({
     wasAuthenticated.current = isAuthenticated;
   }, [isAuthenticated, queryClient]);
 
-  // Fetch the backend-computed auth gate stage when the user is authenticated.
-  // Routed through TanStack Query so retries, dedup, and refetch-on-focus are
-  // handled by the cache. `useAuthStateQuery` re-checks `midAuthFlow` after the
-  // response resolves so a multi-step auth flow that started while the request
-  // was in flight is not stomped on.
-  useAuthStateQuery(isAuthenticated);
+  // A multi-step sign-in or password reset changes the stage. Drop the old
+  // answer when one starts, so the guards ask again when it ends.
+  useEffect(() => {
+    if (midAuthFlow) void queryClient.resetQueries({ queryKey: authStageOptions.queryKey });
+  }, [midAuthFlow, queryClient]);
 
   // Wire the API client's 401-recovery path to the shared refresh module.
   // This keeps concurrent 401 failures deduped onto one refreshSession() call
@@ -95,12 +91,12 @@ function ProviderInternals({
 
   const { data: realtimeConfig } = useQuery({
     ...bootstrapOptions,
-    enabled: isAuthenticated && authStage === "active",
+    enabled: isAuthenticated && stage === "active",
     select: (data) => data.realtime ?? null
   });
 
   useFlatmatesRealtime({
-    enabled: isAuthenticated && authStage === "active",
+    enabled: isAuthenticated && stage === "active",
     accessToken: session?.access_token ?? null,
     realtime: realtimeConfig ?? null
   });
@@ -144,43 +140,6 @@ function ProviderInternals({
   }, []);
 
   return children;
-}
-
-/**
- * Fetch the backend-computed auth gate stage while the user is authenticated.
- * The `midAuthFlow` post-resolve check (F10 fix #4) prevents the gate from
- * stomping on a multi-step auth flow that started after the request was
- * issued.
- */
-function useAuthStateQuery(isAuthenticated: boolean) {
-  const query = useQuery({
-    queryKey: ["auth-state", "flatmates"],
-    queryFn: ({ signal }) => getAuthState("flatmates", signal),
-    enabled: isAuthenticated,
-    staleTime: 5 * 60 * 1000,
-    refetchOnWindowFocus: false,
-    // One retry, but not behind a long `Retry-After`: the gate spinner would wait it out.
-    retry: (failureCount, error) => failureCount < 1 && withinAutoRetryWait(error)
-  });
-
-  useEffect(() => {
-    if (!isAuthenticated) return;
-    if (query.isPending || (query.isFetching && !query.data)) {
-      authStore.getState().setAuthStageUnknown();
-    }
-  }, [isAuthenticated, query.data, query.isFetching, query.isPending]);
-
-  useEffect(() => {
-    if (!query.data) return;
-    if (authStore.getState().midAuthFlow) return;
-    authStore.getState().setAuthStage(query.data.stage, query.data.missing_fields);
-  }, [query.data]);
-
-  useEffect(() => {
-    if (!isAuthenticated || !query.error) return;
-    const message = userMessage(query.error, "Could not verify your account status.");
-    authStore.getState().setAuthStageError(message);
-  }, [isAuthenticated, query.error]);
 }
 
 /** Hands toasts pushed through uiStore.pushToast to the Toaster. The store
