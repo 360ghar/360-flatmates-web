@@ -141,7 +141,12 @@ export const routes: RouteObject[] = [
           }
         ]
       },
-      { element: <AdminGuard />, children: [{ path: "admin", element: <AdminLayout />, children: [boundary(adminRoutes)] }] },
+      {
+        element: <AuthGuard />,
+        children: [
+          { element: <AdminGuard />, children: [{ path: "admin", element: <AdminLayout />, children: [boundary(adminRoutes)] }] }
+        ]
+      },
       // Last, so its "*" catch-all only takes what no other branch matched.
       { element: <PublicLayout />, children: [boundary(publicRoutes)] }
     ]

@@ -51,20 +51,11 @@ function AccessDeniedRedirect() {
   return <Navigate to="/home" replace />;
 }
 
+/** Sits inside AuthGuard, which waits for the session and sends a signed-out visitor to /login. */
 export function AdminGuard() {
-  const { user, loading } = useAuth();
-  const location = useLocation();
+  const { user } = useAuth();
 
-  if (loading) {
-    return <PageSpinner />;
-  }
-
-  if (!user) {
-    const redirectTo = `/login?redirect=${encodeURIComponent(location.pathname + location.search)}`;
-    return <Navigate to={redirectTo} replace />;
-  }
-
-  if (user.app_metadata?.role !== "admin") {
+  if (user?.app_metadata?.role !== "admin") {
     return <AccessDeniedRedirect />;
   }
 

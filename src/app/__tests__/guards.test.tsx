@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { MemoryRouter, Routes, Route } from "react-router";
+import { matchRoutes, MemoryRouter, Routes, Route } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { User } from "@supabase/supabase-js";
 
@@ -13,7 +13,8 @@ vi.mock("@/hooks/useAuth", () => ({
 // The stage request never answers here; a test that needs a stage seeds the cache.
 vi.mock("@/lib/api/auth", () => ({ getAuthState: () => new Promise(() => {}) }));
 
-import { AuthRedirectGuard } from "@/app/guards";
+import { AdminGuard, AuthGuard, AuthRedirectGuard } from "@/app/guards";
+import { routes } from "@/app/routes";
 import { authStageOptions } from "@/hooks/queries/useAuthStage";
 
 const signedInUser = { id: "user-1" } as User;
@@ -77,5 +78,37 @@ describe("AuthRedirectGuard", () => {
     renderLoginUnderGuard();
 
     expect(screen.getByText("login page")).toBeInTheDocument();
+  });
+});
+
+describe("AdminGuard", () => {
+  it.each([
+    ["a signed-out visitor", { user: null, loading: false }, "login page"],
+    ["a user", { user: signedInUser, loading: false }, "home page"],
+    ["an admin", { user: { ...signedInUser, app_metadata: { role: "admin" } }, loading: false }, "admin page"]
+  ])("sends %s to the right page", (_who, auth, page) => {
+    mockUseAuth.mockReturnValue(auth);
+    render(
+      <MemoryRouter initialEntries={["/admin"]}>
+        <Routes>
+          <Route element={<AuthGuard />}>
+            <Route element={<AdminGuard />}>
+              <Route path="/admin" element={<div>admin page</div>} />
+            </Route>
+          </Route>
+          <Route path="/login" element={<div>login page</div>} />
+          <Route path="/home" element={<div>home page</div>} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText(page)).toBeInTheDocument();
+  });
+
+  it("covers every admin route, inside AuthGuard", () => {
+    for (const path of ["/admin", "/admin/moderation/listings", "/admin/moderation/reports"]) {
+      const guards = matchRoutes(routes, path)?.map(({ route }) => (route.element as { type?: unknown } | undefined)?.type);
+      expect(guards?.filter((type) => type === AuthGuard || type === AdminGuard)).toEqual([AuthGuard, AdminGuard]);
+    }
   });
 });
