@@ -71,19 +71,17 @@ function toSearchPage(response: PropertyCursorPage): WebSearchResponse {
   };
 }
 
-/** `includeTotal` asks for the result count (an extra COUNT query): set it where the count is shown. */
-export function webSearchOptions(filters: SearchFilters, extra?: { includeTotal?: boolean }) {
-  const includeTotal = extra?.includeTotal === true;
+/** One page of rooms, without the result count (an extra COUNT query). Lists that show it use the infinite query. */
+export function webSearchOptions(filters: SearchFilters) {
   return queryOptions({
-    // A different key when the count is asked for: the same filters may be cached without it.
-    queryKey: includeTotal ? ["search", "web", filters, "total"] : ["search", "web", filters],
+    queryKey: ["search", "web", filters],
     queryFn: async ({ signal }) =>
       toSearchPage(
         await apiClient.request<PropertyCursorPage>({
           method: "GET",
           path: "/properties",
           signal,
-          query: { ...searchQuery(filters), limit: filters.limit, include_total: includeTotal ? true : undefined }
+          query: { ...searchQuery(filters), limit: filters.limit }
         })
       ),
     // Keep showing prior results while the next query loads so filter
@@ -96,8 +94,8 @@ export function webSearchOptions(filters: SearchFilters, extra?: { includeTotal?
   });
 }
 
-export function useWebSearch(filters: SearchFilters, extra?: { includeTotal?: boolean }) {
-  return useQuery(webSearchOptions(filters, extra));
+export function useWebSearch(filters: SearchFilters) {
+  return useQuery(webSearchOptions(filters));
 }
 
 export function infiniteWebSearchOptions(

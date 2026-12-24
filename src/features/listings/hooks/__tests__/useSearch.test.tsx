@@ -88,9 +88,6 @@ describe("useSearch hooks", () => {
       renderHook(() => useWebSearch({ q: "HSR" }), { wrapper });
       await waitFor(() => expect(mockRequest).toHaveBeenCalledTimes(1));
       expect(mockRequest.mock.calls[0][0].query).not.toHaveProperty("include_total", true);
-      renderHook(() => useWebSearch({ q: "HSR" }, { includeTotal: true }), { wrapper });
-      await waitFor(() => expect(mockRequest).toHaveBeenCalledTimes(2));
-      expect(mockRequest.mock.calls[1][0].query).toHaveProperty("include_total", true);
     });
 
     it("is disabled when all filters are empty", () => {

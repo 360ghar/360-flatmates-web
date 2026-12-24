@@ -6,13 +6,14 @@ import { SeoHelmet, SITE_URL, buildCollectionPageSchema } from "@/lib/seo";
 
 import { useCities } from "@/hooks/queries/useCatalogs";
 import { useAuth } from "@/hooks/useAuth";
-import { useWebSearch } from "@/features/listings/hooks/useSearch";
+import { useInfiniteWebSearch } from "@/features/listings/hooks/useSearch";
 import { propertyToListingCardProps } from "@/features/listings/lib/adapters";
 import type { SearchFilters } from "@/lib/api/types";
 import { discoverPageParams } from "@/features/listings/lib/search-params";
 import { uiStore } from "@/lib/stores/ui-store";
 import type { ListingCardData } from "@/features/listings/components/ListingCard";
 import { ListingGrid } from "@/features/listings/components/ListingGrid";
+import { LoadMoreRooms } from "@/features/listings/components/LoadMoreRooms";
 import { PaperMiniScene } from "@/components/paper/PaperScene";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
@@ -153,24 +154,23 @@ export function DiscoverPage() {
     [cities, params.city, params.filter, params.latitude, params.longitude]
   );
 
-  const {
-    data: searchResults,
-    isLoading: searchLoading,
-    error: searchError,
-    refetch,
-  } = useWebSearch(filters, { includeTotal: true });
+  const roomsQuery = useInfiniteWebSearch(filters);
+  const { data: searchResults, isLoading: searchLoading } = roomsQuery;
 
-  const listings: ListingCardData[] = useMemo(() => {
-    if (!searchResults?.results) return [];
-    return searchResults.results.filter(isActiveRoom).map(propertyToListingCardProps);
-  }, [searchResults]);
+  const listings: ListingCardData[] = useMemo(
+    () =>
+      (searchResults?.pages ?? []).flatMap((page) =>
+        page.results.filter(isActiveRoom).map(propertyToListingCardProps)
+      ),
+    [searchResults]
+  );
 
   const cityOptions: SelectOption[] = useMemo(
     () => (cities ?? []).map((c) => ({ value: String(c.id), label: c.name })),
     [cities]
   );
 
-  const totalResults = searchResults?.total ?? listings.length;
+  const totalResults = searchResults?.pages[0]?.total ?? listings.length;
   const hasActiveFilters = Boolean(filters.city) || (params.filter === "Nearby"
     ? filters.lat != null && filters.lng != null
     : Object.hasOwn(QUICK_FILTER_MAP, params.filter));
@@ -263,11 +263,12 @@ export function DiscoverPage() {
         <ListingGrid
           listings={listings}
           isLoading={searchLoading || citiesLoading}
-          error={searchError}
-          onRetry={() => refetch()}
+          error={roomsQuery.isFetchNextPageError ? undefined : roomsQuery.error}
+          onRetry={() => roomsQuery.refetch()}
           onClearFilters={hasActiveFilters ? handleClearFilters : undefined}
           emptyDescription={hasActiveFilters ? "Try a different city or fewer filters." : "No rooms are available right now. Check again soon, or list a spare room below."}
         />
+        <LoadMoreRooms query={roomsQuery} />
           <nav className="mt-6 flex flex-wrap gap-5 underline" aria-label="Room resources">
             <Link to="/list-a-room">List a room</Link>
             <Link to="/alerts">Search alerts</Link>

@@ -2,12 +2,13 @@ import { userMessage } from "@/lib/api/errors";
 import { useState, useMemo, useCallback, useEffect } from "react";
 import { useQueryStates } from "nuqs";
 
-import { useWebSearch } from "@/features/listings/hooks/useSearch";
+import { useInfiniteWebSearch } from "@/features/listings/hooks/useSearch";
 import { useSaveSearch } from "@/features/listings/hooks/useSaveSearch";
 import { searchPageParams } from "@/features/listings/lib/search-params";
 import { propertyToListingCardProps } from "@/features/listings/lib/adapters";
 import type { SearchFilters } from "@/lib/api/types";
 import { SearchResults } from "./SearchResults";
+import { LoadMoreRooms } from "./LoadMoreRooms";
 import { type FilterSection } from "./FilterPanel";
 import { type ListingCardData } from "./ListingCard";
 import { SearchResultsSkeleton } from "@/features/listings/components/SearchResultsSkeleton";
@@ -40,18 +41,13 @@ export default function SemanticSearchClient() {
     [debouncedQuery, selectedAmenities]
   );
 
-  const {
-    data: searchResults,
-    isLoading,
-    isError,
-    error,
-    refetch,
-  } = useWebSearch(filters, { includeTotal: true });
+  const roomsQuery = useInfiniteWebSearch(filters);
+  const { data: searchResults, isLoading, isError, error, refetch } = roomsQuery;
 
-  const listings: ListingCardData[] = useMemo(() => {
-    if (!searchResults?.results) return [];
-    return searchResults.results.map(propertyToListingCardProps);
-  }, [searchResults]);
+  const listings: ListingCardData[] = useMemo(
+    () => (searchResults?.pages ?? []).flatMap((page) => page.results.map(propertyToListingCardProps)),
+    [searchResults]
+  );
 
   const filterSections: FilterSection[] = useMemo(
     () => [
@@ -125,12 +121,13 @@ export default function SemanticSearchClient() {
           <SearchResults
             listings={listings}
             filters={filterSections}
-            resultCount={searchResults?.total ?? listings.length}
+            resultCount={searchResults?.pages[0]?.total ?? listings.length}
             searchValue={searchQuery}
             onSearchChange={setSearchQuery}
             onFilterToggle={handleFilterToggle}
             onClearFilters={handleClearFilters}
             onApplyFilters={() => refetch()}
+            loadMore={<LoadMoreRooms query={roomsQuery} />}
             onSaveSearch={() =>
               saveSearch({ q: searchQuery || undefined, semantic_search: true, amenities: filters.amenities })
             }
