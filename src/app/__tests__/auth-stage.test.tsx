@@ -4,6 +4,7 @@ import { MemoryRouter, Route, Routes, useNavigate } from "react-router";
 import type { Session } from "@supabase/supabase-js";
 
 import { authStore } from "@/lib/stores/auth-store";
+import { mapStore } from "@/features/explore/store";
 
 const { getAuthState, request } = vi.hoisted(() => ({ getAuthState: vi.fn(), request: vi.fn() }));
 
@@ -130,5 +131,19 @@ describe("auth stage", () => {
     await act(async () => retry.click());
 
     await waitFor(() => expect(screen.getByText("home page")).toBeInTheDocument());
+  });
+
+  it("forgets the map position on sign-out", async () => {
+    getAuthState.mockResolvedValue(stage("active"));
+    renderApp("/home");
+    await screen.findByText("home page");
+    act(() => {
+      mapStore.getState().setCenter({ lat: 18.52, lng: 73.85 });
+      mapStore.getState().markCenterSeeded();
+    });
+
+    await act(async () => authStore.getState().setSession(null));
+
+    expect(mapStore.getState()).toMatchObject(mapStore.getInitialState());
   });
 });

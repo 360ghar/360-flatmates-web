@@ -16,6 +16,7 @@ import type { ThemePreference } from "@/lib/stores/ui-store";
 import { searchStore } from "@/lib/stores/search-store";
 import { onboardingStore } from "@/features/onboarding/store";
 import { chatStore } from "@/features/chat/store";
+import { mapStore } from "@/features/explore/store";
 import { LISTING_DRAFT_STORAGE_KEY } from "@/lib/schemas/listing-builder";
 import {
   LEGACY_SAVED_SEARCHES_KEY,
@@ -47,6 +48,8 @@ function ProviderInternals({
       searchStore.getState().resetFilters();
       onboardingStore.getState().clearDraft();
       chatStore.getState().reset();
+      // The next user must not start on the last user's map position.
+      mapStore.setState(mapStore.getInitialState());
       searchStore.getState().clearRecentSearches();
       // Per-user data kept in localStorage must not leak to the next user (W17).
       for (const key of [
