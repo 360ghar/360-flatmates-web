@@ -39,7 +39,7 @@ Both inboxes stay current without polling. `useFlatmatesRealtime` (`src/hooks/us
 
 - `["swipes", "deck"]`, so the deck refilters and does not show a now-matched profile again.
 - `["matches"]`, so the new match appears in the matches inbox.
-- `["incoming-likes"]`, `["outgoing-likes"]`, and `["conversations"]`, so related inboxes and the chat list reconcile.
+- `["incoming-likes"]` and `["conversations"]`, so related inboxes and the chat list reconcile.
 
 This means the moment the backend records a mutual like, the matches list refetches and the new card slides in. The event itself carries no payload that the UI trusts for rendering; it is purely a cache-invalidation signal, and the query refetch supplies the authoritative data. See [Real-time](real-time.md) for the Broadcast lifecycle.
 

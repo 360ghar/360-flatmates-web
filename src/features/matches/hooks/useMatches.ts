@@ -13,7 +13,6 @@ import type {
   MatchCursorPage,
   MatchStatusOut,
   MatchSummary,
-  OutgoingLikeCursorPage
 } from "@/lib/api/types";
 
 export const MATCHES_STALE_TIME = 60_000;
@@ -38,7 +37,6 @@ export function useMatches() {
 }
 
 const INCOMING_LIKES_PAGE_SIZE = 20;
-const OUTGOING_LIKES_PAGE_SIZE = 20;
 
 export function incomingLikesInfiniteOptions() {
   return infiniteQueryOptions({
@@ -62,29 +60,6 @@ export function incomingLikesInfiniteOptions() {
 
 export function useIncomingLikesInfinite() {
   return useInfiniteQuery(incomingLikesInfiniteOptions());
-}
-
-/**
- * Infinite outgoing likes (profiles the current user has already liked or
- * super-liked). Returns a cursor-paginated list of like history entries.
- */
-export function outgoingLikesInfiniteOptions() {
-  return infiniteQueryOptions({
-    queryKey: ["outgoing-likes", "infinite"],
-    queryFn: async ({ pageParam, signal }) => {
-      const response = await apiClient.request<OutgoingLikeCursorPage>({
-        method: "GET",
-        path: "/flatmates/outgoing-likes",
-        query: { limit: OUTGOING_LIKES_PAGE_SIZE, cursor: pageParam },
-        signal
-      });
-      return response;
-    },
-    initialPageParam: undefined as string | undefined,
-    getNextPageParam: (lastPage) =>
-      lastPage.has_more ? lastPage.next_cursor ?? undefined : undefined,
-    staleTime: MATCHES_STALE_TIME
-  });
 }
 
 export function useUnmatchMutation() {

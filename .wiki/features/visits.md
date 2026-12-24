@@ -20,7 +20,7 @@ A visit also carries a `visit_context`, which is either `property_tour` or `flat
 
 ## The visits list and calendar
 
-`src/features/visits/pages/VisitsPage.tsx` is the landing page. It fetches all visits with `useVisits()` and offers three segmented-control tabs, Upcoming, Past, and Cancelled, that filter the same list client-side:
+`src/features/visits/pages/VisitsPage.tsx` is the landing page. It fetches all visits with `useInfiniteVisits()` and offers three segmented-control tabs, Upcoming, Past, and Cancelled, that filter the same list client-side:
 
 - **Upcoming** keeps `requested`, `confirmed`, and `reschedule_suggested` visits.
 - **Past** keeps `completed` visits.
@@ -83,7 +83,7 @@ This page summarizes the visit implementation. For the page-by-page spec of the 
 | `src/features/visits/pages/VisitsPage.tsx` | Visits list with Upcoming/Past/Cancelled tabs and list/calendar toggle |
 | `src/features/visits/pages/VisitDetailPage.tsx` | Single visit view, confirm/reschedule/cancel/feedback flows |
 | `src/features/visits/components/VisitCard.tsx` | Shared visit row with status-conditional action buttons |
-| `src/features/visits/hooks/useVisits.ts` | `useVisits`, `useVisit`, `useCreateVisit`, `useUpdateVisit`, `useCancelVisit` |
+| `src/features/visits/hooks/useVisits.ts` | `useInfiniteVisits`, `useVisit`, `useCreateVisit`, `useUpdateVisit`, `useCancelVisit` |
 | `src/lib/api/visit.types.ts` | `Visit`, `VisitCreate`, `VisitUpdate`, `VisitCancel`, `VisitFilters` types |
 | `src/lib/schemas/visit.ts` | Zod schemas, flatmate-meet requires conversation and counterparty |
 | `src/lib/data/domain.ts` | `VISIT_STATUS_VALUES`, `VISIT_CONTEXT_VALUES`, `INTEREST_LEVEL_VALUES` enums |

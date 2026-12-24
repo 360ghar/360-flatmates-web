@@ -193,7 +193,7 @@ const expectedScopes: Record<string, string[]> = {
   useVisits: ["visits"],
   useNotifications: ["notifications"],
   useDashboard: ["dashboard"],
-  useMatches: ["matches", "incoming-likes", "outgoing-likes"],
+  useMatches: ["matches", "incoming-likes"],
   useMapView: ["map"],
 };
 

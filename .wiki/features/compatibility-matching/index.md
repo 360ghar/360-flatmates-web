@@ -69,7 +69,7 @@ Color is never the only signal. Every score is paired with its numeric value, an
 
 ## Ranking peers
 
-The `/flatmates/profiles` endpoint now returns `match_percentage` and `top_matches` on each `FlatmatesPeer`, computed by the backend engine in `app/services/flatmates/compatibility.py`. The swipe deck and profile grids read these fields directly to render the compatibility ring and top-match chips. `rankPeersByCompatibility(user, peers)` in `src/lib/compatibility/engine.ts` remains available as a client-side fallback but is not currently used in the main UI.
+The `/flatmates/profiles` endpoint now returns `match_percentage` and `top_matches` on each `FlatmatesPeer`, computed by the backend engine in `app/services/flatmates/compatibility.py`. The swipe deck and profile grids read these fields directly to render the compatibility ring and top-match chips.
 
 ## Visualizing the score
 
@@ -104,7 +104,7 @@ This page summarizes the engine. For the product rationale behind the six dimens
 
 | File | Purpose |
 | --- | --- |
-| `src/lib/compatibility/engine.ts` | `calculateCompatibility`, `rankPeersByCompatibility`, `getCompatibilityColor` |
+| `src/lib/compatibility/engine.ts` | `calculateCompatibility`, `getCompatibilityColor` |
 | `src/lib/compatibility/dimensions.ts` | Per-dimension scorers, `COMPATIBILITY_WEIGHTS`, `COMPATIBILITY_MATCH_THRESHOLD` |
 | `src/lib/compatibility/types.ts` | `CompatibilityProfile`, `CompatibilityResult`, `DimensionScorer` types |
 | `src/lib/data/domain.ts` | `LIFESTYLE_DIMENSIONS`, enum values, option labels |

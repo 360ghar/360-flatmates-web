@@ -183,7 +183,6 @@ describe("useFlatmatesRealtime", () => {
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ["properties"] });
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ["matches"] });
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ["incoming-likes"] });
-    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ["outgoing-likes"] });
     expect(uiStore.getState().toasts).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ type: "info", title: "New notification" }),
@@ -259,7 +258,6 @@ describe("useFlatmatesRealtime", () => {
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ["map"] });
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ["matches"] });
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ["incoming-likes"] });
-    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ["outgoing-likes"] });
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ["swipes", "deck"] });
   });
 

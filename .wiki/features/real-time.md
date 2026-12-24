@@ -25,7 +25,7 @@ The backend Broadcast event set is intentionally small:
 
 | Event type | Invalidates | Used by |
 | --- | --- | --- |
-| `new_match` | `["swipes", "deck"]`, `["matches"]`, `["incoming-likes"]`, `["outgoing-likes"]`, `["conversations"]` | Likes, matches, chat list |
+| `new_match` | `["swipes", "deck"]`, `["matches"]`, `["incoming-likes"]`, `["conversations"]` | Likes, matches, chat list |
 | `new_message` | `["conversations"]`, plus `["conversations", id]` and `["conversations", id, "messages"]` when `conversation_id` is present | [Messaging](messaging.md) |
 | `conversation_updated` | `["conversations"]`, plus `["conversations", id]` when present | [Messaging](messaging.md) |
 | `visit_updated` | `["visits"]`, plus `["visits", id]` when present | [Visits](visits.md) |

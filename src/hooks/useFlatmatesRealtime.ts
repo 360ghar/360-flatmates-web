@@ -91,7 +91,6 @@ export function useFlatmatesRealtime({
       queryClient.invalidateQueries({ queryKey: ["map"] });
       queryClient.invalidateQueries({ queryKey: ["matches"] });
       queryClient.invalidateQueries({ queryKey: ["incoming-likes"] });
-      queryClient.invalidateQueries({ queryKey: ["outgoing-likes"] });
       queryClient.invalidateQueries({ queryKey: ["swipes", "deck"] });
     }
 
@@ -136,7 +135,6 @@ export function useFlatmatesRealtime({
           queryClient.invalidateQueries({ queryKey: ["swipes", "deck"] });
           queryClient.invalidateQueries({ queryKey: ["matches"] });
           queryClient.invalidateQueries({ queryKey: ["incoming-likes"] });
-          queryClient.invalidateQueries({ queryKey: ["outgoing-likes"] });
           queryClient.invalidateQueries({ queryKey: ["conversations"] });
           uiStore.getState().pushToast({
             type: "success",
