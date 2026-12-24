@@ -33,7 +33,6 @@ const eslintConfig = tseslint.config(
       "node_modules/**",
       ".next/**",
       ".agents/**",
-      ".claude/**",
       ".factory/**",
       "playwright-report/**",
       "test-results/**",
