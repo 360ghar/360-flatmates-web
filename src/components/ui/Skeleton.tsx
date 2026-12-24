@@ -13,8 +13,6 @@ export type SkeletonVariant =
 export interface SkeletonProps extends HTMLAttributes<HTMLDivElement> {
   variant?: SkeletonVariant;
   count?: number;
-  /** For "listingCard": match ListingCard layout prop */
-  layout?: "vertical" | "horizontal";
   /** For "form": number of field rows */
   fields?: number;
 }
@@ -44,26 +42,11 @@ function BlockSkeleton({ className }: { className?: string }) {
   );
 }
 
-export function ListingCardSkeleton({ layout = "vertical" }: { layout?: "vertical" | "horizontal" }) {
-  const isHorizontal = layout === "horizontal";
-
+export function ListingCardSkeleton() {
   return (
-    <div
-      className={cn(
-        "overflow-hidden rounded-hand bg-surface shadow-sm",
-        isHorizontal ? "grid gap-0 lg:grid-cols-[200px_minmax(0,1fr)]" : "flex flex-col"
-      )}
-    >
-      <div
-        className={cn(
-          "bg-surface-soft",
-          isHorizontal
-            ? "aspect-[4/3] lg:aspect-auto lg:min-h-[160px]"
-            : "aspect-[20/19] w-full",
-          shimmer
-        )}
-      />
-      <div className={cn("flex min-w-0 flex-1 flex-col gap-2 bg-surface", isHorizontal ? "p-3.5" : "p-3.5 pt-3")}>
+    <div className="flex flex-col overflow-hidden rounded-hand bg-surface shadow-sm">
+      <div className={cn("aspect-[20/19] w-full bg-surface-soft", shimmer)} />
+      <div className="flex min-w-0 flex-1 flex-col gap-2 bg-surface p-3.5 pt-3">
         <div className={cn("h-4 w-1/4 rounded-sm", shimmer)} />
         <div className={cn("h-4 w-4/5 rounded-sm", shimmer)} />
         <div className="flex items-center gap-1">
@@ -207,16 +190,8 @@ function ModerationRowSkeleton() {
 export function SkeletonRoot({
   className,
   children,
-  announce = true,
   ...props
-}: HTMLAttributes<HTMLDivElement> & { children: ReactNode; announce?: boolean }) {
-  if (!announce) {
-    return (
-      <div aria-hidden="true" className={className} {...props}>
-        {children}
-      </div>
-    );
-  }
+}: HTMLAttributes<HTMLDivElement> & { children: ReactNode }) {
   // Spread props first so a11y loading contract cannot be overridden accidentally.
   return (
     <div className={className} {...props} {...rootA11y}>
@@ -232,7 +207,6 @@ export function Skeleton({
   variant = "block",
   count = 1,
   className,
-  layout = "vertical",
   fields = 4,
   ...props
 }: SkeletonProps) {
@@ -288,7 +262,7 @@ export function Skeleton({
       {items.map((item) => {
         switch (variant) {
           case "listingCard":
-            return <ListingCardSkeleton key={item} layout={layout} />;
+            return <ListingCardSkeleton key={item} />;
           case "searchBar":
             return <SearchBarSkeleton key={item} />;
           case "moderationRow":

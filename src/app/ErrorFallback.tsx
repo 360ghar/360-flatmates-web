@@ -6,17 +6,13 @@ import { debug } from "@/lib/debug";
 
 interface ErrorFallbackProps {
   error: Error & { digest?: string };
-  componentStack?: string;
   reset: () => void;
 }
 
-export function ErrorFallback({ error, componentStack, reset }: ErrorFallbackProps) {
+export function ErrorFallback({ error, reset }: ErrorFallbackProps) {
   // Log on mount so the error is always visible in the console
   useEffect(() => {
     debug.dumpError("ErrorFallback", "Page crashed", error);
-    if (componentStack) {
-      debug.error("ErrorFallback", "Component stack:", componentStack);
-    }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only on mount
   }, []);
 
@@ -50,14 +46,6 @@ export function ErrorFallback({ error, componentStack, reset }: ErrorFallbackPro
                   <code className="block mt-2 whitespace-pre-wrap text-caption">
                     {error.stack}
                   </code>
-                )}
-                {componentStack && (
-                  <>
-                    <strong className="block mt-3">Component Stack:</strong>
-                    <code className="block mt-1 whitespace-pre-wrap text-caption">
-                      {componentStack}
-                    </code>
-                  </>
                 )}
               </pre>
             </details>

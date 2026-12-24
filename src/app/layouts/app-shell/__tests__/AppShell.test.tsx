@@ -3,6 +3,11 @@ import userEvent from "@testing-library/user-event";
 import { render } from "@/test-utils";
 import { AppShell, type ShellUser } from "@/app/layouts/app-shell/AppShell";
 
+const unread = vi.hoisted(() => ({ count: 0 }));
+vi.mock("@/features/notifications/hooks/useNotifications", () => ({
+  useUnreadNotificationCount: () => ({ data: unread.count }),
+}));
+
 const mockUser: ShellUser = {
   name: "Test User",
   avatarUrl: null,
@@ -90,8 +95,9 @@ it("does not highlight inactive nav items", () => {
 });
 
 it("renders notification bell", () => {
+  unread.count = 3;
   render(
-    <AppShell mode="co_hunter" notificationCount={3} user={mockUser}>
+    <AppShell mode="co_hunter" user={mockUser}>
       <p>Content</p>
     </AppShell>,
   );
@@ -108,21 +114,10 @@ it("renders without user", () => {
   expect(screen.getByText("Content")).toBeInTheDocument();
 });
 
-it("renders custom nav items", () => {
-  const customItems = [
-    { label: "Custom", href: "/custom", icon: () => null, showFor: ["co_hunter" as const] },
-  ];
-  render(
-    <AppShell mode="co_hunter" navItems={customItems} user={mockUser}>
-      <p>Content</p>
-    </AppShell>,
-  );
-  expect(sidebarNav().getByText("Custom")).toBeInTheDocument();
-});
-
 it("renders notification link with count zero hidden", () => {
+  unread.count = 0;
   render(
-    <AppShell mode="co_hunter" notificationCount={0} user={mockUser}>
+    <AppShell mode="co_hunter" user={mockUser}>
       <p>Content</p>
     </AppShell>,
   );

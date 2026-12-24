@@ -128,7 +128,6 @@ export function PeopleGrid<T>({
                   >
                     <ProfileGridCard
                       profile={profile}
-                      density="compact"
                       ctaLabel={ctaLabel}
                       onOpen={(id) => navigate(`/profile/${id}`)}
                       onMatch={onCta ? () => onCta(item) : undefined}

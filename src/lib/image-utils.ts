@@ -99,13 +99,11 @@ export function convertUploadImageToDataUrl(file: File): Promise<string> {
  */
 export function optimizeImageUrl(
   url: string | null | undefined,
-  options?: { width?: number; quality?: number; format?: "webp" | "avif" }
+  options?: { width?: number }
 ): string | null | undefined {
   if (!url) return url;
 
   const width = options?.width;
-  const quality = options?.quality ?? 80;
-  const format = options?.format ?? "webp";
 
   try {
     if (url.includes("images.unsplash.com")) {
@@ -114,8 +112,8 @@ export function optimizeImageUrl(
       if (width) {
         parsedUrl.searchParams.set("w", width.toString());
       }
-      parsedUrl.searchParams.set("fm", format);
-      parsedUrl.searchParams.set("q", quality.toString());
+      parsedUrl.searchParams.set("fm", "webp");
+      parsedUrl.searchParams.set("q", "80");
 
       if (!parsedUrl.searchParams.has("fit")) {
         parsedUrl.searchParams.set("fit", "crop");

@@ -1,4 +1,4 @@
-import type { ImgHTMLAttributes, ReactNode } from "react";
+import type { ImgHTMLAttributes } from "react";
 import { useState } from "react";
 import { paperArt } from "@/components/paper/art";
 
@@ -17,21 +17,15 @@ export interface NetworkImageProps extends Omit<ImgHTMLAttributes<HTMLImageEleme
   src?: string | null;
   alt: string;
   wrapperClassName?: string;
-  fallback?: ReactNode;
   width?: number;
-  quality?: number;
-  format?: "webp" | "avif";
 }
 
 function NetworkImageInner({
   src,
   alt,
   wrapperClassName,
-  fallback,
   className,
   width,
-  quality: _quality,
-  format: _format,
   ...props
 }: Omit<NetworkImageProps, "src"> & { src: string }) {
   const [failed, setFailed] = useState(false);
@@ -46,7 +40,7 @@ function NetworkImageInner({
           wrapperClassName ?? "h-full w-full"
         )}
       >
-        {fallback ?? <MissingPhoto />}
+        <MissingPhoto />
       </div>
     );
   }
@@ -71,14 +65,11 @@ export function NetworkImage({
   src,
   alt,
   wrapperClassName,
-  fallback,
   className,
   width,
-  quality,
-  format,
   ...props
 }: NetworkImageProps) {
-  const optimizedSrc = optimizeImageUrl(src, { width, quality, format });
+  const optimizedSrc = optimizeImageUrl(src, { width });
 
   if (!optimizedSrc) {
     return (
@@ -90,7 +81,7 @@ export function NetworkImage({
           wrapperClassName ?? "h-full w-full"
         )}
       >
-        {fallback ?? <MissingPhoto />}
+        <MissingPhoto />
       </div>
     );
   }
@@ -103,11 +94,8 @@ export function NetworkImage({
       src={optimizedSrc}
       alt={alt}
       wrapperClassName={wrapperClassName}
-      fallback={fallback}
       className={className}
       width={width}
-      quality={quality}
-      format={format}
       {...props}
     />
   );

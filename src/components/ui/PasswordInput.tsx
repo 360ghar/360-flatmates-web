@@ -3,18 +3,15 @@ import { Eye, EyeOff } from "lucide-react";
 import { Input, type InputProps } from "./Input";
 import { focusRing } from "./component-utils";
 
-export interface PasswordInputProps extends Omit<InputProps, "type"> {
-  showToggle?: boolean;
-}
+export type PasswordInputProps = Omit<InputProps, "type" | "trailingIcon">;
 
 export function PasswordInput({
-  showToggle = true,
   className,
   ...props
 }: PasswordInputProps) {
   const [visible, setVisible] = useState(false);
 
-  const toggleButton = showToggle ? (
+  const toggleButton = (
     <button
       type="button"
       tabIndex={-1}
@@ -28,7 +25,7 @@ export function PasswordInput({
         <Eye aria-hidden="true" className="h-4 w-4" />
       )}
     </button>
-  ) : undefined;
+  );
 
   return (
     <Input

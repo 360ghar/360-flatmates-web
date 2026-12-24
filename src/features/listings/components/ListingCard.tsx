@@ -31,7 +31,6 @@ export interface ListingCardData {
 export interface ListingCardProps extends Omit<HTMLAttributes<HTMLElement>, "title"> {
   listing: ListingCardData;
   ctaLabel?: string;
-  onContact?: (listingId: string) => void;
   onOpen?: (listingId: string) => void;
   layout?: "vertical" | "horizontal";
 }
@@ -44,7 +43,6 @@ export interface ListingCardProps extends Omit<HTMLAttributes<HTMLElement>, "tit
 export function ListingCard({
   listing,
   ctaLabel = "Contact",
-  onContact,
   onOpen,
   layout = "vertical",
   className,
@@ -134,12 +132,12 @@ export function ListingCard({
           ) : (
             <span />
           )}
-          {onContact || onOpen ? (
+          {onOpen ? (
             <Button
               size="compact"
               variant="secondary"
               className="relative z-[1]"
-              onClick={() => (onContact ? onContact(listing.id) : onOpen?.(listing.id))}
+              onClick={() => onOpen(listing.id)}
             >
               {ctaLabel}
             </Button>

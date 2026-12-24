@@ -5,11 +5,11 @@ import { cn } from "@/components/ui/component-utils";
 import { SIDEBAR_WIDTH_COLLAPSED, SIDEBAR_WIDTH_DEFAULT } from "@/lib/stores/ui-store";
 import { useUnreadNotificationCount } from "@/features/notifications/hooks/useNotifications";
 import { MobileTabBar } from "./MobileTabBar";
-import { NAV_ITEMS, type NavItemConfig, type ShellUser } from "./nav-config";
+import { NAV_ITEMS, type ShellUser } from "./nav-config";
 import { Sidebar } from "./Sidebar";
 import { TopBar } from "./TopBar";
 
-export type { NavItemConfig, ShellUser };
+export type { ShellUser };
 
 export interface AppShellProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode;
@@ -24,10 +24,7 @@ export interface AppShellProps extends HTMLAttributes<HTMLDivElement> {
   onCollapsedChange?: (collapsed: boolean) => void;
   sidebarWidth?: number;
   onSidebarWidthChange?: (width: number) => void;
-  /** Overrides the unread notification count read from the query cache. */
-  notificationCount?: number;
   unreadMessageCount?: number;
-  navItems?: NavItemConfig[];
 }
 
 /**
@@ -45,23 +42,21 @@ export function AppShell({
   onCollapsedChange,
   sidebarWidth = SIDEBAR_WIDTH_DEFAULT,
   onSidebarWidthChange,
-  notificationCount,
   unreadMessageCount = 0,
-  navItems = NAV_ITEMS,
   className,
   style,
   ...props
 }: AppShellProps) {
   // The badge is the server's `unread_count`. A page of the list cannot give it.
   const { data: serverUnreadTotal } = useUnreadNotificationCount();
-  const unreadNotifications = notificationCount ?? serverUnreadTotal ?? 0;
+  const unreadNotifications = serverUnreadTotal ?? 0;
 
   const items = useMemo(
     () =>
-      navItems
+      NAV_ITEMS
         .filter((item) => item.showFor.includes(mode))
         .map((item) => (item.href === "/chats" && unreadMessageCount > 0 ? { ...item, badge: unreadMessageCount } : item)),
-    [navItems, mode, unreadMessageCount]
+    [mode, unreadMessageCount]
   );
 
   return (

@@ -31,7 +31,6 @@ export interface NotificationCardData {
 
 export interface NotificationCardProps extends HTMLAttributes<HTMLElement> {
   notification: NotificationCardData;
-  icon?: ReactNode;
   interactive?: boolean;
   /**
    * Audit F6 #9: per-type action button. The action wire (accept/decline,
@@ -55,7 +54,6 @@ const notificationConfig: Record<NotificationType, { tone: Tone; icon: ReactNode
 
 export function NotificationCard({
   notification,
-  icon,
   interactive = false,
   actionLabel,
   onAction,
@@ -84,7 +82,7 @@ export function NotificationCard({
       <div className="flex gap-3">
         {/* Bare mark in its tone; no tile behind it. */}
         <span aria-hidden="true" className={cn("mt-0.5 shrink-0 [&_svg]:h-5 [&_svg]:w-5", classes.text)}>
-          {icon ?? config.icon}
+          {config.icon}
         </span>
         <div className="min-w-0 flex-1">
           <h3 className={cn("line-clamp-1 text-body-md text-ink", notification.unread ? "font-semibold" : "font-normal")}>{notification.title}</h3>

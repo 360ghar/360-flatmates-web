@@ -1,5 +1,4 @@
-import type { HTMLAttributes, ReactNode } from "react";
-import { ArrowDownRight, ArrowUpRight } from "lucide-react";
+import type { HTMLAttributes } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -10,7 +9,6 @@ import { LISTING_STATUS_LABEL, type ListingModerationStatus } from "@/lib/data";
 export interface DashboardMetric {
   label: string;
   value: string;
-  trend?: "up" | "down" | "flat";
   helper?: string;
 }
 
@@ -20,19 +18,12 @@ export interface ListingPerformanceRow {
   views: number;
   likes: number;
   conversations: number;
-  /** Per-listing visit count, when the API provides it. */
-  visits?: number;
   status: ListingModerationStatus;
 }
 
 export interface DashboardPanelProps extends HTMLAttributes<HTMLElement> {
   metrics: DashboardMetric[];
   rows: ListingPerformanceRow[];
-  /** Optional chart node. When omitted, no chart placeholder is rendered. */
-  // TODO: F5 — there is no chart library in the project yet; the chart slot
-  // is wired but intentionally empty. Picking + wiring a library is a larger
-  // pass and needs a design call.
-  chart?: ReactNode;
   onViewAnalytics?: (listingId: string) => void;
   onEdit?: (listingId: string) => void;
 }
@@ -47,36 +38,22 @@ const statusTone: Record<ListingModerationStatus, "success" | "neutral" | "warni
 export function DashboardPanel({
   metrics,
   rows,
-  chart,
   onViewAnalytics,
   onEdit,
   className,
   ...props
 }: DashboardPanelProps) {
-  const showVisits = rows.some((row) => typeof row.visits === "number");
-
   return (
     <section className={cn("flex w-full flex-col gap-5", className)} {...props}>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {metrics.map((metric) => (
           <Card className="p-5" key={metric.label}>
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="text-caption text-ink-3">{metric.label}</p>
-                <p className="mt-1.5 text-[1.75rem] font-semibold leading-tight tabular-nums text-ink">{metric.value}</p>
-              </div>
-              {metric.trend === "up" ? (
-                <ArrowUpRight aria-label="Trending up" className="h-5 w-5 text-success" />
-              ) : null}
-              {metric.trend === "down" ? (
-                <ArrowDownRight aria-label="Trending down" className="h-5 w-5 text-error" />
-              ) : null}
-            </div>
+            <p className="text-caption text-ink-3">{metric.label}</p>
+            <p className="mt-1.5 text-[1.75rem] font-semibold leading-tight tabular-nums text-ink">{metric.value}</p>
             {metric.helper ? <p className="mt-2 text-caption text-ink-3">{metric.helper}</p> : null}
           </Card>
         ))}
       </div>
-      {chart ? <Card className="min-h-[300px]">{chart}</Card> : null}
       {/* Desktop table view */}
       <Card className="hidden overflow-x-auto lg:block">
         <table className="w-full min-w-[760px] border-collapse text-left">
@@ -87,7 +64,6 @@ export function DashboardPanel({
               <th className="py-3 pr-4" scope="col">Views</th>
               <th className="py-3 pr-4" scope="col">Likes</th>
               <th className="py-3 pr-4" scope="col">Chats</th>
-              {showVisits ? <th className="py-3 pr-4" scope="col">Visits</th> : null}
               <th className="py-3 pr-4" scope="col">Status</th>
               <th className="py-3" scope="col">Actions</th>
             </tr>
@@ -99,11 +75,6 @@ export function DashboardPanel({
                 <td className="py-3 pr-4 text-body-md tabular-nums text-ink-2">{formatCount(row.views)}</td>
                 <td className="py-3 pr-4 text-body-md tabular-nums text-ink-2">{formatCount(row.likes)}</td>
                 <td className="py-3 pr-4 text-body-md tabular-nums text-ink-2">{formatCount(row.conversations)}</td>
-                {showVisits ? (
-                  <td className="py-3 pr-4 text-body-md tabular-nums text-ink-2">
-                    {typeof row.visits === "number" ? formatCount(row.visits) : "n/a"}
-                  </td>
-                ) : null}
                 <td className="py-3 pr-4">
                   <Badge tone={statusTone[row.status]}>{LISTING_STATUS_LABEL[row.status]}</Badge>
                 </td>
@@ -131,7 +102,7 @@ export function DashboardPanel({
               <h3 className="min-w-0 text-body-md font-semibold text-ink">{row.title}</h3>
               <Badge tone={statusTone[row.status]}>{LISTING_STATUS_LABEL[row.status]}</Badge>
             </div>
-            <div className={cn("mt-3 grid gap-2 text-center", showVisits ? "grid-cols-4" : "grid-cols-3")}>
+            <div className={"mt-3 grid grid-cols-3 gap-2 text-center"}>
               <div className="min-w-0">
                 <p className="text-caption text-ink-3">Views</p>
                 <p className="text-body-md font-semibold tabular-nums text-ink">{formatCount(row.views)}</p>
@@ -144,14 +115,6 @@ export function DashboardPanel({
                 <p className="text-caption text-ink-3">Chats</p>
                 <p className="text-body-md font-semibold tabular-nums text-ink">{formatCount(row.conversations)}</p>
               </div>
-              {showVisits ? (
-                <div className="min-w-0">
-                  <p className="text-caption text-ink-3">Visits</p>
-                  <p className="text-body-md font-semibold tabular-nums text-ink">
-                    {typeof row.visits === "number" ? formatCount(row.visits) : "n/a"}
-                  </p>
-                </div>
-              ) : null}
             </div>
             <div className="mt-3 flex flex-wrap gap-2">
               <Button size="compact" variant="tertiary" onClick={() => onViewAnalytics?.(row.id)}>

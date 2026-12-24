@@ -61,7 +61,6 @@ export interface SwipeDeckProps extends HTMLAttributes<HTMLDivElement> {
   onPass?: (profileId: string) => void;
   onLike?: (profileId: string) => void;
   onSuperLike?: (profileId: string) => void;
-  onExpand?: (profileId: string) => void;
   onEmptyAction?: () => void;
   /** Controlled by SwipePage to disable gestures during API mutation */
   isAnimating?: boolean;

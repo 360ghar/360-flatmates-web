@@ -21,7 +21,6 @@ export function SwipeDeck({
   onPass,
   onLike,
   onSuperLike,
-  onExpand,
   onEmptyAction,
   isAnimating: externalAnimating = false,
   className,
@@ -144,7 +143,6 @@ export function SwipeDeck({
         if (event.key === " ") {
           event.preventDefault();
           toggleExpand();
-          if (!isExpanded) onExpand?.(current.id);
           return;
         }
         if (event.key === "ArrowLeft") performSwipe("pass", current.id);
@@ -201,10 +199,7 @@ export function SwipeDeck({
               onSwipePass={() => performSwipe("pass", current.id)}
               onSwipeLike={() => performSwipe("like", current.id)}
               onSwipeSuperLike={() => performSwipe("super_like", current.id)}
-              onToggleExpand={() => {
-                toggleExpand();
-                onExpand?.(current.id);
-              }}
+              onToggleExpand={toggleExpand}
               exitDirection={exitDirection}
             />
           ) : null}
@@ -226,22 +221,14 @@ export function SwipeDeck({
 }
 
 function SwipeCard({
-  profile,
-  className,
-  onClick
+  profile
 }: {
   profile: SwipeProfile;
-  className?: string;
-  onClick?: () => void;
 }) {
   return (
     <button
       type="button"
-      className={cn(
-        "overflow-hidden rounded-cut-lg bg-surface text-left shadow-sm",
-        className
-      )}
-      onClick={onClick}
+      className="overflow-hidden rounded-cut-lg bg-surface text-left shadow-sm"
     >
       <div className="relative h-full">
         <NetworkImage

@@ -82,8 +82,8 @@ export function BlogPage() {
         ) : (
           <>
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {posts.map((post, index) => (
-                <BlogPostCard key={post.id} post={post} index={index} />
+              {posts.map((post) => (
+                <BlogPostCard key={post.id} post={post} />
               ))}
             </div>
             {hasNextPage ? (

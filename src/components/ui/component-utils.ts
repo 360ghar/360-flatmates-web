@@ -54,95 +54,62 @@ export type Tone =
 export const toneClasses: Record<
   Tone,
   {
-    soft: string;
     /** Brand/strong color, for icons or text on a plain (paper/surface) background. */
     text: string;
-    /** Accessible text color for use ON the matching `soft` background (the "ink" tier). */
+    /** Accessible text color (the "ink" tier). */
     inkText: string;
-    border: string;
     icon: string;
-    dot: string;
   }
 > = {
   accent: {
-    soft: "bg-accent-soft",
     text: "text-accent",
     inkText: "text-accent",
-    border: "border-accent",
-    icon: "text-accent",
-    dot: "bg-accent"
+    icon: "text-accent"
   },
   success: {
-    soft: "bg-success-soft",
     text: "text-success",
     inkText: "text-success",
-    border: "border-success",
-    icon: "text-success",
-    dot: "bg-success"
+    icon: "text-success"
   },
   warning: {
-    soft: "bg-warning-soft",
     text: "text-warning",
     inkText: "text-warning",
-    border: "border-warning",
-    icon: "text-warning",
-    dot: "bg-warning"
+    icon: "text-warning"
   },
   error: {
-    soft: "bg-error-soft",
     text: "text-error",
     inkText: "text-error",
-    border: "border-error",
-    icon: "text-error",
-    dot: "bg-error"
+    icon: "text-error"
   },
   info: {
-    soft: "bg-accent-soft",
     text: "text-accent",
     inkText: "text-accent",
-    border: "border-accent",
-    icon: "text-accent",
-    dot: "bg-accent"
+    icon: "text-accent"
   },
   neutral: {
-    soft: "bg-surface-soft",
     text: "text-ink-2",
     inkText: "text-ink-2",
-    border: "border-line",
-    icon: "text-ink-3",
-    dot: "bg-ink-3"
+    icon: "text-ink-3"
   },
   teal: {
-    soft: "bg-teal-soft",
     text: "text-teal-mid",
     inkText: "text-teal-ink",
-    border: "border-teal-mid",
-    icon: "text-teal-mid",
-    dot: "bg-teal-mid"
+    icon: "text-teal-mid"
   },
   blue: {
-    soft: "bg-blue-soft",
     text: "text-blue-mid",
     inkText: "text-blue-ink",
-    border: "border-blue-mid",
-    icon: "text-blue-mid",
-    dot: "bg-blue-mid"
+    icon: "text-blue-mid"
   },
   purple: {
-    soft: "bg-purple-soft",
     text: "text-purple-mid",
     inkText: "text-purple-ink",
-    border: "border-purple-mid",
-    icon: "text-purple-mid",
-    dot: "bg-purple-mid"
+    icon: "text-purple-mid"
   },
   pink: {
-    soft: "bg-pink-soft",
     text: "text-pink-mid",
     inkText: "text-pink-ink",
-    border: "border-pink-mid",
-    icon: "text-pink-mid",
-    dot: "bg-pink-mid"
+    icon: "text-pink-mid"
   }
 };
 

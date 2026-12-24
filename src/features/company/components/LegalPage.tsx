@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { PageBand } from "@/components/ui/Layout";
@@ -13,7 +12,6 @@ export interface LegalPageProps {
   heading: string;
   updatedAt?: string;
   sections: LegalSection[];
-  helmet?: ReactNode;
 }
 
 function anchorFor(title: string) {
@@ -38,10 +36,9 @@ function Contents({ sections, className }: { sections: LegalSection[]; className
 }
 
 /** Terms and Privacy: one readable column with anchors and a contents list. */
-export function LegalPage({ heading, updatedAt, sections, helmet }: LegalPageProps) {
+export function LegalPage({ heading, updatedAt, sections }: LegalPageProps) {
   return (
     <>
-      {helmet}
       <PageBand
         title={heading}
         description={updatedAt ? `Last updated ${updatedAt}` : undefined}

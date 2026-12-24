@@ -6,15 +6,10 @@ import { formatMonthYear } from "@/lib/utils/format";
 
 export interface BlogPostCardProps {
   post: BlogPost;
-  /** Routing target. Defaults to `/blog/${post.slug}`. */
-  href?: string;
-  /** Kept for call-site compatibility. */
-  index?: number;
 }
 
 /** A guide on a paper card: cover, topic, title, the first lines and when it was written. */
-export function BlogPostCard({ post, href }: BlogPostCardProps) {
-  const link = href ?? `/blog/${post.slug}`;
+export function BlogPostCard({ post }: BlogPostCardProps) {
   const topic = post.categories?.[0]?.name;
   const meta = [post.published_at ? formatMonthYear(post.published_at) : null, post.reading_time_minutes ? `${post.reading_time_minutes} min read` : null]
     .filter(Boolean)
@@ -22,7 +17,7 @@ export function BlogPostCard({ post, href }: BlogPostCardProps) {
 
   return (
     <Link
-      to={link}
+      to={`/blog/${post.slug}`}
       className={cn(
         "paper-grain paper-lift group flex h-full flex-col overflow-hidden rounded-hand bg-surface shadow-sm transition-[transform,box-shadow] duration-200 ease-[var(--ease-paper-out)]",
         focusRing

@@ -10,8 +10,6 @@ export interface MenuItemRowProps
   description?: string;
   tone?: Tone;
   trailing?: ReactNode;
-  /** @deprecated No longer needed; parent Card with `divide-y` handles borders. */
-  isLast?: boolean;
 }
 
 export function MenuItemRow({
@@ -20,7 +18,6 @@ export function MenuItemRow({
   description,
   tone = "neutral",
   trailing,
-  isLast: _isLast,
   className,
   ...props
 }: MenuItemRowProps) {

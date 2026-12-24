@@ -16,7 +16,6 @@ export interface CardProps extends HTMLAttributes<HTMLElement> {
   as?: CardElement;
   variant?: CardVariant;
   interactive?: boolean;
-  selected?: boolean;
 }
 
 // Paper layers (DESIGN.md §4, §8): cards are grained paper-2 sheets with a
@@ -38,7 +37,6 @@ export function Card({
   as: Component = "div",
   variant = "default",
   interactive = false,
-  selected = false,
   className,
   tabIndex,
   ...props
@@ -49,7 +47,6 @@ export function Card({
       className={cn(
         "text-ink",
         variantClasses[variant],
-        selected && "bg-accent-soft ring-2 ring-accent",
         interactive &&
           cn("paper-lift cursor-pointer active:scale-[0.99]", interactiveMotion, focusRing),
         className

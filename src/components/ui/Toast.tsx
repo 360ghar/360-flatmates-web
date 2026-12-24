@@ -9,7 +9,6 @@ export interface ToastProps extends HTMLAttributes<HTMLDivElement> {
   type?: ToastType;
   title: string;
   description?: string;
-  icon?: ReactNode;
   onDismiss?: () => void;
 }
 
@@ -29,12 +28,12 @@ const typeIcon: Record<ToastType, ReactNode> = {
 
 /** A scallop-edged paper slip (DESIGN.md §8). The Toaster owns placement,
  *  timing, stacking and the live region; this is only the slip. */
-export function Toast({ type = "info", title, description, icon, onDismiss, className, ...props }: ToastProps) {
+export function Toast({ type = "info", title, description, onDismiss, className, ...props }: ToastProps) {
   return (
     // The outer drop-shadow follows the scalloped cut of the inner slip.
     <div className={cn("w-full sm:w-[380px] [filter:drop-shadow(1px_3px_3px_rgb(35_32_28/0.18))]", className)} {...props}>
       <div className="paper-edge-scallop-left paper-grain flex items-start gap-3 rounded-r-cut-md bg-surface-elevated py-3 pl-5 pr-2 text-ink">
-        <span className={cn("mt-2.5 shrink-0", toneClasses[typeTone[type]].text)}>{icon ?? typeIcon[type]}</span>
+        <span className={cn("mt-2.5 shrink-0", toneClasses[typeTone[type]].text)}>{typeIcon[type]}</span>
         <div className="min-w-0 flex-1 py-2">
           <p className="text-body-md font-semibold text-ink">{title}</p>
           {description ? <p className="mt-1 text-caption text-ink-2">{description}</p> : null}

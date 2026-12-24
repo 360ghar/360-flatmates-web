@@ -1,7 +1,6 @@
 import type { HTMLAttributes } from "react";
 import { Pencil } from "lucide-react";
-import { cn, getInitials, clampPercentage, focusRing } from "./component-utils";
-import { RingSvg } from "./ProgressRing";
+import { cn, getInitials, focusRing } from "./component-utils";
 import { optimizeImageUrl } from "@/lib/image-utils";
 
 export type AvatarSize = "compact" | "sm" | "md" | "lg" | "xl";
@@ -13,9 +12,6 @@ export interface AvatarProps extends HTMLAttributes<HTMLDivElement> {
   alt?: string;
   size?: AvatarSize;
   shape?: AvatarShape;
-  ringValue?: number;
-  /** When true, renders an animated SVG ring that draws on mount (300ms ease-out) */
-  animated?: boolean;
   editable?: boolean;
   onEdit?: () => void;
 }
@@ -36,15 +32,6 @@ const editButtonSize: Record<AvatarSize, string> = {
   xl: "h-8 w-8"
 };
 
-/** Map avatar size to SVG ring dimensions */
-const ringSizeMap: Record<AvatarSize, { box: number; stroke: number; inset: number }> = {
-  compact: { box: 44, stroke: 2.5, inset: 5 },
-  sm: { box: 48, stroke: 2.5, inset: 4 },
-  md: { box: 62, stroke: 3, inset: 5 },
-  lg: { box: 88, stroke: 3.5, inset: 4 },
-  xl: { box: 130, stroke: 4, inset: 5 },
-};
-
 const avatarWidthMap: Record<AvatarSize, number> = {
   compact: 100,
   sm: 100,
@@ -59,8 +46,6 @@ export function Avatar({
   alt,
   size = "md",
   shape = "editorial",
-  ringValue,
-  animated = false,
   editable = false,
   onEdit,
   className,
@@ -69,34 +54,10 @@ export function Avatar({
   const roundedClass = shape === "circle" ? "rounded-full" : "rounded-cut-md";
   const initials = getInitials(name);
 
-  const renderRing = ringValue !== undefined && animated;
-  const ringConfig = ringSizeMap[size];
-  const ringPercentage = ringValue !== undefined ? clampPercentage(ringValue) : 0;
-
   const optimizedSrc = optimizeImageUrl(src, { width: avatarWidthMap[size] });
 
   return (
     <div className={cn("relative inline-flex shrink-0", className)} {...props}>
-      {ringValue !== undefined && !animated ? (
-        <span
-          aria-hidden="true"
-          className="absolute -inset-1 rounded-[inherit] border-2 border-accent/70"
-        />
-      ) : null}
-      {renderRing ? (
-        <RingSvg
-          box={ringConfig.box}
-          stroke={ringConfig.stroke}
-          percentage={ringPercentage}
-          trackColor="var(--color-line)"
-          fillColor="var(--color-accent)"
-          className="pointer-events-none absolute"
-          style={{
-            top: -ringConfig.inset,
-            left: -ringConfig.inset,
-          }}
-        />
-      ) : null}
       <span
         role={optimizedSrc ? undefined : "img"}
         aria-label={optimizedSrc ? undefined : (alt ?? name)}

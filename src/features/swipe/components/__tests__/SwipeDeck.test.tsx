@@ -212,13 +212,12 @@ it("ArrowUp key triggers super-like (collapsed view)", () => {
 });
 
 it("Space key toggles collapse then expand", () => {
-  const onExpand = vi.fn();
-  render(<SwipeDeck profiles={manyProfiles} onExpand={onExpand} />);
+  render(<SwipeDeck profiles={manyProfiles} />);
   const region = screen.getByRole("region", { name: /Profile cards/ });
   // First Escape to collapse from expanded, then Space to expand
   fireEvent.keyDown(region, { key: "Escape" });
   fireEvent.keyDown(region, { key: " " });
-  expect(onExpand).toHaveBeenCalledWith("p1");
+  expect(screen.getByLabelText("Collapse profile details")).toBeInTheDocument();
 });
 
 it("Escape key collapses expanded card", () => {

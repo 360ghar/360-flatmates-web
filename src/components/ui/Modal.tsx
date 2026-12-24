@@ -13,7 +13,6 @@ export interface ModalProps extends HTMLAttributes<HTMLDialogElement> {
   footer?: ReactNode;
   onClose: () => void;
   size?: "default" | "wide";
-  closeLabel?: string;
 }
 
 export function Modal({
@@ -23,7 +22,6 @@ export function Modal({
   footer,
   onClose,
   size = "default",
-  closeLabel = "Close dialog",
   children,
   className,
   ...props
@@ -55,7 +53,7 @@ export function Modal({
       {...props}
     >
       <Button
-        aria-label={closeLabel}
+        aria-label="Close dialog"
         className="absolute right-4 top-4"
         size="icon"
         variant="icon"

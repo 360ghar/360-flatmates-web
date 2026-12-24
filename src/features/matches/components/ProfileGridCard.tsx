@@ -20,9 +20,6 @@ export interface ProfileGridCardData {
 export interface ProfileGridCardProps extends HTMLAttributes<HTMLElement> {
   profile: ProfileGridCardData;
   ctaLabel?: string;
-  blurred?: boolean;
-  /** Kept for call-site compatibility. */
-  density?: "comfortable" | "compact";
   onMatch?: (profileId: string) => void;
   onOpen?: (profileId: string) => void;
 }
@@ -31,7 +28,7 @@ export interface ProfileGridCardProps extends HTMLAttributes<HTMLElement> {
  * A person on a paper card: photo (or a cut-paper figure), score, name, a
  * line about them and one action. The name opens the profile.
  */
-export function ProfileGridCard({ profile, ctaLabel = "Match", blurred = false, onMatch, onOpen, className, ...props }: ProfileGridCardProps) {
+export function ProfileGridCard({ profile, ctaLabel = "Match", onMatch, onOpen, className, ...props }: ProfileGridCardProps) {
   const ageLabel = profile.ageBucket;
   return (
     <article
@@ -44,7 +41,7 @@ export function ProfileGridCard({ profile, ctaLabel = "Match", blurred = false, 
     >
       <div className="relative aspect-[4/5] overflow-hidden bg-paper-1">
         {profile.photoUrl ? (
-          <NetworkImage alt="" src={profile.photoUrl} wrapperClassName={cn("h-full w-full rounded-none", blurred && "blur-sm")} />
+          <NetworkImage alt="" src={profile.photoUrl} wrapperClassName="h-full w-full rounded-none" />
         ) : (
           <ProfileIcon aria-hidden="true" className="absolute bottom-0 left-1/2 h-[78%] w-auto -translate-x-1/2 text-scene-hill-near" />
         )}

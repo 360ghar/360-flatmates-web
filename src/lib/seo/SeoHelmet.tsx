@@ -26,8 +26,8 @@ interface SeoHelmetProps {
   noindex?: boolean;
   /**
    * Declarative JSON-LD: pass one schema object or an array. Rendered as
-   * `<script type="application/ld+json">` blocks. Prefer this over `children`
-   * for structured data. Objects are passed through verbatim.
+   * `<script type="application/ld+json">` blocks.
+   * Objects are passed through verbatim.
    */
   jsonLd?: object | object[];
   /**
@@ -35,8 +35,6 @@ interface SeoHelmetProps {
    * and emitted (the Home crumb is prepended automatically if not present).
    */
   breadcrumb?: { name: string; item?: string }[];
-  /** Escape hatch for arbitrary Helmet children (backward compatibility). */
-  children?: React.ReactNode;
 }
 
 /**
@@ -80,7 +78,6 @@ export function SeoHelmet({
   noindex = false,
   jsonLd,
   breadcrumb,
-  children,
 }: SeoHelmetProps) {
   // Retain the static head while the first route chunk loads. React owns it
   // from the first committed Helmet onwards, including client navigation.
@@ -141,8 +138,6 @@ export function SeoHelmet({
       {isHomepage && renderJsonLd([organizationSchema, webSiteSchema, softwareSchema])}
 
       {declarativeSchemas.length > 0 && renderJsonLd(declarativeSchemas)}
-
-      {children}
     </Helmet>
   );
 }

@@ -13,20 +13,7 @@ const listing: ListingCardData = {
 };
 
 describe("ListingCard", () => {
-  it("uses onContact without triggering onOpen", async () => {
-    const user = userEvent.setup();
-    const onContact = vi.fn();
-    const onOpen = vi.fn();
-
-    render(<ListingCard listing={listing} onContact={onContact} onOpen={onOpen} />);
-
-    await user.click(screen.getByRole("button", { name: /contact/i }));
-
-    expect(onContact).toHaveBeenCalledWith("listing-1");
-    expect(onOpen).not.toHaveBeenCalled();
-  });
-
-  it("falls through to the card open handler only once when onContact is absent", async () => {
+  it("calls the open handler only once from the button", async () => {
     const user = userEvent.setup();
     const onOpen = vi.fn();
 

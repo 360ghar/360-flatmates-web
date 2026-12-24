@@ -14,7 +14,6 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   status?: StatusTone;
   count?: number;
   icon?: ReactNode;
-  dot?: boolean;
 }
 
 const modeConfig: Record<UserMode, { label: string; tone: Tone }> = Object.fromEntries(
@@ -39,7 +38,6 @@ export function Badge({
   status,
   count,
   icon,
-  dot = false,
   children,
   className,
   ...props
@@ -88,7 +86,6 @@ export function Badge({
       )}
       {...props}
     >
-      {dot ? <span aria-hidden="true" className={cn("h-2 w-2 rounded-full", classes.dot)} /> : null}
       {icon ? (
         <span className={cn("flex h-4 w-4 items-center justify-center", classes.icon)}>{icon}</span>
       ) : null}

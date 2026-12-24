@@ -75,7 +75,7 @@ test.describe("App pages — authenticated page structure", () => {
     await expect(quick.getByRole("link", { name: "All rooms" })).toHaveAttribute("href", "/search");
     await expect(quick.getByRole("link", { name: "1BHK" })).toHaveAttribute("href", "/search?bedrooms=1");
     await expect(quick.getByRole("link", { name: "Under ₹10,000" })).toHaveAttribute("href", "/search?priceMax=10000");
-    await page.getByRole("search").getByRole("combobox", { name: "Search rooms and flatmates" }).fill("Koramangala");
+    await page.getByRole("search").getByRole("searchbox", { name: "Search rooms and flatmates" }).fill("Koramangala");
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/search\?q=Koramangala/);
   });

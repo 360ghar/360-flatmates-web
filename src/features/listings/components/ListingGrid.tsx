@@ -13,8 +13,6 @@ export interface ListingGridProps {
   emptyDescription?: string;
   onClearFilters?: () => void;
   skeletonCount?: number;
-  /** Where a card opens. Defaults to the public listing page. */
-  hrefFor?: (id: string) => string;
   className?: string;
 }
 
@@ -32,7 +30,6 @@ export function ListingGrid({
   emptyDescription = "Try another area or fewer filters.",
   onClearFilters,
   skeletonCount = 6,
-  hrefFor = (id) => `/discover/${id}`,
   className
 }: ListingGridProps) {
   const navigate = useNavigate();
@@ -57,11 +54,10 @@ export function ListingGrid({
 
   return (
     <div className={cn(GRID, className)}>
-      {listings.map((listing) => {
-        // Viewing a listing is public; the detail page asks for sign-in only to contact.
-        const href = hrefFor(listing.id);
-        return <ListingCard key={listing.id} listing={listing} ctaLabel="View details" onOpen={() => navigate(href)} />;
-      })}
+      {/* Viewing a listing is public; the detail page asks for sign-in only to contact. */}
+      {listings.map((listing) => (
+        <ListingCard key={listing.id} listing={listing} ctaLabel="View details" onOpen={() => navigate(`/discover/${listing.id}`)} />
+      ))}
     </div>
   );
 }
