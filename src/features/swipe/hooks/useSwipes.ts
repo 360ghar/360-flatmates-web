@@ -9,11 +9,13 @@ import type {
 } from "@/lib/api/types";
 import type { QueryValue } from "@/lib/api/client";
 
+const SWIPE_MUTATION_KEY = ["swipes", "action"];
+
 export function swipeDeckOptions(filters?: SwipeDeckParams) {
   return queryOptions({
     queryKey: ["swipes", "deck", filters],
     // `GET /flatmates/profiles` returns a cursor page; the deck reads the first page and refills near its end.
-    queryFn: async ({ signal }) => {
+    queryFn: async ({ signal, client }) => {
       const response = await apiClient.request<PeerCursorPage>({
         method: "GET",
         path: "/flatmates/profiles",
@@ -22,7 +24,13 @@ export function swipeDeckOptions(filters?: SwipeDeckParams) {
       });
       // Defense-in-depth against envelope shape drift (see RCA for the
       // notifications `h?.filter is not a function` regression).
-      return Array.isArray(response?.items) ? response.items : [];
+      const people = Array.isArray(response?.items) ? response.items : [];
+      // A swipe that is still saving is not known to the server yet: its card must not come back.
+      const saving = client
+        .getMutationCache()
+        .findAll({ mutationKey: SWIPE_MUTATION_KEY, status: "pending" })
+        .map((mutation) => (mutation.state.variables as SwipeRequest | undefined)?.target_user_id);
+      return people.filter((person) => !saving.includes(person.id));
     }
   });
 }
@@ -53,6 +61,9 @@ type SwipeMutationContext = {
   removed: Array<{ key: readonly unknown[]; card: FlatmatesPeer; index: number }>;
 };
 
+/** Refill a deck when this many cards or fewer are left. */
+const REFILL_AT = 3;
+
 /**
  * Post a swipe action to the backend.
  *
@@ -61,17 +72,16 @@ type SwipeMutationContext = {
  *      `["swipes", "deck"]`. This lets SwipeDeck's AnimatePresence start the
  *      exit animation immediately, with the next card already in place behind it.
  *   2. On error, we put back only the failed card (swipes can overlap).
- *   3. On success, we do NOT invalidate the deck. The optimistic removal is
- *      the source of truth. The `onNearEnd` refill mechanism (already wired in
- *      SwipeDeck) handles fetching new pages when the deck is running low.
- *      We also skip refetching to avoid the "card stuck" bug where a per-swipe
- *      refetch raced with the exit animation and caused the index to reset or
- *      the deck to repeat stale cards.
+ *   3. When a swipe settles and a deck is nearly empty, we fetch that deck
+ *      again. The next swipe cancels a refill that is still running, and then
+ *      asks for its own. A deck with plenty of cards is left alone, because the
+ *      optimistic removal is the source of truth.
  */
 export function useSwipeAction() {
   const queryClient = useQueryClient();
 
   return useMutation<SwipeResult, Error, SwipeRequest, SwipeMutationContext>({
+    mutationKey: SWIPE_MUTATION_KEY,
     mutationFn: (payload) =>
       apiClient.request<SwipeResult>({
         method: "POST",
@@ -126,6 +136,13 @@ export function useSwipeAction() {
           queryClient.invalidateQueries({ queryKey: ["matches"] });
           queryClient.invalidateQueries({ queryKey: ["conversations"] });
         }
+      }
+    },
+
+    onSettled: () => {
+      for (const key of getAllDeckKeys(queryClient)) {
+        const left = queryClient.getQueryData<FlatmatesPeer[]>(key)?.length;
+        if (left !== undefined && left <= REFILL_AT) void queryClient.invalidateQueries({ queryKey: key, exact: true });
       }
     }
   });

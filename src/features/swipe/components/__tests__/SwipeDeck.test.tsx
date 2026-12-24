@@ -232,20 +232,6 @@ it("Escape key collapses expanded card", () => {
   expect(screen.getByLabelText("View Alice's profile details")).toBeInTheDocument();
 });
 
-it("calls onNearEnd when within 3 of end", () => {
-  const onNearEnd = vi.fn();
-  // 3 profiles → currentIndex=0, length-3=0, so 0 >= 0 triggers
-  render(<SwipeDeck profiles={manyProfiles} onNearEnd={onNearEnd} />);
-  expect(onNearEnd).toHaveBeenCalled();
-});
-
-it("does not call onNearEnd when plenty of cards remain", () => {
-  const onNearEnd = vi.fn();
-  const five = [profile, profile2, profile3, { ...profile, id: "p4" }, { ...profile, id: "p5" }];
-  render(<SwipeDeck profiles={five} onNearEnd={onNearEnd} />);
-  expect(onNearEnd).not.toHaveBeenCalled();
-});
-
 it("shows progress ring with match score", () => {
   render(<SwipeDeck profiles={[profile]} />);
   // ProgressRing may appear more than once (hero + summary strip)

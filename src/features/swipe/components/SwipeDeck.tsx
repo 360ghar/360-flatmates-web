@@ -23,7 +23,6 @@ export function SwipeDeck({
   onSuperLike,
   onExpand,
   onEmptyAction,
-  onNearEnd,
   isAnimating: externalAnimating = false,
   onIndexChange,
   multiSelect = false,
@@ -51,55 +50,6 @@ export function SwipeDeck({
   const current = profiles[currentIndex];
   const behind1 = profiles[currentIndex + 1];
   const behind2 = profiles[currentIndex + 2];
-
-  /* ----- Card replenishment: notify when within 3 of end ----- */
-  const nearEndNotified = useRef(false);
-
-  /* ----- Reset/preserve index across deck refetches -----
-   * Previously this effect reset `internalIndex` to 0 whenever the deck's
-   * profile ids changed (which fired after every swipe because `useSwipeAction`
-   * invalidated the deck query). That caused the next card to be skipped and
-   * made the deck feel jumpy. The new optimistic update flow keeps the cached
-   * ids stable across swipes (the swiped id is removed in-place), so the only
-   * time ids truly shift is when the backend returns a brand-new page - and
-   * in that case we want the user to keep seeing the next card, not jump back
-   * to the top. We therefore NO-OP when ids shift; the optimistic cache is
-   * the source of truth, and `nearEndNotified` resets so the UI can re-fire
-   * the refill callback when we run low. */
-  const prevIdsRef = useRef<string[] | null>(null);
-  if (prevIdsRef.current === null) {
-    prevIdsRef.current = profiles.map((p) => p.id);
-  }
-  useEffect(() => {
-    const ids = profiles.map((p) => p.id);
-    const prev = prevIdsRef.current ?? [];
-    const isAppend =
-      ids.length >= prev.length &&
-      prev.every((id, i) => id === ids[i]);
-
-    if (isAppend) {
-      if (ids.length > prev.length) {
-        nearEndNotified.current = false;
-      }
-    } else {
-      // Fresh or shifted deck (e.g. after a refill). Don't reset the user's
-      // current position - just allow the near-end refill to fire again when
-      // we approach the new tail.
-      nearEndNotified.current = false;
-    }
-    prevIdsRef.current = ids;
-  }, [profiles]);
-
-  useEffect(() => {
-    if (
-      profiles.length > 0 &&
-      currentIndex >= profiles.length - 3 &&
-      !nearEndNotified.current
-    ) {
-      nearEndNotified.current = true;
-      onNearEnd?.();
-    }
-  }, [currentIndex, profiles.length, onNearEnd]);
 
   /* ----- Toggle expand handler ----- */
   const toggleExpand = useCallback(() => {

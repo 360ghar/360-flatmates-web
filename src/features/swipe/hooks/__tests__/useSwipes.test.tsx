@@ -181,45 +181,6 @@ describe("useSwipes hooks", () => {
       expect(deck).toEqual(initialDeck);
     });
 
-    it("does not invalidate the deck on success (refill is handled by SwipeDeck's onNearEnd)", async () => {
-      const smallDeck = [
-        { id: 202, full_name: "Aditi", mode: "open_to_both", onboarding_completed: true },
-        { id: 203, full_name: "Riya", mode: "open_to_both", onboarding_completed: true }
-      ];
-      const queryClient = new QueryClient({
-        defaultOptions: { queries: { retry: false } }
-      });
-      queryClient.setQueryData(["swipes", "deck"], smallDeck);
-
-      mockRequest.mockResolvedValue({
-        stored: true,
-        action: "like",
-        target_type: "user"
-      });
-
-      const invalidateSpy = vi.spyOn(queryClient, "invalidateQueries");
-      const wrapper = ({ children }: { children: React.ReactNode }) => (
-        <QueryClientProvider client={queryClient}>
-          {children}
-        </QueryClientProvider>
-      );
-
-      const { result } = renderHook(() => useSwipeAction(), { wrapper });
-      result.current.mutate({
-        action: "like",
-        target_type: "user",
-        target_user_id: 202
-      });
-
-      await waitFor(() => expect(result.current.isSuccess).toBe(true));
-      // The deck refill is handled entirely by SwipeDeck's onNearEnd callback,
-      // not by useSwipeAction. Other affected scopes, such as incoming likes,
-      // may be invalidated after a like.
-      expect(invalidateSpy).not.toHaveBeenCalledWith({
-        queryKey: ["swipes", "deck"],
-      });
-    });
-
     it("does not invalidate the deck when plenty of cards remain", async () => {
       const bigDeck = Array.from({ length: 10 }, (_, i) => ({
         id: 200 + i,

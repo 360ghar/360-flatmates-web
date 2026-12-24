@@ -30,7 +30,7 @@ interface PendingMatch {
 
 export function SwipePage() {
   const navigate = useNavigate();
-  const { data: profiles, isLoading, error, refetch } = useSwipeDeck();
+  const { data: profiles, isLoading, isFetching, error, refetch } = useSwipeDeck();
   const { data: bootstrap } = useBootstrap();
   const swipeAction = useSwipeAction();
   const [matches, setMatches] = useState<PendingMatch[]>([]);
@@ -50,8 +50,6 @@ export function SwipePage() {
     [profiles, me]
   );
 
-  /* ----- Card replenishment: refetch when running low ----- */
-  const replenishTriggered = useRef(false);
   const timers = useRef<number[]>([]);
   useEffect(() => {
     mounted.current = true;
@@ -67,16 +65,6 @@ export function SwipePage() {
   const later = useCallback((fn: () => void, ms: number) => {
     timers.current.push(window.setTimeout(fn, ms));
   }, []);
-
-  const handleNearEnd = useCallback(() => {
-    if (replenishTriggered.current) return;
-    replenishTriggered.current = true;
-    refetch().finally(() => {
-      later(() => {
-        replenishTriggered.current = false;
-      }, 2000);
-    });
-  }, [refetch, later]);
 
   /* ----- Swipe action handler ----- */
   const handleSwipeAction = useCallback(
@@ -161,7 +149,8 @@ export function SwipePage() {
 
   if (isLoading) return <SwipeCardSkeleton />;
 
-  if (error) {
+  // A failed refill keeps the cards that are left.
+  if (error && swipeProfiles.length === 0) {
     return (
       <div className="grid min-h-[50vh] place-items-center">
         <ErrorState title="Could not load people" onRetry={() => refetch()} />
@@ -172,15 +161,18 @@ export function SwipePage() {
   return (
     <LazyMotion features={domAnimation}>
       <div className="flex justify-center">
-        <SwipeDeck
-          profiles={swipeProfiles}
-          onPass={(profileId) => handleSwipeAction("pass", profileId)}
-          onLike={(profileId) => handleSwipeAction("like", profileId)}
-          onSuperLike={(profileId) => handleSwipeAction("super_like", profileId)}
-          onEmptyAction={() => navigate("/explore")}
-          onNearEnd={handleNearEnd}
-          isAnimating={storeAnimating}
-        />
+        {swipeProfiles.length === 0 && (isFetching || swipeAction.isPending) ? (
+          <SwipeCardSkeleton />
+        ) : (
+          <SwipeDeck
+            profiles={swipeProfiles}
+            onPass={(profileId) => handleSwipeAction("pass", profileId)}
+            onLike={(profileId) => handleSwipeAction("like", profileId)}
+            onSuperLike={(profileId) => handleSwipeAction("super_like", profileId)}
+            onEmptyAction={() => navigate("/explore")}
+            isAnimating={storeAnimating}
+          />
+        )}
       </div>
 
       {/* First-time swipe hint (F4-18) */}

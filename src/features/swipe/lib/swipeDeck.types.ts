@@ -64,8 +64,6 @@ export interface SwipeDeckProps extends HTMLAttributes<HTMLDivElement> {
   onSuperLike?: (profileId: string) => void;
   onExpand?: (profileId: string) => void;
   onEmptyAction?: () => void;
-  /** Callback when the deck is running low on cards (within 3 of the end) */
-  onNearEnd?: () => void;
   /** Controlled by SwipePage to disable gestures during API mutation */
   isAnimating?: boolean;
   /** Called when the active card index changes (for keyboard swipe integration) */
