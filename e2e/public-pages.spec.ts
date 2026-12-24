@@ -191,7 +191,7 @@ test.describe("SEO static files", () => {
     const llms = await response.text();
 
     expect(llms).toContain("[Search Rooms & Compatible Flatmates](https://flatmates.360ghar.com/search)");
-    expect(llms).toContain("(https://flatmates.360ghar.com/rent-split-calculator)");
+    expect(llms).toContain("[Rent split and move-in cost calculator](https://flatmates.360ghar.com/rent-split-calculator)");
     expect(llms).not.toContain("/search/semantic");
     expect(llms).not.toMatch(LEGACY_HOST);
   });
@@ -280,5 +280,5 @@ test("room tools calculate a complete first month and reject invalid household s
   await expect(page.locator("output")).toContainText("₹72,000.00 per person at move-in");
   await people.fill("0");
   await expect(page.locator("output")).toContainText("whole number of people");
-  await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href','https://flatmates.360ghar.com/rent-split-calculator');
 });

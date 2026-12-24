@@ -147,7 +147,7 @@ Bangalore has unique market factors that you must verify before signing a lease.
   },
   "moving-in-with-strangers": {
     title: "Moving in with Strangers: Tips from Real Flatmates",
-    excerpt: "Real stories and practical advice from people who successfully found flatmates through 360 Flatmates.",
+    excerpt: "Practical steps for agreeing on shared expenses, house rules and personal boundaries before moving in.",
     date: "February 2025",
     publishDate: "2025-02-18",
     readTime: "5 min read",

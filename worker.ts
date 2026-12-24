@@ -40,7 +40,7 @@ export default {
     try {
       if (blog) {
         const post = await fetch(api + "blog/posts/" + blog[1], { signal: AbortSignal.timeout(3500) });
-        if (post.ok) return shell(request, env, true);
+        if (post.ok) return shell(request, env);
         return shell(request, env, false, [403, 404, 410].includes(post.status) ? 404 : 503);
       }
       if (!room || !Number.isSafeInteger(Number(room[2]))) return shell(request, env, false, 404);
@@ -56,7 +56,7 @@ export default {
       const page = await env.ASSETS.fetch(request);
       if (page.status !== 404) return page;
       // A newly posted room may predate its first static build.
-      return shell(request, env, room[1] === "discover");
+      return shell(request, env);
     } catch {
       return shell(request, env, false, 503);
     }

@@ -22,4 +22,7 @@ jobs:
             exit 0
           fi
           [[ "$HOOK" =~ ^https://api.cloudflare.com/client/v4/workers/builds/deploy_hooks/[a-zA-Z0-9_-]+$ ]] || exit 1
+          # Coalesce bursts of listing events before requesting another build.
+          sleep 60
           curl --fail --silent --show-error --max-time 30 --request POST "$HOOK" --output /dev/null
+          sleep 180

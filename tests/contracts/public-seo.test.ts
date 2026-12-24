@@ -44,7 +44,7 @@ it("uses the public rental subset for new and expired rooms", async () => {
   vi.stubGlobal("fetch", api);
   const response = await serve("/discover/12?secret=abc");
   expect(response.status).toBe(200);
-  expect(response.headers.has("X-Robots-Tag")).toBe(false);
+  expect(response.headers.get("X-Robots-Tag")).toContain("noindex");
   expect(api.mock.calls[0][0]).toContain("ids=12");
   expect(Object.fromEntries(new URL(api.mock.calls[0][0]).searchParams)).toMatchObject({ property_type: "flatmate", purpose: "rent", status: "available" });
   expect(api.mock.calls[0][0]).not.toContain("secret");
@@ -66,7 +66,7 @@ it("filters other inventory and keeps personal data out of the build", async () 
           { ...room, id: 4, property_type: "apartment" },
           { ...room, id: 5, is_available: false },
         ],
-        has_more: false,
+        limit: 100, total: null, next_cursor: null, has_more: false,
       }),
     ),
   );
@@ -83,12 +83,12 @@ it("discards partial snapshots and accepts an empty catalog", async () => {
     "fetch",
     vi
       .fn()
-      .mockResolvedValueOnce(Response.json({ items: [room], has_more: true, next_cursor: "next" }))
+      .mockResolvedValueOnce(Response.json({ items: [room], limit: 100, total: null, has_more: true, next_cursor: "next" }))
       .mockResolvedValueOnce(
-        Response.json({ items: [{ ...room, id: 13 }], has_more: true, next_cursor: "next" }),
+        Response.json({ items: [{ ...room, id: 13 }], limit: 100, total: null, has_more: true, next_cursor: "next" }),
       )
       .mockResolvedValueOnce(Response.json({ items: [room] }))
-      .mockResolvedValueOnce(Response.json({ items: [], has_more: false })),
+      .mockResolvedValueOnce(Response.json({ items: [], limit: 100, total: null, next_cursor: null, has_more: false })),
   );
   for (let i = 0; i < 2; i++) expect(await fetchDiscoverableListings()).toEqual({ ok: false, listings: [] });
   expect(await fetchDiscoverableListings()).toEqual({ ok: true, listings: [] });

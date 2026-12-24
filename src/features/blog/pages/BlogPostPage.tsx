@@ -64,7 +64,7 @@ function LegacyBlogPostPage() {
         description: "A structured process for evaluating flatmate compatibility before moving in together.",
         totalTime: "P1D",
         steps: [
-          { name: "Understand your own preferences", text: "Reflect on your sleep schedule, cleanliness standards, food habits, guest policy, work style, and lifestyle preferences before evaluating others." },
+          { name: "Understand your own preferences", text: "Reflect on your sleep schedule, cleanliness standards, food habits, smoking, drinking, guest policy and work style before evaluating others." },
           { name: "Use a structured questionnaire", text: "Ask specific questions about each of the seven compatibility dimensions rather than relying on vibes alone." },
           { name: "Schedule a visit", text: "Meet in person at the property to assess the actual living conditions and the potential flatmate." },
           { name: "Check references", text: "Where possible, talk to their previous flatmates to validate what you've been told." },

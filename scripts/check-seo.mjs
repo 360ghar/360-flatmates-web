@@ -5,9 +5,18 @@ import { JSDOM } from 'jsdom';
 const origin = 'https://flatmates.360ghar.com';
 const read = name => readFileSync('dist/' + name, 'utf8');
 const xml = new JSDOM(read('sitemap.xml'), { contentType: 'text/xml' });
-const urls = [...xml.window.document.querySelectorAll('url > loc')].map(
-  element => element.textContent
-);
+const root = xml.window.document.documentElement;
+const ns = 'http://www.sitemaps.org/schemas/sitemap/0.9';
+assert.equal(root.localName,'urlset');
+assert.equal(root.namespaceURI,ns);
+const urls = [...root.children].map(row=>{
+  assert.equal(row.localName,'url');
+  assert.equal(row.namespaceURI,ns);
+  const loc = [...row.children].filter(node=>node.localName==='loc' && node.namespaceURI===ns);
+  assert.equal(loc.length,1);
+  assert.equal(loc[0].childElementCount,0);
+  return loc[0].textContent;
+});
 xml.window.close();
 assert(urls.includes(origin + '/'), 'Missing home URL');
 assert.equal(urls.length, new Set(urls).size, 'Duplicate sitemap entry');

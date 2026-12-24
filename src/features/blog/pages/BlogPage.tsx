@@ -77,7 +77,7 @@ export function BlogPage() {
           <InlineError title="Could not load the guides" description="Check your connection and try again." onRetry={() => refetch()} />
         ) : posts.length === 0 ? (
           <div className="paper-grain rounded-hand bg-surface py-6 shadow-xs">
-            <EmptyState scene="chat" title="No additional guides yet" description="Browse the guides above or try another topic." />
+            <EmptyState scene="chat" title="No additional guides yet" description={category === "all" ? "Browse the guides above." : "Try another topic or select All guides."} />
           </div>
         ) : (
           <>

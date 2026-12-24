@@ -22,6 +22,10 @@ const assistants: Record<string, string> = {
   'copilot.microsoft.com': 'Copilot',
 };
 
+function tagSource(value: string) {
+  return Object.hasOwn(assistants, value) ? assistants[value] : undefined;
+}
+
 function assistant(host: string) {
   const key = Object.keys(assistants).find(domain => host === domain || host.endsWith('.' + domain));
   return key ? assistants[key] : undefined;
@@ -36,7 +40,7 @@ export function landing(url: URL, referrer: string): Attribution {
         value.replace(/\D/g, '').length < 7) tags[field] = value;
   }
   const host = referrer ? new URL(referrer).hostname : '';
-  const tagged = assistant((url.searchParams.get('utm_source') || '').trim().toLowerCase());
+  const tagged = tagSource((url.searchParams.get('utm_source') || '').trim().toLowerCase());
   if (tagged) tags.source = tagged;
   const channel = host !== url.hostname && [
     'google.com',
@@ -143,7 +147,7 @@ export function captureLanding() {
     const navigation = performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined;
     const reload = navigation?.type === 'reload';
     const tags = landing(url, reload ? '' : document.referrer);
-    const taggedAssistant = assistant((url.searchParams.get("utm_source") || "").trim().toLowerCase());
+    const taggedAssistant = tagSource((url.searchParams.get("utm_source") || "").trim().toLowerCase());
     const explicit = taggedAssistant || tags.campaign || tags.medium || tags.content || tags.referral ||
       url.searchParams.has('gclid') || url.searchParams.get('utm_source')?.trim() === tags.source;
     // Reloads can retain an earlier site's referrer after internal navigation.
