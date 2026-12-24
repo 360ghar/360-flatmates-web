@@ -10,7 +10,7 @@ The `360-flatmates-web` Worker serves flatmates.360ghar.com using `wrangler.json
 
 - `assets.directory` is `./dist`. `html_handling: auto-trailing-slash` serves `dist/<route>.html` at `/<route>` with no slash redirect, so the URL matches the canonical.
 - Missing assets pass to the Worker. It serves a noindex shell for registered app routes, checks eligibility for room and share requests before serving assets, and returns 404 for missing routes. Temporary upstream failures return 503.
-- `routes` attaches the Worker to `flatmates.360ghar.com/*`. The proxied DNS record still points at Netlify, but the route sends every request to the Worker. To roll back to Netlify, delete the route in the Cloudflare dashboard.
+- `routes` attaches the Worker to `flatmates.360ghar.com/*`. The proxied DNS record still points at Netlify, but the route sends every request to the Worker. Roll back to a known good Worker version that rechecks room availability. Keep the route in place because the Netlify fallback cannot enforce withdrawals.
 - Security headers are in `public/_headers`, which both Cloudflare and Netlify read.
 - Build values (`VITE_API_BASE_URL`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`) are Workers Builds build variables on the Worker (Settings > Build > Variables and secrets). Do not commit `.env` files.
 
@@ -33,7 +33,7 @@ The Netlify sections below describe the previous host. They stay until the Netli
 
 - **Build command.** `npm run build`. The build needs no browser: the static HTML step is string-based.
 - **Publish directory.** `dist`. Vite writes the production bundle here, and the static HTML step writes one `dist/<route>.html` per public route on top.
-- **Build environment.** One variable is baked into the build. `VITE_API_BASE_URL` is the production backend URL the bundle is compiled against (Vite inlines `VITE_*` vars at build time, so the served bundle already knows its backend). There is no explicit `PRERENDER_FETCH_DATA` env var: build-time listing fetches gate themselves on Netlify's automatic `CONTEXT` variable (see [SEO and prerendering](features/seo-prerendering.md#build-context-gating-local--preview) — only `CONTEXT=production` fetches listing data; previews and local builds skip the backend entirely).
+- **Build environment.** One variable is baked into the build. `VITE_API_BASE_URL` is the production backend URL the bundle is compiled against (Vite inlines `VITE_*` vars at build time, so the served bundle already knows its backend). There is no explicit `PRERENDER_FETCH_DATA` env var: build-time listing fetches gate themselves on Netlify's automatic `CONTEXT` variable (see [SEO and prerendering](features/seo-prerendering.md#route-coverage-and-sitemap-generation) — only `CONTEXT=production` fetches listing data; previews and local builds skip the backend entirely).
 
 ## Routing and build order
 

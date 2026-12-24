@@ -85,10 +85,15 @@ export default defineConfig({
         globPatterns: ["**/*.{js,css,html,svg,webp,ico,woff,woff2,ttf}"],
         runtimeCaching: [
           {
+            urlPattern: ({ request, url }) => request.mode === "navigate" && /^\/(discover|share|blog\/preview)\//.test(url.pathname),
+            handler: "NetworkOnly",
+          },
+          {
             urlPattern: ({ request }) => request.mode === "navigate",
             handler: "NetworkFirst",
             options: {
               cacheName: "app-shell",
+              precacheFallback: { fallbackURL: "/index.html" },
               networkTimeoutSeconds: 4,
               expiration: {
                 maxEntries: 32,

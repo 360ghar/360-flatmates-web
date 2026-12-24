@@ -24,6 +24,7 @@
   "observability": {
     "enabled": true,
     // Keep user query parameters out of persisted Worker logs and traces.
+    "logs": { "invocation_logs": false },
     "redact_query_string": true
   }
 }

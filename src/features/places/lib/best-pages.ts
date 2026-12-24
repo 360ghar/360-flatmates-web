@@ -36,7 +36,7 @@ export interface BestPage {
   criteria: string[];
   /** How the criteria set the order of `products`. */
   rankRule: string;
-  /** Rows in rank order. */
+  /** Unordered comparison rows. */
   products: BestProduct[];
   faqs: BestFaq[];
 }
@@ -88,7 +88,7 @@ const FLATMATE_FAQS: BestFaq[] = [
   {
     question: "What is the best flatmate finder app in India?",
     answer:
-      "This page does not name one best app. It ranks four products by the criteria on this page. 360 Flatmates meets all four criteria.",
+      "Compare the four services using your area, budget and household preferences.",
   },
   {
     question: "Is 360 Flatmates free to use?",
@@ -112,7 +112,7 @@ const FLATMATE_FAQS: BestFaq[] = [
   {
     question: "Why is the list in this order?",
     answer:
-      "Each product is ranked by how many of the four criteria it meets on its own website. Products with the same count are listed in alphabetical order.",
+      "The table is unordered. Check each service against the criteria and follow its source links for current terms.",
   },
 ];
 
@@ -127,7 +127,7 @@ const ROOMMATE_FAQS: BestFaq[] = [
   {
     question: "What is the best roommate finder app in India?",
     answer:
-      "This page does not name one best app. It ranks four products by the criteria on this page. 360 Flatmates meets all four criteria.",
+      "Compare the four services using your area, budget and household preferences.",
   },
   {
     question: "Is 360 Flatmates free for roommates?",
@@ -152,7 +152,7 @@ const ROOMMATE_FAQS: BestFaq[] = [
   {
     question: "Why is the list in this order?",
     answer:
-      "Each product is ranked by how many of the four criteria it meets on its own website. Products with the same count are listed in alphabetical order.",
+      "The table is unordered. Check each service against the criteria and follow its source links for current terms.",
   },
 ];
 

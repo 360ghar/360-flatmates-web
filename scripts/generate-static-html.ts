@@ -366,7 +366,7 @@ async function main(): Promise<void> {
     "", "The lifestyle score compares sleep, cleanliness, food, smoking, drinking, guest policy and work style. Availability changes. Check individual listings before arranging a visit.",
     "", ...links, ""
   ].join("\n"));
-  writeFileSync(resolve(DIST_DIR, "app-shell.html"), shell.headPreMeta + "<title>360 Flatmates</title>" + shell.bodyOpen + "</div>" + shell.tail);
+  writeFileSync(resolve(DIST_DIR, "app-shell.html"), shell.headPreMeta + "<title data-prerender>360 Flatmates</title>" + shell.bodyOpen + "</div>" + shell.tail);
   // 3) Generate and write all pages
   const allRoutes = [
     ...staticRoutes.map((r) => ({ route: r.path, html: generatePage(shell, r) })),
