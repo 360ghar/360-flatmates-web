@@ -29,3 +29,11 @@ it("asks for people once and shows each person once", async () => {
   const peopleRequests = request.mock.calls.filter(([call]) => call.path === "/flatmates/profiles");
   expect(peopleRequests).toHaveLength(1);
 });
+
+it("opens the real filter for each quick filter, not a text search", async () => {
+  render(<HomePage />);
+
+  for (const [name, query] of [["Furnished", "furnishing=furnished"], ["Vegetarian", "kitchen=vegetarian"]]) {
+    expect(await screen.findByRole("link", { name })).toHaveAttribute("href", `/search?${query}`);
+  }
+});

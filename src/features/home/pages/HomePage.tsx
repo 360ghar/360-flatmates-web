@@ -27,16 +27,15 @@ type QuickFilter = (typeof QUICK_FILTERS)[number];
  * Map quick-filter labels to URL params understood by `/search` (see
  * `lib/schemas/search-params.ts`). The previous mapping used `q` strings
  * and the unknown `sort=nearby` / `sort=price_asc` keys, which silently
- * no-op'd. We now use the structured `bedrooms` / `priceMax` params that
- * the search page actually reads, and fall back to `q` for keyword-style
- * filters that don't have a dedicated param yet.
+ * no-op'd. Every filter uses the param that the search page reads: a text
+ * search for "furnished" would miss rooms that do not say the word.
  */
 const QUICK_FILTER_TO_PARAMS: Record<QuickFilter, Record<string, string | number | undefined>> = {
   "All rooms": {},
   "1BHK": { bedrooms: "1" },
-  Furnished: { q: "furnished" },
+  Furnished: { furnishing: "furnished" },
   "Under ₹10,000": { priceMax: 10000 },
-  Vegetarian: { q: "vegetarian" }
+  Vegetarian: { kitchen: "vegetarian" }
 };
 
 function buildQuickFilterSearch(label: QuickFilter): string {
