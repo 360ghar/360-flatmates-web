@@ -38,6 +38,7 @@ The Netlify sections below describe the previous host. They stay until the Netli
 ## Routing and build order
 
 Cloudflare serves public pages before the script except on room and share paths. The script checks room eligibility before serving HTML. Missing URLs receive a real 404 with a React error page. The previous Netlify configuration still uses a catch-all rewrite.
+For /blog/:slug without a static file, the Worker checks the public blog endpoint. Missing posts return 404 and upstream failures return 503.
 
 The build runs type checking, icon generation, Vite, static HTML and sitemap generation, the crawl check and optional IndexNow key preparation. See [SEO and prerendering](features/seo-prerendering.md) for the scope of the inventory check.
 

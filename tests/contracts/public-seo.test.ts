@@ -46,6 +46,7 @@ it("uses the public rental subset for new and expired rooms", async () => {
   expect(response.status).toBe(200);
   expect(response.headers.has("X-Robots-Tag")).toBe(false);
   expect(api.mock.calls[0][0]).toContain("ids=12");
+  expect(Object.fromEntries(new URL(api.mock.calls[0][0]).searchParams)).toMatchObject({ property_type: "flatmate", purpose: "rent", status: "available" });
   expect(api.mock.calls[0][0]).not.toContain("secret");
   expect(api.mock.calls[0][1].headers).toBeUndefined();
   expect((await serve("/share/12")).status).toBe(404);

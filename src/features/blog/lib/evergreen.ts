@@ -50,10 +50,10 @@ Talk about alcohol in shared spaces and expectations when hosting friends.
 
 ## How to Evaluate Potential Flatmates
 
-1. **Use a structured questionnaire**: Don't rely on vibes alone. Ask specific questions about each dimension.
-2. **Schedule a visit**: Meet in person at the property to see the actual living conditions.
-3. **Check references**: If possible, talk to their previous flatmates.
-4. **Start with a trial period**: A month-to-month arrangement lets you test compatibility before committing long-term.
+- Use a structured questionnaire: Don't rely on vibes alone. Ask specific questions about each dimension.
+- Schedule a visit: Meet in person at the property to see the actual living conditions.
+- Check references: If possible, talk to their previous flatmates.
+- Start with a trial period: A month-to-month arrangement lets you test compatibility before committing long-term.
 
 ## Red Flags to Watch For
 

@@ -10,7 +10,7 @@ import { HOME_URL, SITE_URL, SITE_NAME } from "../src/lib/seo/config";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const DIST_DIR = resolve(__dirname, "..", "dist");
 
-/** Set PRERENDER_LISTINGS=0 to skip per-listing pages (fast smoke build). */
+/** Production cannot skip inventory because this build also replaces the sitemap. */
 const GENERATE_LISTINGS = shouldFetchListingData() || process.env.PRERENDER_LISTINGS !== "0";
 
 // ── Helpers ──────────────────────────────────────────────────────────────

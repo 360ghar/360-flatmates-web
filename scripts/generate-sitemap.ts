@@ -59,7 +59,7 @@ function renderUrl(entry: UrlEntry): string {
 export function writeSitemap(outputPath: string, routes: RouteContent[], listings: DiscoverableListing[]) {
   const entries: UrlEntry[] = routes.map(route => ({
     loc: SITE_URL + route.path, changefreq: "weekly", priority: route.path === "/" ? "1.0" : "0.7",
-    image: route.ogImage ? { loc: route.ogImage, title: route.title } : undefined,
+    image: route.ogImage || route.path === "/" || route.path.startsWith("/cities/") ? { loc: route.ogImage ?? SITE_URL + "/og-image.webp", title: route.title } : undefined,
   }));
   for (const listing of listings) {
     const listingImages = listing.images?.map((url) => ({

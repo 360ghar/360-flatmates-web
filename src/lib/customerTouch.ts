@@ -143,7 +143,8 @@ export function captureLanding() {
     const navigation = performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined;
     const reload = navigation?.type === 'reload';
     const tags = landing(url, reload ? '' : document.referrer);
-    const explicit = tags.campaign || tags.medium || tags.content || tags.referral ||
+    const taggedAssistant = assistant((url.searchParams.get("utm_source") || "").trim().toLowerCase());
+    const explicit = taggedAssistant || tags.campaign || tags.medium || tags.content || tags.referral ||
       url.searchParams.has('gclid') || url.searchParams.get('utm_source')?.trim() === tags.source;
     // Reloads can retain an earlier site's referrer after internal navigation.
     if (reload && !explicit && previous) return;

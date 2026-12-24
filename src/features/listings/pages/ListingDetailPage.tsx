@@ -59,7 +59,7 @@ export function ListingDetailPage() {
   return (
     <>
       <SeoHelmet
-        noindex={!property || !isActiveRoom(property)}
+        noindex={!window.location.pathname.startsWith("/discover/") || !property || !isActiveRoom(property)}
         title={metaTitle}
         description={metaDescription}
         canonicalUrl={url}

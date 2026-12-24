@@ -1,6 +1,7 @@
 /** The build and the public router use the same editorial catalogue. */
 export interface Resource {
   slug: string;
+  comparison?: {question:string; answer:string}[];
   title: string;
   answer: string;
   sections: [string, string][];
@@ -75,6 +76,10 @@ export const comparisons: Resource[] = alternatives.map(([slug, name, source, ad
   title: "360 Flatmates vs " + name,
   answer: "Use 360 Flatmates to compare daily routines alongside a room search in Bengaluru or Gurugram. Check " + name + " for current options in the same area.",
   source,
+  comparison: [
+    { question: "How should I compare costs on " + name + " and 360 Flatmates?", answer: "Use the same move-in date. Add maintenance and bills to the rent per person, then compare the deposit and any contact fee separately." },
+    { question: "How do I check household compatibility?", answer: "On 360 Flatmates, compare seven daily habits. When contacting someone through " + name + ", ask about the same routines before arranging a visit." }
+  ],
   sections: [
     ["When to use each", advice],
     ["Run the same search", "Use the same neighbourhood, date and all-in monthly budget on both services. Count only available rooms you could visit. Ask about deposits and any fees before sharing contact details."],

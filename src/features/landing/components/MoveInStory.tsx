@@ -81,7 +81,7 @@ export function MoveInStory() {
           </div>
 
           {/* Layer 3: the stamp pressed across the chat's corner. */}
-          <Stamp className="absolute -right-2 -top-12 size-20 -rotate-12 sm:-top-10 sm:right-[10%] sm:size-28" />
+          <Stamp text="360 FLATMATES · ROOM TOUR ·" className="absolute -right-2 -top-12 size-20 -rotate-12 sm:-top-10 sm:right-[10%] sm:size-28" />
         </div>
       </figure>
     </section>

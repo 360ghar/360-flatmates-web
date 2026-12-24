@@ -339,9 +339,10 @@ export function buildStaticRoutes(): RouteContent[] {
       path, title: page.title, description: page.answer, h1: page.title,
       bodyHtml: "<p>" + esc(page.answer) + "</p>" +
         page.sections.map(([heading, body]) => "<h2>" + esc(heading) + "</h2><p>" + esc(body) + "</p>").join("") +
+        (page.comparison ? "<table><caption>Comparison checklist</caption><tbody>" + page.comparison.map(item => "<tr><th scope='row'>" + esc(item.question) + "</th><td>" + esc(item.answer) + "</td></tr>").join("") + "</tbody></table>" : "") +
         (page.source ? '<a href="' + esc(page.source) + '">Check current offers on ' + esc(new URL(page.source).hostname) + '</a>' : "") +
         '<ul>' + resources.filter(other => other !== page).map(other => '<li><a href="/' + other.slug + '">' + esc(other.title) + '</a></li>').join("") + '</ul>',
-      jsonLd: [breadcrumbSchema([{ name: "Home", item: HOME_URL }, ...(path === "/guides" ? [] : [{name: "Guides", item: SITE_URL + "/guides"}]), { name: page.title }])]
+      jsonLd: [...(page.comparison ? [faqSchema(page.comparison)] : []), breadcrumbSchema([{ name: "Home", item: HOME_URL }, ...(path === "/guides" ? [] : [{name: "Guides", item: SITE_URL + "/guides"}]), { name: page.title }])]
     });
   }
 
@@ -357,7 +358,7 @@ export function buildStaticRoutes(): RouteContent[] {
       ...placeMetadata(city.name),
       h1: `Flats & Flatmates in ${city.name}`,
       bodyHtml: `
-        <p>${esc(CITY_LEAD[city.slug])}</p>
+        <p>${esc(CITY_LEAD[city.slug] ?? "Compare rooms and flatmates in " + city.name)}</p>
         ${placeAnswers(cityQuestions)}
         <h2>Popular Neighborhoods</h2>
         <ul>${hoodListHtml}</ul>

@@ -12,7 +12,7 @@ export function cityFaq(cityName: string, areas: ReadonlyArray<Neighborhood>): F
     },
     {
       question: `Are the listings in ${cityName} verified?`,
-      answer: "Confirm the rent and move-in date with the poster and visit the room. Photos are optional at posting."
+      answer: "We do not guarantee that every room has been independently verified. Confirm the rent and move-in date with the poster and visit the room. Photos are optional at posting."
     },
     {
       question: `Is 360 Flatmates free to use in ${cityName}?`,
@@ -37,7 +37,7 @@ export function neighbourhoodFaq(cityName: string, area: Neighborhood, nearby: R
     },
     {
       question: `Are rooms in ${area.name} verified?`,
-      answer: "Confirm the rent and move-in date with the poster and visit the room. Photos are optional at posting."
+      answer: "We do not guarantee that every room has been independently verified. Confirm the rent and move-in date with the poster and visit the room. Photos are optional at posting."
     },
     {
       question: `Which other areas can I compare with ${area.name}?`,

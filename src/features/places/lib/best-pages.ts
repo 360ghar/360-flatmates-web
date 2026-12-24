@@ -160,14 +160,14 @@ const PG_PRODUCTS: BestProduct[] = [
   {
     name: "Stanza Living",
     details:
-      "A managed PG operator. Compare room occupancy and meal plans across its Gurugram residences.",
+      "A managed PG operator with shared rooms on Sohna Road in Gurugram.",
     sources: ["https://www.stanzaliving.com/gurgaon"],
     checkedOn: CHECKED_ON,
   },
   {
     name: "Zolo",
     details:
-      "A co-living operator. Check the room type and services included at the specific Gurgaon residence.",
+      "A co-living operator with properties in Sector 17 and DLF Phase 3 in Gurugram.",
     sources: ["https://zolostays.com/women-pgs-in-gurugram"],
     checkedOn: CHECKED_ON,
   },

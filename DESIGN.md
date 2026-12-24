@@ -250,4 +250,4 @@ always visible.
 
 ### Public guides and calculators
 
-Use the site header and PageBand, one clear question or task per page and a direct answer above the first action. Keep examples labelled and show rupees per household and per person separately. Use soft paper for inputs, pine for the result and the clay primary action for the next step. Explain empty room lists in words. Keep other neighbourhoods and ways to save a search available.
+Use the site header and PageBand, one clear question or task per page and a direct answer above the first action. Keep examples labelled and label household inputs and per-person results clearly. Use soft paper for inputs, pine for the result and the clay primary action for the next step. Explain empty room lists in words. Keep other neighbourhoods and ways to save a search available.

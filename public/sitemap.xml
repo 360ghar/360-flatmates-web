@@ -6,6 +6,10 @@
     <loc>https://flatmates.360ghar.com/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://flatmates.360ghar.com/og-image.webp</image:loc>
+      <image:title>Find Flatmates and Rooms in Bangalore and Gurugram</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://flatmates.360ghar.com/discover</loc>
@@ -155,91 +159,163 @@
     <loc>https://flatmates.360ghar.com/cities/bangalore</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://flatmates.360ghar.com/og-image.webp</image:loc>
+      <image:title>Find Flatmates &amp; Rooms in Bangalore</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://flatmates.360ghar.com/cities/bangalore/koramangala</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://flatmates.360ghar.com/og-image.webp</image:loc>
+      <image:title>Find Flatmates &amp; Rooms in Koramangala, Bangalore</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://flatmates.360ghar.com/cities/bangalore/indiranagar</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://flatmates.360ghar.com/og-image.webp</image:loc>
+      <image:title>Find Flatmates &amp; Rooms in Indiranagar, Bangalore</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://flatmates.360ghar.com/cities/bangalore/whitefield</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://flatmates.360ghar.com/og-image.webp</image:loc>
+      <image:title>Find Flatmates &amp; Rooms in Whitefield, Bangalore</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://flatmates.360ghar.com/cities/bangalore/electronic-city</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://flatmates.360ghar.com/og-image.webp</image:loc>
+      <image:title>Find Flatmates &amp; Rooms in Electronic City, Bangalore</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://flatmates.360ghar.com/cities/bangalore/hsr-layout</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://flatmates.360ghar.com/og-image.webp</image:loc>
+      <image:title>Find Flatmates &amp; Rooms in HSR Layout, Bangalore</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://flatmates.360ghar.com/cities/bangalore/jayanagar</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://flatmates.360ghar.com/og-image.webp</image:loc>
+      <image:title>Find Flatmates &amp; Rooms in Jayanagar, Bangalore</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://flatmates.360ghar.com/cities/bangalore/btm-layout</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://flatmates.360ghar.com/og-image.webp</image:loc>
+      <image:title>Find Flatmates &amp; Rooms in BTM Layout, Bangalore</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://flatmates.360ghar.com/cities/bangalore/marathahalli</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://flatmates.360ghar.com/og-image.webp</image:loc>
+      <image:title>Find Flatmates &amp; Rooms in Marathahalli, Bangalore</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://flatmates.360ghar.com/cities/bangalore/bellandur</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://flatmates.360ghar.com/og-image.webp</image:loc>
+      <image:title>Find Flatmates &amp; Rooms in Bellandur, Bangalore</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://flatmates.360ghar.com/cities/bangalore/hebbal</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://flatmates.360ghar.com/og-image.webp</image:loc>
+      <image:title>Find Flatmates &amp; Rooms in Hebbal, Bangalore</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://flatmates.360ghar.com/cities/gurugram</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://flatmates.360ghar.com/og-image.webp</image:loc>
+      <image:title>Find Flatmates &amp; Rooms in Gurugram</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://flatmates.360ghar.com/cities/gurugram/dlf-phase-1-5</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://flatmates.360ghar.com/og-image.webp</image:loc>
+      <image:title>Find Flatmates &amp; Rooms in DLF Phase 1-5, Gurugram</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://flatmates.360ghar.com/cities/gurugram/golf-course-road</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://flatmates.360ghar.com/og-image.webp</image:loc>
+      <image:title>Find Flatmates &amp; Rooms in Golf Course Road, Gurugram</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://flatmates.360ghar.com/cities/gurugram/sector-29</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://flatmates.360ghar.com/og-image.webp</image:loc>
+      <image:title>Find Flatmates &amp; Rooms in Sector 29, Gurugram</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://flatmates.360ghar.com/cities/gurugram/mg-road</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://flatmates.360ghar.com/og-image.webp</image:loc>
+      <image:title>Find Flatmates &amp; Rooms in MG Road, Gurugram</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://flatmates.360ghar.com/cities/gurugram/sohna-road</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://flatmates.360ghar.com/og-image.webp</image:loc>
+      <image:title>Find Flatmates &amp; Rooms in Sohna Road, Gurugram</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://flatmates.360ghar.com/cities/gurugram/cyber-city</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://flatmates.360ghar.com/og-image.webp</image:loc>
+      <image:title>Find Flatmates &amp; Rooms in Cyber City, Gurugram</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://flatmates.360ghar.com/best-flatmate-finder-apps-india</loc>

@@ -6,11 +6,11 @@ Active contributors: Saksham
 
 The React app ships HTML for each public URL. Browsers and crawlers receive the same documents. Vite builds the shell after type checking and icon generation. `scripts/generate-static-html.ts` then injects route metadata, visible headings, answers and ordinary anchor links. React replaces the fallback on mount and takes over the route metadata. Source the guide and article text from `resources.ts` and `evergreen.ts`. The home, city and area pages use the same question lists in static markup and React.
 
-An anonymous inventory snapshot feeds the HTML, room links and XML. A failure stops a production build. Run `npm run check:seo` after building to check the XML, metadata, structured data syntax and reachability of every URL within three links of home. Check the rendered browser separately. `llms.txt` is a convenience directory.
+An anonymous inventory snapshot feeds the HTML, room links and XML. A failure stops a production build. Run `npm run check:seo` after building to check the XML, metadata, structured data syntax and reachability of every URL within three links of home. Check the rendered browser separately. `llms.txt` is a convenience file.
 
 ## Prerender internals (`scripts/prerender.ts`, manual alternative)
 
-The build does not run this script; step 6 above replaces it. `scripts/prerender.ts` is kept as a headless-Chromium alternative that renders the real app. It needs a built `dist/` and `npx playwright install chromium`. The whole step is in four phases: start the preview server, capture every route into memory, stop the browser, flush the captured HTML to disk.
+The build does not run this script; the production HTML generator replaces it. `scripts/prerender.ts` is kept as a headless-Chromium alternative that renders the real app. It needs a built `dist/` and `npx playwright install chromium`. The whole step is in four phases: start the preview server, capture every route into memory, stop the browser, flush the captured HTML to disk.
 
 ### Phase 1, start the preview server
 
@@ -49,7 +49,7 @@ Listing pages are the volume driver (one page per discoverable listing). Routes 
 | Env var | Default | Effect |
 | --- | --- | --- |
 | `PRERENDER_CONCURRENCY` | `20` | Max simultaneous Chromium tabs while capturing. Netlify sets this to `20` in `netlify.toml`. |
-| `PRERENDER_LISTINGS` | unset (on) | Set `PRERENDER_LISTINGS=0` to skip per-listing pages, useful for a fast smoke build. |
+| `PRERENDER_LISTINGS` | unset (on) | The manual Chromium alternative can skip listing capture. Production static builds always require complete inventory. |
 | `PRERENDER_PORT` | `4178` | Override the preview server port if it conflicts. |
 
 Failure handling is split into two tiers:

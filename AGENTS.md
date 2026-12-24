@@ -102,7 +102,7 @@ Vite + React Router v7 SPA consuming a shared FastAPI backend (`/api/v1`). Clien
 
 ### Progressive Enhancement & SEO
 
-The build runs Vite, then `scripts/generate-static-html.ts` to create public pages, XML and a directory from the same inventory. Use `npm run check:seo` against dist. Keep public routes in sync with `scripts/lib/route-content.ts`, React Router and the sitemap contract. Blog articles live in `src/features/blog/lib/evergreen.ts`. Production builds on main or CONTEXT=production require a complete anonymous rental feed. Local and preview builds skip it. Check `worker.ts` when changing routes. It serves registered deep links, revalidates room eligibility and returns 404 for unknown URLs. See `docs/search-growth.md` for deployment checks.
+The build runs Vite, then `scripts/generate-static-html.ts` to create HTML and XML from public routes and active rooms, plus a static-only llms.txt. Use `npm run check:seo` against dist. Keep public routes in sync with `scripts/lib/route-content.ts`, React Router and the sitemap contract. Blog articles live in `src/features/blog/lib/evergreen.ts`. Production builds on main or CONTEXT=production require a complete anonymous rental feed. Local and preview builds skip it. Check `worker.ts` when changing routes. It serves registered deep links, revalidates room eligibility and returns 404 for unknown URLs. See `docs/search-growth.md` for deployment checks.
 
 ### FOUC Mitigation
 
