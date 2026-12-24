@@ -81,4 +81,4 @@ interface MessageOut {
 | `src/lib/api/conversation.types.ts` | `ConversationSummary`, `ConversationPropertyContext`, `ConversationQnAState`, `MessageOut`, `MessageCreate`, `MessageListResponse`, `ConversationCreate` |
 | `src/lib/api/types.ts` | Re-exports all conversation and message types |
 | `src/lib/data/domain.ts` | `ConversationSource`, `ConversationStatus`, `MessageType` |
-| `src/features/chat/hooks/useConversations.ts` | `useConversations`, `useConversation`, `useMessages`, `useSendMessage` (with optimistic send), `useCreateConversation` |
+| `src/features/chat/hooks/useConversations.ts` | `useInfiniteConversations`, `useConversation`, `useMessages`, `useSendMessage` (with optimistic send), `useCreateConversation` |

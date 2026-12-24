@@ -65,7 +65,7 @@ Each mutation invalidates the `["search", "alerts"]` query key on success, so th
 
 ## The in-app notifications page
 
-`NotificationsPage` (`src/features/notifications/pages/NotificationsPage.tsx`) is the inbox at `/notifications`. It loads notifications via `useNotifications()` (from `src/features/notifications/hooks/useNotifications.ts`, hitting `GET /flatmates/notifications`), maps each through `notificationToNotificationCardProps`, and renders a list of `NotificationCard` components with relative timestamps. Each card is interactive: tapping it marks the notification read (via `useMarkNotificationRead`, `PUT /flatmates/notifications/{id}`) and navigates to the notification's `route` if one is set. A "Mark all read" button appears when any notification is unread, calling `useMarkAllNotificationsRead` (`PUT /flatmates/notifications` with `mark_all_read: true`). Both mutations invalidate the `["notifications"]` query key.
+`NotificationsPage` (`src/features/notifications/pages/NotificationsPage.tsx`) is the inbox at `/notifications`. It loads notifications via `useInfiniteNotifications()` (from `src/features/notifications/hooks/useNotifications.ts`, hitting `GET /flatmates/notifications`), maps each through `notificationToNotificationCardProps`, and renders a list of `NotificationCard` components with relative timestamps. Each card is interactive: tapping it marks the notification read (via `useMarkNotificationRead`, `PUT /flatmates/notifications/{id}`) and navigates to the notification's `route` if one is set. A "Mark all read" button appears when any notification is unread, calling `useMarkAllNotificationsRead` (`PUT /flatmates/notifications` with `mark_all_read: true`). Both mutations invalidate the `["notifications"]` query key.
 
 The `NotificationCard` molecule (`src/features/notifications/components/NotificationCard.tsx`) renders the icon, title, description, timestamp, and an unread dot. Each notification type maps to a tone and a lucide icon: `new_match` (pink, Heart), `new_message` (blue, MessageCircle), `listing_approved` (success, CheckCircle2), `listing_rejected` (error, XCircle), `visit_scheduled` (teal, CalendarCheck), `visit_confirmed` (success, CalendarCheck), `general` (accent, Bell). Unread cards get a 3px accent left border to signal state beyond color alone.
 
@@ -98,6 +98,6 @@ For the notification event payload shapes, see [Real-time](real-time.md) and [op
 | `src/features/alerts/pages/AlertsPage.tsx` | Saved-search alert list with create, pause, delete |
 | `src/features/notifications/pages/NotificationsPage.tsx` | In-app notifications inbox with mark-read and mark-all-read |
 | `src/features/notifications/components/NotificationCard.tsx` | Notification card with type-to-tone icon mapping |
-| `src/features/notifications/hooks/useNotifications.ts` | `useNotifications`, `useMarkNotificationRead`, `useMarkAllNotificationsRead` |
+| `src/features/notifications/hooks/useNotifications.ts` | `useInfiniteNotifications`, `useMarkNotificationRead`, `useMarkAllNotificationsRead` |
 | `src/features/listings/hooks/useSearch.ts` | `useSearchAlerts`, `useCreateSearchAlert`, `useUpdateSearchAlert`, `useDeleteSearchAlert` |
 | `src/hooks/useFlatmatesRealtime.ts` | Supabase Broadcast event dispatch and notification query invalidation |

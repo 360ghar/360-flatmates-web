@@ -92,7 +92,7 @@ This page summarizes the chat implementation. For the page-by-page spec of the c
 | `src/features/chat/components/ChatThread.tsx` | Presentational thread: header, log, composer, modals, scroll anchoring |
 | `src/features/chat/components/ChatMessageBubble.tsx` | Message bubble with sending/sent/read/failed status |
 | `src/features/chat/components/ConversationRow.tsx` | Inbox row with avatar, preview, timestamp, unread badge |
-| `src/features/chat/hooks/useConversations.ts` | `useConversations`, `useConversation`, `useMessages`, `useSendMessage`, `useCreateConversation` |
+| `src/features/chat/hooks/useConversations.ts` | `useInfiniteConversations`, `useConversation`, `useMessages`, `useSendMessage`, `useCreateConversation` |
 | `src/features/chat/store.ts` | Vanilla Zustand store for drafts, typing, active conversation |
 | `src/hooks/useFlatmatesRealtime.ts` | Supabase Broadcast hook, `new_message` / `conversation_updated` invalidation |
 | `src/lib/api/conversation.types.ts` | `ConversationSummary`, `MessageOut`, `MessageCreate`, `ConversationCreate` types |

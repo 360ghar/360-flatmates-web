@@ -9,7 +9,6 @@ vi.mock("@/lib/api", () => ({
 }));
 
 import {
-  useConversations,
   useMessages,
   useSendMessage
 } from "@/features/chat/hooks/useConversations";
@@ -30,56 +29,6 @@ function createWrapper() {
 describe("useConversations hooks", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-  });
-
-  describe("useConversations", () => {
-    it("uses query key ['conversations']", async () => {
-      const mockConversations = [
-        {
-          id: 1,
-          source: "listing_interest",
-          status: "active",
-          peer: { id: 202, full_name: "Aditi", mode: "open_to_both" }
-        }
-      ];
-      mockRequest.mockResolvedValue({
-        items: mockConversations,
-        next_cursor: null,
-        has_more: false,
-        limit: 30
-      });
-
-      const queryClient = new QueryClient({
-        defaultOptions: { queries: { retry: false } }
-      });
-      const wrapper = ({ children }: { children: React.ReactNode }) => (
-        <QueryClientProvider client={queryClient}>
-          {children}
-        </QueryClientProvider>
-      );
-
-      renderHook(() => useConversations(), { wrapper });
-      await waitFor(() => expect(mockRequest).toHaveBeenCalled());
-
-      const cache = queryClient.getQueryData(["conversations"]);
-      expect(cache).toEqual(mockConversations);
-    });
-
-    it("requests GET /flatmates/conversations", async () => {
-      mockRequest.mockResolvedValue({
-        items: [],
-        next_cursor: null,
-        has_more: false,
-        limit: 30
-      });
-
-      renderHook(() => useConversations(), { wrapper: createWrapper() });
-
-      await waitFor(() => expect(mockRequest).toHaveBeenCalled());
-      const call = mockRequest.mock.calls[0][0];
-      expect(call.method).toBe("GET");
-      expect(call.path).toBe("/flatmates/conversations");
-    });
   });
 
   describe("useMessages(conversationId, page)", () => {

@@ -31,7 +31,7 @@ The `type` field is a free-form string rather than a closed enum because the bac
 
 The notifications hooks live in `src/features/notifications/hooks/useNotifications.ts`:
 
-- `useNotifications(filters?)` lists notifications, optionally filtered.
+- `useInfiniteNotifications(filters?)` lists notifications page by page, optionally filtered.
 - `useMarkNotificationRead()` puts to `PUT /flatmates/notifications/{id}` with a `MarkNotificationReadPayload` (`{ is_read: boolean }`).
 - `useMarkAllNotificationsRead()` puts to `PUT /flatmates/notifications` with a `MarkAllNotificationsReadPayload` (`{ mark_all_read: true }`).
 
@@ -62,5 +62,5 @@ Notifications are also delivered live through the bootstrap-configured Supabase 
 | --- | --- |
 | `src/lib/api/notification.types.ts` | `FlatmatesNotification`, `MarkNotificationReadPayload`, `MarkAllNotificationsReadPayload`, `NotificationFilters` |
 | `src/lib/api/types.ts` | Re-exports notification types |
-| `src/features/notifications/hooks/useNotifications.ts` | `useNotifications`, `useMarkNotificationRead`, `useMarkAllNotificationsRead` |
+| `src/features/notifications/hooks/useNotifications.ts` | `useInfiniteNotifications`, `useMarkNotificationRead`, `useMarkAllNotificationsRead` |
 | `src/hooks/useFlatmatesRealtime.ts` | Broadcast event handling and notification query invalidation |

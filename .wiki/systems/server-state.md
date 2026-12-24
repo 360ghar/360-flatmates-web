@@ -53,9 +53,9 @@ The scopes in use:
 | `search` | `useSearch` | `["search", "web", filters]`, `["search", "saved"]`, `["search", "alerts"]` |
 | `swipes` | `useSwipes` | `["swipes", "deck", filters]` |
 | `compatibility` | `useCompatibility` | `["compatibility", peerId]` |
-| `conversations` | `useConversations` | `["conversations", id, "messages", page]` |
+| `conversations` | `useInfiniteConversations`, `useMessages` | `["conversations", id, "messages", page]` |
 | `visits` | `useVisits` | `["visits", filters]`, `["visits", id]` |
-| `notifications` | `useNotifications` | `["notifications", filters]` |
+| `notifications` | `useInfiniteNotifications` | `["notifications", "infinite", filters]` |
 | `dashboard` | `useDashboard` | `["dashboard", "stats"]`, `["dashboard", "analytics", propertyId, period]` |
 | `admin` | `useAdmin` | `["admin", "listings", filters]`, `["admin", "reports", filters]`, `["admin", "stats"]` |
 | `catalogs` | `useCatalogs` | `["catalogs"]` |
@@ -70,7 +70,7 @@ Because invalidation uses prefix matching, `invalidateQueries({ queryKey: ["visi
 
 `src/hooks/queries/` re-exports every hook and the few types callers need (`AnalyticsPeriod`, `BlockedUser`, `ReverseGeocodeResult`). The hooks fall into three shapes:
 
-- **`useQuery` wrappers** for reads (`useMyProfile`, `useProperty`, `useWebSearch`, `useConversations`, `useVisits`, `useNotifications`, `useMatches`, `useDashboardStats`, `useAdminListings`, `useCities`, `useMapView`, `useShareCard`, `useCompatibility`).
+- **`useQuery` wrappers** for reads (`useMyProfile`, `useProperty`, `useWebSearch`, `useInfiniteConversations`, `useVisits`, `useInfiniteNotifications`, `useMatches`, `useDashboardStats`, `useAdminListings`, `useCities`, `useMapView`, `useShareCard`, `useCompatibility`).
 - **`useInfiniteQuery` wrappers** for paginated feeds (`useInfiniteWebSearch`).
 - **`useMutation` wrappers** for writes, which is where the interesting patterns live (next section).
 

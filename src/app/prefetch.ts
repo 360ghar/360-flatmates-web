@@ -1,29 +1,20 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { bootstrapOptions } from "@/hooks/queries/useBootstrap";
 import { myPropertiesOptions } from "@/features/listings/hooks/useProperties";
-import { myProfileOptions, peerProfilesOptions } from "@/hooks/queries/useProfiles";
+import { myProfileOptions } from "@/hooks/queries/useProfiles";
 import { swipeDeckOptions } from "@/features/swipe/hooks/useSwipes";
-import { conversationsOptions } from "@/features/chat/hooks/useConversations";
-import { matchesOptions, incomingLikesOptions } from "@/features/matches/hooks/useMatches";
-import { notificationsOptions } from "@/features/notifications/hooks/useNotifications";
+import { matchesOptions } from "@/features/matches/hooks/useMatches";
 import { catalogsOptions } from "@/hooks/queries/useCatalogs";
 
-type PrefetchFn = (qc: QueryClient, signal: AbortSignal) => Promise<unknown>;
-
-const ROUTE_PREFETCH_MAP: Record<string, PrefetchFn[]> = {
-  "/home": [(qc) => qc.prefetchQuery(bootstrapOptions), (qc) => qc.prefetchQuery(myProfileOptions), (qc) => qc.prefetchQuery(myPropertiesOptions), (qc) => qc.prefetchQuery(peerProfilesOptions()), (qc) => qc.prefetchQuery(swipeDeckOptions())],
+/** Only queries whose key the target page (or its shell) reads. */
+const ROUTE_PREFETCH_MAP: Record<string, ((qc: QueryClient) => Promise<void>)[]> = {
+  "/home": [(qc) => qc.prefetchQuery(bootstrapOptions), (qc) => qc.prefetchQuery(myProfileOptions)],
   "/swipe": [(qc) => qc.prefetchQuery(swipeDeckOptions())],
-  "/likes": [(qc) => qc.prefetchQuery(incomingLikesOptions()), (qc) => qc.prefetchQuery(matchesOptions), (qc) => qc.prefetchQuery(peerProfilesOptions())],
-  "/chats": [(qc) => qc.prefetchQuery(conversationsOptions)],
-  "/notifications": [(qc) => qc.prefetchQuery(notificationsOptions())],
-  "/explore": [(qc) => qc.prefetchQuery(catalogsOptions), (qc) => qc.prefetchQuery(peerProfilesOptions())],
-  // Dashboard stats are now derived from /properties/me, which is already
-  // prefetched for /home and /manage. Avoid a redundant request here.
-  "/manage": [(qc) => qc.prefetchQuery(myPropertiesOptions), (qc) => qc.prefetchQuery(myProfileOptions)],
+  "/likes": [(qc) => qc.prefetchQuery(matchesOptions)],
+  "/explore": [(qc) => qc.prefetchQuery(catalogsOptions)],
+  "/manage": [(qc) => qc.prefetchQuery(myPropertiesOptions)],
   "/profile": [(qc) => qc.prefetchQuery(myProfileOptions)],
   "/search": [(qc) => qc.prefetchQuery(catalogsOptions)]
-  // /dashboard, /saved-searches: removed - dashboard is derived locally,
-  // saved-searches/alerts are localStorage-backed and need no prefetch.
 };
 
 interface NetworkConnection {
@@ -56,29 +47,11 @@ export function shouldPrefetch(): boolean {
   return true;
 }
 
-let activeController: AbortController | null = null;
-
 export async function prefetchRouteQueries(
   queryClient: QueryClient,
   pathname: string
 ): Promise<void> {
   if (!shouldPrefetch()) return;
-
-  const fns = ROUTE_PREFETCH_MAP[pathname];
-  if (!fns) return;
-
-  // Cancel any in-flight prefetch from a previous route. This avoids
-  // burning bandwidth on queries the user is no longer about to need.
-  if (activeController) activeController.abort();
-  activeController = new AbortController();
-  const { signal } = activeController;
-
-  try {
-    await Promise.all(fns.map((fn) => fn(queryClient, signal)));
-  } catch (err) {
-    if ((err as { name?: string })?.name === "AbortError") return;
-    // Non-abort errors are swallowed — the real fetch will run on mount.
-  } finally {
-    if (activeController?.signal === signal) activeController = null;
-  }
+  // prefetchQuery never rejects; a failed load runs again when the page mounts.
+  await Promise.all((ROUTE_PREFETCH_MAP[pathname] ?? []).map((prefetch) => prefetch(queryClient)));
 }

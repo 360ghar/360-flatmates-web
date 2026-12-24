@@ -87,28 +87,6 @@ export function outgoingLikesInfiniteOptions() {
   });
 }
 
-/**
- * @deprecated Prefer `useIncomingLikesInfinite` for paginated loading.
- * Kept for back-compat with any non-paginated callers.
- */
-export function incomingLikesOptions(limit = 20, cursor?: string) {
-  return queryOptions({
-    queryKey: ["incoming-likes", limit, cursor],
-    queryFn: async ({ signal }) => {
-      const response = await apiClient.request<IncomingLikeCursorPage>({
-        method: "GET",
-        path: "/flatmates/likes",
-        query: { limit, cursor },
-        signal
-      });
-      // Defense-in-depth against envelope shape drift (see RCA for the
-      // notifications `h?.filter is not a function` regression).
-      return Array.isArray(response?.items) ? response.items : [];
-    },
-    staleTime: MATCHES_STALE_TIME
-  });
-}
-
 export function useUnmatchMutation() {
   const queryClient = useQueryClient();
 

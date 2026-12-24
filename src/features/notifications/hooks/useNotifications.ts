@@ -1,6 +1,5 @@
 import { useRealtimeFallbackInterval } from "@/hooks/useRealtimeFallback";
 import {
-  queryOptions,
   useInfiniteQuery,
   useMutation,
   useQuery,
@@ -19,30 +18,6 @@ import type {
 import type { QueryValue } from "@/lib/api/client";
 
 const NOTIFICATIONS_PAGE_SIZE = 20;
-
-export function notificationsOptions(filters?: NotificationFilters) {
-  return queryOptions({
-    queryKey: ["notifications", filters],
-    queryFn: async () => {
-      const response = await apiClient.request<NotificationCursorPage>({
-        method: "GET",
-        path: "/flatmates/notifications",
-        query: (filters ?? {}) as Record<string, QueryValue>
-      });
-      // Defense-in-depth: the backend returns a CursorPage envelope
-      // ({ items, has_more, next_cursor }). Guard against any future shape
-      // drift so consumers that treat `data` as an array never crash the
-      // ErrorBoundary (see RCA for the deployed `h?.filter is not a function`
-      // regression caused by the cursor-envelope refactor).
-      return Array.isArray(response?.items) ? response.items : [];
-    }
-  });
-}
-
-export function useNotifications(filters?: NotificationFilters) {
-  const refetchInterval = useRealtimeFallbackInterval("new_notification");
-  return useQuery({ ...notificationsOptions(filters), refetchInterval });
-}
 
 /**
  * Server-side unread total for the shell badge: `GET /flatmates/notifications/unread-count`

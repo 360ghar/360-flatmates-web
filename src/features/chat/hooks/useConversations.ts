@@ -3,7 +3,6 @@ import { useRealtimeFallbackInterval } from "@/hooks/useRealtimeFallback";
 import {
   type InfiniteData,
   infiniteQueryOptions,
-  queryOptions,
   useInfiniteQuery,
   useMutation,
   useQuery,
@@ -19,34 +18,9 @@ import type {
   MessageCursorPage
 } from "@/lib/api/types";
 
-export const conversationsOptions = queryOptions({
-  queryKey: ["conversations"],
-  queryFn: async () => {
-    const response = await apiClient.request<ConversationCursorPage>({
-      method: "GET",
-      path: "/flatmates/conversations"
-    });
-    // Defense-in-depth against envelope shape drift (see RCA for the
-    // notifications `h?.filter is not a function` regression).
-    return Array.isArray(response?.items) ? response.items : [];
-  }
-});
-
-export function useConversations() {
-  const refetchInterval = useRealtimeFallbackInterval("new_message");
-  return useQuery({ ...conversationsOptions, refetchInterval });
-}
-
 const CONVERSATIONS_PAGE_SIZE = 30;
 
-/**
- * Infinite cursor-paginated conversations list.
- *
- * The `/flatmates/conversations` endpoint now returns a `CursorPage<ConversationSummary>`.
- * `useConversations()` keeps returning the first page flat (for backwards-compat with
- * navigation/sidebar code that only renders the first N). For longer lists, callers
- * use this hook to grow the visible set without forcing a refetch.
- */
+/** Infinite cursor-paginated conversations list. */
 export function useInfiniteConversations() {
   const refetchInterval = useRealtimeFallbackInterval("new_message");
   return useInfiniteQuery({
@@ -283,7 +257,7 @@ export function useCreateConversation() {
  * row (e.g. on conversation-list click in `ChatsPage`).
  *
  * Calls `POST /flatmates/conversations/{id}/mark-read` and optimistically
- * zeroes the `unread_count` on the matching row in the `["conversations"]`
+ * zeroes the `unread_count` on the matching row in the inbox
  * cache so the bell badge updates without a refetch round-trip.
  */
 export function useMarkConversationRead() {
@@ -300,11 +274,6 @@ export function useMarkConversationRead() {
       const zeroUnread = (c: ConversationSummary) =>
         c.id === conversationId ? { ...c, unread_count: 0 } : c;
 
-      queryClient.setQueryData<ConversationSummary[]>(
-        ["conversations"],
-        (old) => (old ? old.map(zeroUnread) : old)
-      );
-      // Keep infinite inbox rows in sync with the first-page cache.
       queryClient.setQueriesData<InfiniteData<ConversationCursorPage>>(
         { queryKey: ["conversations", "infinite"] },
         (old) => {
