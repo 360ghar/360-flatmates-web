@@ -47,7 +47,7 @@ After publish, `PostPage` goes to `/post/review/:listingId`. The page shows a th
 
 ## Listing detail and actions
 
-`MyListingDetailPage` reads one listing with `useMyProperty(id)` and shows the listing card, the status, and three actions:
+`MyListingDetailPage` reads one listing with `useProperty(id)` and shows the listing card, the status, and three actions:
 
 | Action | Hook | Request | Effect |
 | --- | --- | --- | --- |

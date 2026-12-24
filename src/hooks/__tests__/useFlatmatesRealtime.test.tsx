@@ -184,7 +184,6 @@ describe("useFlatmatesRealtime", () => {
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ["visits", 5] });
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ["properties"] });
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ["properties", 9] });
-    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ["properties", 9, "mine"] });
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ["matches"] });
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ["incoming-likes"] });
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ["outgoing-likes"] });

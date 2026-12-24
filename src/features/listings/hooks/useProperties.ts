@@ -32,10 +32,11 @@ export const myPropertiesOptions = queryOptions({
 export function propertyOptions(id: number) {
   return queryOptions({
     queryKey: ["properties", id],
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       apiClient.request<PropertyDetail>({
         method: "GET",
-        path: `/properties/${id}`
+        path: `/properties/${id}`,
+        signal
       }),
     enabled: id > 0
   });
@@ -43,40 +44,6 @@ export function propertyOptions(id: number) {
 
 export function useProperty(id: number) {
   return useQuery(propertyOptions(id));
-}
-
-export function myPropertyOptions(id: number) {
-  return queryOptions({
-    queryKey: ["properties", id, "mine"],
-    queryFn: ({ signal }) =>
-      apiClient.request<PropertyDetail>({
-        method: "GET",
-        path: `/properties/${id}`,
-        signal
-      }),
-    enabled: id > 0
-  });
-}
-
-export function useMyProperty(id: number) {
-  return useQuery(myPropertyOptions(id));
-}
-
-export function adminPropertyOptions(id: number) {
-  return queryOptions({
-    queryKey: ["properties", id, "admin"],
-    queryFn: ({ signal }) =>
-      apiClient.request<PropertyDetail>({
-        method: "GET",
-        path: `/properties/${id}`,
-        signal
-      }),
-    enabled: id > 0
-  });
-}
-
-export function useAdminProperty(id: number) {
-  return useQuery(adminPropertyOptions(id));
 }
 
 export function useMyProperties() {
@@ -101,7 +68,6 @@ export function useCreateProperty() {
 
 function invalidateListing(queryClient: ReturnType<typeof useQueryClient>, id: number) {
   queryClient.invalidateQueries({ queryKey: ["properties", id] });
-  queryClient.invalidateQueries({ queryKey: ["properties", id, "mine"] });
   queryClient.invalidateQueries({ queryKey: ["properties", "mine"] });
 }
 
@@ -182,7 +148,6 @@ export function useDeleteProperty(id: number) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["properties", "mine"] });
       queryClient.removeQueries({ queryKey: ["properties", id] });
-      queryClient.removeQueries({ queryKey: ["properties", id, "mine"] });
     }
   });
 }

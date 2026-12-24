@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router";
 import { useForm, type DefaultValues } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMyProperty, useUpdateProperty } from "@/features/listings/hooks/useProperties";
+import { useProperty, useUpdateProperty } from "@/features/listings/hooks/useProperties";
 import { useDirtyFormGuard } from "@/hooks/useDirtyFormGuard";
 import { uiStore } from "@/lib/stores/ui-store";
 import { listingSchema, type ListingFormData } from "@/features/hosting/lib/listing-form";
@@ -27,7 +27,7 @@ export function MyListingEditPage() {
   const propertyId = Number(id);
   const navigate = useNavigate();
 
-  const { data: property, isLoading, error, refetch } = useMyProperty(propertyId);
+  const { data: property, isLoading, error, refetch } = useProperty(propertyId);
   const updateProperty = useUpdateProperty(propertyId);
 
   const [serverError, setServerError] = useState<string | null>(null);

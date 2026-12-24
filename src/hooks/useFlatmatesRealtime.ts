@@ -180,7 +180,6 @@ export function useFlatmatesRealtime({
           const propertyId = toPositiveNumber(data.property_id);
           if (propertyId !== null) {
             queryClient.invalidateQueries({ queryKey: ["properties", propertyId] });
-            queryClient.invalidateQueries({ queryKey: ["properties", propertyId, "mine"] });
           }
           break;
         }

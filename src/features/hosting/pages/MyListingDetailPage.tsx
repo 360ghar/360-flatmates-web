@@ -3,7 +3,7 @@ import { Page, PageHeader } from "@/components/ui/Layout";
 import { useState } from "react";
 import { useParams, useNavigate } from "react-router";
 import { Pause, Pencil, Play, Trash2 } from "lucide-react";
-import { useMyProperty, useDeleteProperty, useSetListingStatus } from "@/features/listings/hooks/useProperties";
+import { useProperty, useDeleteProperty, useSetListingStatus } from "@/features/listings/hooks/useProperties";
 import { ownerListingStatus } from "@/lib/api/property-fields";
 import { LISTING_STATUS_LABEL } from "@/lib/data";
 import { propertyToListingCardProps } from "@/features/listings/lib/adapters";
@@ -21,7 +21,7 @@ export function MyListingDetailPage() {
   const listingId = params.id as string;
   const propertyId = Number(listingId);
 
-  const { data: property, isLoading, error, refetch } = useMyProperty(propertyId);
+  const { data: property, isLoading, error, refetch } = useProperty(propertyId);
   const deleteProperty = useDeleteProperty(propertyId);
   const setStatus = useSetListingStatus(propertyId);
 

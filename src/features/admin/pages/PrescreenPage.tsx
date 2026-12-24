@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router";
-import { useAdminProperty } from "@/features/listings/hooks/useProperties";
+import { useProperty } from "@/features/listings/hooks/useProperties";
 import { useAdminModerate } from "@/features/admin/hooks/useAdmin";
 import { Card } from "@/components/ui/Card";
 import { Page, PageHeader } from "@/components/ui/Layout";
@@ -30,7 +30,7 @@ export function PrescreenPage() {
     navigate("/admin/moderation/listings", { replace: true });
   }, [idIsValid, navigate]);
 
-  const { data, isLoading, error, refetch } = useAdminProperty(
+  const { data, isLoading, error, refetch } = useProperty(
     idIsValid ? listingId : 0
   );
   const moderate = useAdminModerate();
