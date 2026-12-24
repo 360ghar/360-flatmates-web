@@ -189,7 +189,8 @@ export function useExploreFilters() {
         if (isSelected) {
           setFilters({ price_min: undefined, price_max: undefined });
         } else {
-          setFilters({ ...budget });
+          // Both ends change together: a bound left from the last budget would clash.
+          setFilters({ price_min: undefined, price_max: undefined, ...budget });
         }
         return;
       }
