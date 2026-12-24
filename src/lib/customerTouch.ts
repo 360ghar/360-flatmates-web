@@ -31,13 +31,20 @@ function assistant(host: string) {
   return key ? assistants[key] : undefined;
 }
 
+// Same rule as the server: a campaign may end in a real date, such as diwali-2026-12-24.
+function isDatedCampaign(value: string) {
+  const day = /^[A-Za-z_-]+(20\d{2}-\d{2}-\d{2})$/.exec(value)?.[1];
+  const date = new Date(day + 'T00:00:00Z');
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(day!);
+}
+
 export function landing(url: URL, referrer: string): Attribution {
   const tags: Attribution = {};
   for (const field of ['source', 'medium', 'campaign', 'content', 'referral']) {
     const value = url.searchParams.get(field === 'referral' ? 'ref' : 'utm_' + field)?.trim();
     // Require a short campaign slug. Never keep prose, phone-like codes or search terms.
     if (value && /^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(value) &&
-        value.replace(/\D/g, '').length < 7) tags[field] = value;
+        (value.replace(/\D/g, '').length < 7 || (field === 'campaign' && isDatedCampaign(value)))) tags[field] = value;
   }
   const host = referrer ? new URL(referrer).hostname : '';
   const tagged = tagSource((url.searchParams.get('utm_source') || '').trim().toLowerCase());
