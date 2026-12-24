@@ -235,7 +235,7 @@ export function SearchPage() {
   const handleFilterToggle = useCallback(
     (sectionId: string, value: string) => {
       if (sectionId === "city") {
-        setParams({ city: Number(value), cursor: "" });
+        setParams({ city: params.city === Number(value) ? 0 : Number(value), cursor: "" });
       } else if (sectionId === "bedrooms") {
         setParams({
           bedrooms: params.bedrooms === value ? "" : value,
@@ -258,7 +258,7 @@ export function SearchPage() {
         setParams({ kitchen: next, cursor: "" });
       }
     },
-    [params.bedrooms, params.amenities, params.furnishing, params.kitchen, setParams]
+    [params.city, params.bedrooms, params.amenities, params.furnishing, params.kitchen, setParams]
   );
 
   const handleClearFilters = useCallback(() => {
@@ -344,7 +344,9 @@ export function SearchPage() {
               params.bedrooms ||
               params.amenities.length > 0 ||
               params.furnishing.length > 0 ||
-              params.kitchen.length > 0
+              params.kitchen.length > 0 ||
+              params.priceMin !== null ||
+              params.priceMax !== null
           )}
           onClearFilters={handleClearFilters}
         />
