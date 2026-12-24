@@ -7,7 +7,7 @@ import { ProgressRing } from "@/components/ui/ProgressRing";
 import { TrustBadge } from "@/components/ui/TrustBadge";
 import { Badge } from "@/components/ui/Badge";
 import { SwipeActionBar } from "./SwipeActionBar";
-import { buttonClasses, cn, focusRing } from "@/components/ui/component-utils";
+import { cn, focusRing } from "@/components/ui/component-utils";
 import { CollapsedProfileBadges } from "./CollapsedProfileBadges";
 import { SwipeableCard } from "./SwipeableCard";
 import { profilePhotos } from "@/features/swipe/lib/swipeDeck.utils";
@@ -17,25 +17,17 @@ export type { SwipeDeckProps, SwipeProfile } from "@/features/swipe/lib/swipeDec
 
 export function SwipeDeck({
   profiles,
-  currentIndex: controlledIndex,
   onPass,
   onLike,
   onSuperLike,
   onExpand,
   onEmptyAction,
   isAnimating: externalAnimating = false,
-  onIndexChange,
-  multiSelect = false,
-  selectedIds,
-  onSelectToggle,
-  onMultiSelectAction,
-  multiSelectActionLabel = "Remove selected",
   className,
   ...props
 }: SwipeDeckProps) {
   const prefersReducedMotion = useReducedMotion() === true;
-  const [internalIndex, setInternalIndex] = useState(0);
-  const currentIndex = controlledIndex ?? internalIndex;
+  const [currentIndex, setCurrentIndex] = useState(0);
   const [exitDirection, setExitDirection] = useState<SwipeDirection>(null);
   const [isExpanded, setIsExpanded] = useState(() => window.innerWidth >= 768);
   const hasSwipedRef = useRef(false);
@@ -88,30 +80,23 @@ export function SwipeDeck({
    * `profiles.length - 1` and only clear `exitDirection` if we
    * actually advanced. */
   const handleExitComplete = useCallback(() => {
-    if (controlledIndex === undefined) {
-      const swipedProfileId = swipedProfileIdRef.current;
-      // Functional update: reads the latest committed index instead of the
-      // closure's `internalIndex`, so two exit-complete firings in the same
-      // tick (e.g. a fast double-swipe) each advance from the other's result
-      // instead of both computing the same stale `next`.
-      setInternalIndex((i) => {
-        const activeCardWasRemoved =
-          swipedProfileId !== null && profiles[i]?.id !== swipedProfileId;
-        const next = activeCardWasRemoved
-          ? Math.min(i, Math.max(0, profiles.length - 1))
-          : i + 1 < profiles.length
-            ? i + 1
-            : i;
-        onIndexChange?.(next);
-        return next;
-      });
-    } else {
-      onIndexChange?.(controlledIndex);
-    }
+    const swipedProfileId = swipedProfileIdRef.current;
+    // Functional update: reads the latest committed index, so two exit-complete
+    // firings in the same tick (e.g. a fast double-swipe) each advance from the
+    // other's result instead of both computing the same stale `next`.
+    setCurrentIndex((i) => {
+      const activeCardWasRemoved =
+        swipedProfileId !== null && profiles[i]?.id !== swipedProfileId;
+      return activeCardWasRemoved
+        ? Math.min(i, Math.max(0, profiles.length - 1))
+        : i + 1 < profiles.length
+          ? i + 1
+          : i;
+    });
     setExitDirection(null);
     hasSwipedRef.current = false;
     swipedProfileIdRef.current = null;
-  }, [controlledIndex, profiles, onIndexChange]);
+  }, [profiles]);
 
   /* ----- Empty state ----- */
   if (!current) {
@@ -213,9 +198,6 @@ export function SwipeDeck({
               profile={current}
               isExpanded={isExpanded}
               disabled={externalAnimating || prefersReducedMotion}
-              multiSelect={multiSelect}
-              isSelected={!!selectedIds?.includes(current.id)}
-              onTapSelect={onSelectToggle ? () => onSelectToggle(current.id) : undefined}
               onSwipePass={() => performSwipe("pass", current.id)}
               onSwipeLike={() => performSwipe("like", current.id)}
               onSwipeSuperLike={() => performSwipe("super_like", current.id)}
@@ -228,49 +210,12 @@ export function SwipeDeck({
           ) : null}
         </AnimatePresence>
       </div>
-      {multiSelect ? (
-        <div
-          className="flex flex-wrap items-center justify-between gap-3 rounded-hand bg-surface paper-grain shadow-sm p-3"
-          role="region"
-          aria-label="Multi-select actions"
-        >
-          <span className="text-body-sm text-ink-2">
-            {selectedIds && selectedIds.length > 0
-              ? `${selectedIds.length} selected`
-              : "Tap a card to select"}
-          </span>
-          <div className="flex items-center gap-2">
-            {selectedIds && selectedIds.length > 0 ? (
-              <button
-                type="button"
-                className="text-body-sm text-ink-3 hover:text-ink"
-                onClick={() => selectedIds.forEach((id) => onSelectToggle?.(id))}
-              >
-                Clear
-              </button>
-            ) : null}
-            <button
-              type="button"
-              disabled={!selectedIds || selectedIds.length === 0}
-              onClick={() => {
-                if (selectedIds && selectedIds.length > 0) {
-                  onMultiSelectAction?.(selectedIds);
-                }
-              }}
-              className={buttonClasses("destructive", "compact")}
-            >
-              {multiSelectActionLabel}
-            </button>
-          </div>
-        </div>
-      ) : (
-        <SwipeActionBar
-          onLike={() => performSwipe("like", current.id)}
-          onPass={() => performSwipe("pass", current.id)}
-          onSuperLike={() => performSwipe("super_like", current.id)}
-          disabled={externalAnimating}
-        />
-      )}
+      <SwipeActionBar
+        onLike={() => performSwipe("like", current.id)}
+        onPass={() => performSwipe("pass", current.id)}
+        onSuperLike={() => performSwipe("super_like", current.id)}
+        disabled={externalAnimating}
+      />
     </section>
     </LazyMotion>
   );

@@ -32,9 +32,6 @@ export function SwipeableCard({
   profile,
   isExpanded,
   disabled,
-  multiSelect = false,
-  isSelected = false,
-  onTapSelect,
   onSwipePass,
   onSwipeLike,
   onSwipeSuperLike,
@@ -44,9 +41,6 @@ export function SwipeableCard({
   profile: SwipeProfile;
   isExpanded: boolean;
   disabled: boolean;
-  multiSelect?: boolean;
-  isSelected?: boolean;
-  onTapSelect?: () => void;
   onSwipePass: () => void;
   onSwipeLike: () => void;
   onSwipeSuperLike: () => void;
@@ -148,51 +142,9 @@ export function SwipeableCard({
         className={cn(
           "h-full w-full overflow-hidden rounded-cut-lg bg-surface text-left shadow-sm relative",
           "transition-shadow duration-150 ease-out",
-          "hover:shadow-hover",
-          isSelected && "ring-4 ring-accent"
+          "hover:shadow-hover"
         )}
       >
-        {multiSelect && onTapSelect ? (
-          <button
-            type="button"
-            onClick={onTapSelect}
-            aria-pressed={isSelected}
-            aria-label={
-              isSelected
-                ? `Deselect ${profile.name}`
-                : `Select ${profile.name}`
-            }
-            className="absolute inset-0 z-20 flex items-start justify-end p-3"
-            data-testid={`select-card-${profile.id}`}
-          >
-            <span
-              className={cn(
-                "flex h-7 w-7 items-center justify-center rounded-full border-2 transition-colors",
-                isSelected
-                  ? "border-accent bg-accent text-on-clay"
-                  : "border-line bg-surface/80 text-ink-2"
-              )}
-            >
-              {isSelected ? (
-                <svg
-                  aria-hidden="true"
-                  width="14"
-                  height="14"
-                  viewBox="0 0 14 14"
-                  fill="none"
-                >
-                  <path
-                    d="M2 7L5.5 10.5L12 4"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              ) : null}
-            </span>
-          </button>
-        ) : null}
         {isExpanded ? (
           /* ---- EXPANDED VIEW: Side-by-side on desktop/tablet, full-scroll on mobile ---- */
           <div className="flex h-full flex-col overflow-y-auto md:flex-row md:overflow-hidden">

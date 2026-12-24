@@ -133,9 +133,6 @@ export function SwipePage() {
   }, []);
 
   /* ----- Rendering ----- */
-  // Multi-select batch-unswipe is intentionally omitted for the flatmate deck:
-  // POST /swipes/batch-remove only accepts property_ids, not user IDs.
-
   if (isLoading) return <SwipeCardSkeleton />;
 
   // A failed refill keeps the cards that are left.

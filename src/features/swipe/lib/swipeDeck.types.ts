@@ -58,7 +58,6 @@ export interface SwipeProfile {
 
 export interface SwipeDeckProps extends HTMLAttributes<HTMLDivElement> {
   profiles: SwipeProfile[];
-  currentIndex?: number;
   onPass?: (profileId: string) => void;
   onLike?: (profileId: string) => void;
   onSuperLike?: (profileId: string) => void;
@@ -66,18 +65,6 @@ export interface SwipeDeckProps extends HTMLAttributes<HTMLDivElement> {
   onEmptyAction?: () => void;
   /** Controlled by SwipePage to disable gestures during API mutation */
   isAnimating?: boolean;
-  /** Called when the active card index changes (for keyboard swipe integration) */
-  onIndexChange?: (index: number) => void;
-  /** When true, taps on cards toggle their selection in a multi-select set. */
-  multiSelect?: boolean;
-  /** The currently-selected set of profile ids (controlled). */
-  selectedIds?: string[];
-  /** Fires when the user toggles a card in multi-select mode. */
-  onSelectToggle?: (profileId: string) => void;
-  /** Fires when the user confirms a multi-select action (e.g. "Remove selected"). */
-  onMultiSelectAction?: (selectedIds: string[]) => void;
-  /** Label for the multi-select confirm button. Defaults to "Remove selected". */
-  multiSelectActionLabel?: string;
 }
 
 export type SwipeDirection = "left" | "right" | "up" | null;
