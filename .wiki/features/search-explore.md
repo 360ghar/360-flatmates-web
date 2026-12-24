@@ -2,7 +2,7 @@
 
 Active contributors: Saksham
 
-Search and explore are the two surfaces where a user actively hunts for a place or a flatmate. Search is public; explore needs sign-in. Search is the keyword and filter grid at `/search` (with its natural-language sibling at `/search/semantic`). Explore is the Leaflet map at `/explore` where pins and clusters ride over the viewport. This page covers both surfaces: the filter panel, the result grids, the map view, reverse geocoding via Nominatim, the persisted filter and viewport stores, saved searches, and search alerts. For the unauthenticated, SEO-oriented counterpart that prospective users hit before they sign up, see [Public discover](discover.md). For the listing detail page those results open into, see [Listing management](listing-management.md).
+Search and explore are the two surfaces where a user actively hunts for a place or a flatmate. Search is public; explore needs sign-in. Search is the keyword and filter grid at `/search` (with its natural-language sibling at `/search/semantic`). Explore is the Leaflet map at `/explore` where pins ride over the viewport. This page covers both surfaces: the filter panel, the result grids, the map view, reverse geocoding via Nominatim, the persisted filter and viewport stores, saved searches, and search alerts. For the unauthenticated, SEO-oriented counterpart that prospective users hit before they sign up, see [Public discover](discover.md). For the listing detail page those results open into, see [Listing management](listing-management.md).
 
 ## Two surfaces, one filter vocabulary
 
@@ -12,7 +12,7 @@ Both surfaces talk to the same backend (`GET /properties`) through the same `Sea
 | --- | --- | --- | --- | --- |
 | Search | `/search` | `src/features/listings/pages/SearchPage.tsx` | `ListingCard` grid with infinite scroll | Inline search bar, city and bedrooms dropdowns, amenities `BottomSheet` |
 | Semantic search | `/search/semantic` | `src/features/listings/pages/SemanticSearchPage.tsx` (wraps `src/features/listings/components/SemanticSearchClient.tsx`) | `SearchResults` organism | Must-have amenities chips |
-| Explore (map) | `/explore` | `src/features/explore/pages/ExplorePage.tsx` | Leaflet pins and clusters | `FilterPanel` inside `BottomSheet` (mobile) and right-side `Drawer` (tablet and desktop) |
+| Explore (map) | `/explore` | `src/features/explore/pages/ExplorePage.tsx` | Leaflet pins | `FilterPanel` inside `BottomSheet` (mobile) and right-side `Drawer` (tablet and desktop) |
 
 `/search` and `/search/semantic` are adaptive routes in `src/app/routes.tsx`: they are not behind `AuthGuard`. A signed-in user sees them inside the app shell, and a visitor sees them with the public header. `/explore` is behind `AuthGuard`. The `SemanticSearchPage` and `SemanticSearchClient` are the natural-language variant that flips `semantic_search: true` in the filters so the backend can interpret free-text descriptions.
 
@@ -34,13 +34,13 @@ The viewport (center and zoom) is persisted in `mapStore` (`src/features/explore
 graph LR
     U["User pans or zooms"] --> M["MapView\nreact-leaflet"]
     M -->|moveend 300ms debounce| H["handleViewportChange"]
-    H --> MS["mapStore\nsetCenter, setZoom, setBounds"]
+    H --> MS["mapStore\nsetCenter, setZoom"]
     MS --> Q["useMapView refetch\nscoped to new viewport"]
-    Q --> P["pins and clusters\nre-rendered, previous kept"]
+    Q --> P["pins\nre-rendered, previous kept"]
     P --> M
 ```
 
-Pins are custom `L.DivIcon` rent badges (for example `₹18k`) for room listings and teal "Flatmate" pills for co-hunter profiles. Clusters are sized by count and tinted by composition: pure rooms are terracotta, pure co-hunters are teal, mixed are amber. Clicking a cluster triggers a `flyTo` zoom-in (honoring `prefers-reduced-motion` by jumping instead of animating). Clicking a pin calls `onPinSelect`, which sets a `selectedPin` that drives two detail surfaces: `PropertyDetailSheet` (the bottom strip on mobile) and `PropertyDetailPanel` (the right rail on tablet and desktop). The right rail fetches the full property via `useProperty` so the user sees amenities, deposit, owner, and the full description without leaving the map.
+Pins are custom `L.DivIcon` rent badges (for example `₹18k`) for room listings and teal "Flatmate" pills for co-hunter profiles. Clicking a pin calls `onPinSelect`, which sets a `selectedPin` that drives two detail surfaces: `PropertyDetailSheet` (the bottom strip on mobile) and `PropertyDetailPanel` (the right rail on tablet and desktop). The right rail fetches the full property via `useProperty` so the user sees amenities, deposit, owner, and the full description without leaving the map.
 
 `MapExplorer` (`src/components/organisms/MapExplorer.tsx`) is a separate, non-Leaflet fallback map surface that renders `ListingMiniCard` rows over a dotted-grid background. It is used where a real map is not available or not desired, and it shares the `MapZoomControls` molecule with the Leaflet view.
 
@@ -54,7 +54,7 @@ https://nominatim.openstreetmap.org/reverse?lat=...&lon=...&format=json
 
 It returns a `{ city, locality }` pair extracted from the OSM address object (city, town, suburb, neighbourhood, quarter, in that fallback order). It is exposed as a TanStack Query mutation, so consumers get `geocode`, `geoLoading`, `geoError`, and `geoData` without managing their own loading state. The "locate me" affordance on the map uses it indirectly: `handleLocate` in `ExplorePage` reads `navigator.geolocation`, updates `mapStore` with the resulting lat/lng, and the viewport refetch picks up listings around the new center.
 
-## Filter state and view mode
+## Filter state
 
 Two Zustand stores hold client-only state for the search and explore surfaces. Both use the vanilla `createStore()` pattern so they can be consumed outside React (in integration hooks and tests) without a hook wrapper.
 
@@ -62,14 +62,13 @@ Two Zustand stores hold client-only state for the search and explore surfaces. B
 
 - `filters: SearchFilters`, the active filter set, persisted to `localStorage` under a redacted key.
 - `recentSearches: string[]`, the last five non-empty text queries, capped and deduped against the head.
-- `viewMode: "grid" | "list" | "map"`, the user's preferred result layout.
-- `setFilter`, `setFilters`, `resetFilters`, `addRecentSearch`, `clearRecentSearches`, `getActiveFilterCount`, and `setSearchType`, which always reset `page` to 1 on any change.
+- `setFilter`, `setFilters`, `resetFilters`, `addRecentSearch` and `clearRecentSearches`.
 
 `mapStore` (`src/features/explore/store.ts`) owns:
 
 - `center: { lat, lng }` (default New Delhi) and `zoom` (default 12).
-- `bounds: { north, south, east, west } | null`, the last computed viewport.
-- `selectedPinId`, `filters`, and setters that no-op on identical values to avoid spurious refetches.
+- `hasSeededCenter`, true once the map was centred on the user's city.
+- Setters that no-op on identical values to avoid spurious refetches. The selected pin is local state in `ExplorePage`.
 
 Server state (the actual search results) is never mirrored into either store. The rule is strict: TanStack Query owns the cache, Zustand owns only UI and draft state. See [State management](../systems/state-management.md) for the full rationale.
 
@@ -112,7 +111,7 @@ graph LR
 | `src/features/listings/components/SemanticSearchClient.tsx` | Natural-language search client, `semantic_search: true` |
 | `src/features/alerts/pages/SavedSearchesPage.tsx` | Saved searches list, rerun, delete |
 | `src/features/alerts/pages/AlertsPage.tsx` | Search alerts CRUD |
-| `src/features/explore/components/MapView.tsx` | `react-leaflet` wrapper, custom pin and cluster icons, theme-aware tiles |
+| `src/features/explore/components/MapView.tsx` | `react-leaflet` wrapper, custom pin icons, theme-aware tiles |
 | `src/components/organisms/MapExplorer.tsx` | Non-Leaflet fallback map with mini cards |
 | `src/features/listings/components/SearchResults.tsx` | Result grid organism with pagination and save CTA |
 | `src/features/explore/components/PropertyDetailPanel.tsx` | Right-rail pin detail on explore |
@@ -120,10 +119,10 @@ graph LR
 | `src/features/listings/components/FilterPanel.tsx` | Shared filter chrome (search bar, sections, Clear and Apply) |
 | `src/features/explore/components/MapControls.tsx` | Zoom in, zoom out, and locate-me buttons |
 | `src/features/listings/hooks/useSearch.ts` | `useWebSearch`, `useInfiniteWebSearch`, saved searches, search alerts |
-| `src/features/explore/hooks/useMapView.ts` | `useMapView`, viewport-scoped pin and cluster fetch |
+| `src/features/explore/hooks/useMapView.ts` | `useMapView`, viewport-scoped pin fetch |
 | `src/features/onboarding/hooks/useReverseGeocode.ts` | Nominatim reverse geocode mutation |
 | `src/features/onboarding/lib/nominatim.ts` | `reverseGeocode` against the public OSM endpoint |
-| `src/lib/api/search.types.ts` | `SearchFilters`, `WebSearchResponse`, `SavedSearch`, `SearchAlert`, `MapPin`, `MapCluster`, `MapViewFilters` |
-| `src/lib/stores/search-store.ts` | `searchStore`: filters, recent searches, view mode |
-| `src/features/explore/store.ts` | `mapStore`: center, zoom, bounds, selected pin |
+| `src/lib/api/search.types.ts` | `SearchFilters`, `WebSearchResponse`, `SavedSearch`, `SearchAlert`, `MapPin`, `MapViewFilters` |
+| `src/lib/stores/search-store.ts` | `searchStore`: filters, recent searches |
+| `src/features/explore/store.ts` | `mapStore`: center, zoom |
 | `src/features/listings/lib/search-params.ts` | `nuqs` parsers for `/search` and `/discover` URL state |

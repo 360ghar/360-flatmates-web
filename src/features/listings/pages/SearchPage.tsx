@@ -148,10 +148,8 @@ export function SearchPage() {
 
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
-  // One-time migration from the legacy `?page=N` URL shape to the new cursor-
-  // based `?cursor=<opaque>` shape. Old shared links still land on a sensible
-  // first page; after this effect runs once, the URL is replaced with the
-  // canonical form.
+  // Drop the legacy `?page=N` from old shared links: results start at the first
+  // page and load more on scroll.
   useEffect(() => {
     if (typeof window === "undefined") return;
     const url = new URL(window.location.href);

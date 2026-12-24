@@ -30,13 +30,7 @@ A list-and-calendar toggle sits beside the tab bar. The list view renders one `V
 
 ## The visit card
 
-`VisitCard` (`src/features/visits/components/VisitCard.tsx`) is the shared row used in both the list and the detail page. It shows a property thumbnail (via `NetworkImage`, which degrades gracefully if the image fails), the property title, a type badge (`property_tour` maps to teal, `flatmate_meet` to purple), a formatted date-time line with a calendar icon, and a status badge. Inline action buttons appear conditionally based on status:
-
-- `pending` plus `canConfirm` shows a Confirm button.
-- `pending` or `confirmed` shows Reschedule and Cancel buttons.
-- `completed` shows a Rate button.
-
-All inline actions respect a `busy` prop that disables the buttons while a mutation is in flight, so a user cannot double-confirm. The card is produced by `visitToVisitCardProps` in `src/features/*/lib/adapters.ts`, which maps the `Visit` type onto the presentational `VisitCardData` (collapsing the five backend statuses into the four card statuses).
+`VisitCard` (`src/features/visits/components/VisitCard.tsx`) is the shared row used in both the list and the detail page. It shows a property thumbnail (via `NetworkImage`, which degrades gracefully if the image fails), the property title, a type badge (`property_tour` maps to teal, `flatmate_meet` to purple), a formatted date-time line with a calendar icon, and a status badge. It has no actions of its own: with `onOpen` the whole card opens the visit, and the detail page owns confirm, reschedule, cancel and feedback. The card is produced by `visitToVisitCardProps` in `src/features/*/lib/adapters.ts`, which maps the `Visit` type onto the presentational `VisitCardData` (collapsing the five backend statuses into the four card statuses).
 
 ## The detail page
 

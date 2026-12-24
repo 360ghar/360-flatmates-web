@@ -38,7 +38,7 @@ Project-specific terms used across the codebase, design docs, and this wiki.
 
 | Term | Meaning |
 | --- | --- |
-| **Broadcast event type** | One of six backend events delivered over the Supabase private Broadcast channel. See `FLATMATES_REALTIME_EVENTS` in `src/hooks/useFlatmatesRealtime.ts`. |
+| **Broadcast event type** | One of six backend events delivered over the Supabase private Broadcast channel. See `flatmatesRealtimeEventSchema` in `src/lib/schemas/profile.ts`. |
 | **Realtime config** | The `FlatmatesBootstrap.realtime` object from `/flatmates/bootstrap`, containing the Supabase provider, private channel, and event list. |
 | **Reconnect catch-up** | Broad query invalidation after a disconnected Broadcast channel successfully resubscribes, because Broadcast events are not replayed. |
 

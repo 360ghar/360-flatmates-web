@@ -15,7 +15,7 @@ The deck has two layouts:
 
 The top card is the `SwipeableCard`, which owns the drag gesture. The two behind it are static `SwipeCard` renders, scaled and offset to read as a stack. When the deck is expanded, the background cards hide so the focus stays on the current profile.
 
-The deck accepts a `profiles` array and either an internal or controlled `currentIndex`. `SwipePage` (`src/features/swipe/pages/SwipePage.tsx`) lets it manage its own index (uncontrolled) but mirrors the animation state from the shared `swipeStore` via the `isAnimating` prop, which disables gestures during an in-flight mutation.
+The deck accepts a `profiles` array and keeps its own `currentIndex`. `SwipePage` (`src/features/swipe/pages/SwipePage.tsx`) passes `isAnimating`, local state that locks the deck for the 320 ms a card flies off. The next card is usable while the last swipe is still saving.
 
 ## Gestures and the keyboard
 
@@ -23,7 +23,7 @@ There are three input paths, all funnelling into the same `performSwipe` handler
 
 - **Touch and mouse drag** (Framer Motion `drag`). The card tracks `x`, `y`, and derived `rotate`, `likeOpacity`, `passOpacity`, and `superLikeOpacity` motion values. Dragging right reveals a green "LIKE" stamp, left reveals a red "PASS" stamp, and up reveals an amber "SUPER LIKE" stamp. The stamps are `aria-hidden` decorative overlays; the real semantics live in the action bar buttons and the keyboard.
 - **Keyboard** (the deck's `onKeyDown` on its focusable `<section>`). `ArrowLeft` passes, `ArrowRight` likes, `ArrowUp` super-likes, `Space` expands or collapses, `Escape` collapses. The section advertises these with `aria-keyshortcuts` and a descriptive `aria-label`. Super-like on the keyboard is disabled when expanded, to avoid clashing with scroll-up intent.
-- **Action bar** (`src/features/swipe/components/SwipeActionBar.tsx`). Three circular buttons (X for pass, star for super-like, heart for like) with Framer Motion hover and tap scales, plus a `disabled` state that greys them out while a swipe is in flight.
+- **Action bar** (`src/features/swipe/components/SwipeActionBar.tsx`). Three circular buttons (X for pass, star for super-like, heart for like) with Framer Motion hover and tap scales, plus a `disabled` state that greys them out while a card flies off.
 
 The thresholds that turn a drag into a swipe live at the top of `SwipeDeck.tsx`:
 
@@ -34,8 +34,6 @@ The thresholds that turn a drag into a swipe live at the top of `SwipeDeck.tsx`:
 | Super-like (up) | 80px offset | 400px/s |
 
 When the card is expanded, the horizontal thresholds bump up to 160px and 600px/s to avoid accidental swipes while scrolling the details. Super-like by drag is only honored in collapsed mode, again to avoid conflicting with vertical scroll.
-
-The global `useKeyboardSwipe` hook (`src/features/swipe/components/SwipeDeck.tsx (keyboard handling)`) is deliberately **not** wired to the swipe actions from the page level. `SwipePage` explains why in a comment: a window-level listener would double-fire alongside the deck's section handler, and the global path could not advance the uncontrolled deck. The hook is retained only to let `Escape` dismiss the match-celebration overlay from anywhere on the page.
 
 ## Action types
 
@@ -51,57 +49,44 @@ The action type is the `SwipeAction` enum from `src/lib/data/domain.ts` (`pass |
 
 ## Optimistic mutation and rollback
 
-`useSwipeAction` in `src/features/swipe/hooks/useSwipes.ts` wraps a `POST /flatmates/swipes` mutation. On success it invalidates the `["swipes", "deck"]` query so the backend can re-filter out the just-swiped profile.
+`useSwipeAction` in `src/features/swipe/hooks/useSwipes.ts` wraps a `POST /flatmates/swipes` mutation. The animation and the network call overlap, and so can several swipes:
 
-The animation and the network call overlap rather than block each other. Here is the sequence from `SwipePage.handleSwipeAction` and `SwipeDeck.performSwipe`:
-
-1. The user swipes. `performSwipe` sets `exitDirection` and `animating` on the deck, calls the `onPass`/`onLike`/`onSuperLike` callback, and starts a 320ms timeout that advances the index and clears the animation.
-2. The callback in `SwipePage` writes the direction and `isAnimating` into `swipeStore` (so other consumers, like the keyboard handler, know to ignore input), then fires `swipeAction.mutate`.
-3. The deck advances visually after 320ms regardless of the network. This is what makes the swipe feel instant.
-4. On `onSuccess`, if `result.did_match` is true, a `MatchCelebration` overlay appears.
-5. On `onError`, a toast appears. A 429 (super-like daily cap) gets a specific "Super-like limit reached" warning; any other error gets a generic "Swipe not saved" error. The deck does not roll back the visual advance, but the invalidated query will refresh the deck on the next refetch.
-6. On `onSettled`, the store clears `isAnimating` and `direction`, re-enabling input.
-
-If the mutation fails, the toast tells the user to retry. Because the deck advanced already, the user is not stuck on the failed card.
-
-## Animation direction tracking
-
-`swipeStore` (`src/features/swipe/store.ts`) is a vanilla Zustand store (the `createStore()` pattern, not the hook wrapper) that holds `currentIndex`, `isAnimating`, `direction`, `cardQueue`, and `isExpanded`. It exists so non-React code and the keyboard hook can read the animation state without prop drilling.
-
-The direction state (`left | right | up | null`) is set when a swipe starts and cleared when it settles. The `cardQueue` is synced from the query data so any consumer can inspect the remaining cards. `SwipePage` pushes the fetched `profiles` into `cardQueue` via an effect, and the deck reads the same profiles directly through props.
-
-Because the deck query is invalidated after every swipe, `profiles` is frequently replaced. The deck distinguishes an append (the leading ids are unchanged, new ids tacked on) from a fresh deck (a new set of ids, e.g. after the backend filters out already-swiped profiles). On an append it keeps the index and resets the near-end notification flag. On a fresh deck it resets the uncontrolled index to 0 so no card is skipped.
+1. The user swipes. `performSwipe` in the deck sets `exitDirection` (local state) and calls `onPass`, `onLike` or `onSuperLike`.
+2. `SwipePage.handleSwipeAction` locks the deck for 320 ms and starts the mutation.
+3. `onMutate` cancels a running deck fetch and removes the card from every cached deck, so the next card is in place at once.
+4. On success, if `did_match` is true, `SwipePage` queues a `MatchCelebration`.
+5. On error, only the failed card goes back to its place in the deck, and a "Swipe not saved" toast appears.
 
 ## Replenishment and the match celebration
 
-When the index reaches within three cards of the end, the deck calls `onNearEnd`. `SwipePage.handleNearEnd` triggers a refetch once, then debounces for two seconds so it cannot fire again while the request is in flight.
+When a swipe settles and a deck has three cards or fewer left, `useSwipeAction` fetches that deck again. The deck query drops people whose swipe is still saving, because the server does not know about those swipes yet. A refill that fails keeps the cards that are left on screen. While an empty deck is loading, the page shows the skeleton, not the empty state.
 
-When a like is mutual, the backend returns `did_match: true`. `SwipePage` finds the matched profile, stores it in local state, and renders a full-screen `MatchCelebration`: a confetti burst (24 particles in terracotta and categorical colors), an accent halo glow, the compatibility ring, and two buttons, "Keep Swiping" and "Say Hello" (which navigates to `/chats`). The overlay auto-dismisses after eight seconds or on `Escape` (via the retained `useKeyboardSwipe` dismiss handler).
+When a like is mutual, the backend returns `did_match: true`. `SwipePage` finds the matched profile, stores it in local state, and renders a full-screen `MatchCelebration`: a confetti burst (24 particles in terracotta and categorical colors), an accent halo glow, the compatibility ring, and two buttons, "Keep swiping" and "Say hello" (which opens the new conversation). It is a native dialog that stays until dismissed; `Escape` closes it.
 
 ```mermaid
 sequenceDiagram
     actor U as User
     participant D as SwipeDeck
     participant P as SwipePage
-    participant S as swipeStore
     participant M as useSwipeAction
     participant B as POST /flatmates/swipes
     U->>D: drag / key / button
-    D->>D: set animating, exitDirection
+    D->>D: set exitDirection
     D->>P: onLike(profileId)
-    P->>S: setDirection, setAnimating
+    P->>P: lock the deck for 320ms
     P->>M: mutate(like)
+    M->>M: remove the card from the cached deck
     M->>B: POST swipe
-    D->>D: advance index after 320ms
     B-->>M: did_match
     alt did_match
         M-->>P: onSuccess
         P->>P: show MatchCelebration
-    else error 429
+    else error
+        M->>M: put the failed card back
         M-->>P: onError
-        P->>P: push warning toast
+        P->>P: push error toast
     end
-    M-->>S: onSettled clears animating
+    M->>M: onSettled refills a deck with 3 cards or fewer
 ```
 
 ## Accessibility
@@ -119,6 +104,4 @@ For the page-by-page spec of the swipe surface, including the expanded card cont
 | `src/features/swipe/components/SwipeDeck.tsx` | Deck, SwipeableCard, static SwipeCard, gesture and keyboard handlers |
 | `src/features/swipe/pages/SwipePage.tsx` | Page wiring, mutation handling, MatchCelebration overlay |
 | `src/features/swipe/hooks/useSwipes.ts` | `useSwipeDeck` query, `useSwipeAction` mutation |
-| `src/features/swipe/components/SwipeDeck.tsx (keyboard handling)` | Global keyboard hook (used for dismiss only) |
-| `src/features/swipe/store.ts` | Vanilla Zustand store for direction and animation state |
 | `src/features/swipe/components/SwipeActionBar.tsx` | Pass, super-like, like action buttons |

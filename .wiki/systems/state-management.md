@@ -41,9 +41,8 @@ The one exception is auth: `authStore` does hold the Supabase `Session` and `Use
 | --- | --- | --- | --- |
 | `authStore` | `src/lib/stores/auth-store.ts` | Supabase `user`/`session`, `loading`, login modal state, `pendingRedirect`, `midAuthFlow` | No |
 | `uiStore` | `src/lib/stores/ui-store.ts` | `theme`, `palette`, sidebar state + width, active modal/drawer, realtime connection flags, `reducedMotion`, toast queue | Yes (theme, palette, sidebar, sidebarWidth, reducedMotion) |
-| `searchStore` | `src/lib/stores/search-store.ts` | `filters` (defaults in `DEFAULT_SEARCH_FILTERS`), `recentSearches`, `viewMode` (`grid`/`list`/`map`), active-filter counter | Yes (filters, recentSearches, viewMode) |
-| `mapStore` | `src/features/explore/store.ts` | Map `center`, `zoom`, `selectedPinId`, `bounds`, `MapFilters` | No |
-| `swipeStore` | `src/features/swipe/store.ts` | `currentIndex`, `isAnimating`, swipe `direction`, `cardQueue`, `isExpanded` | No |
+| `searchStore` | `src/lib/stores/search-store.ts` | `filters` (defaults in `DEFAULT_SEARCH_FILTERS`), `recentSearches` | Yes (filters, recentSearches) |
+| `mapStore` | `src/features/explore/store.ts` | Map `center`, `zoom`, and `hasSeededCenter` (the map was centred on the user's city once) | No |
 | `onboardingStore` | `src/features/onboarding/store.ts` | `currentStep`, `OnboardingDraft` (validated through `onboardingDraftSchema`), `lastSavedAt` | Yes (currentStep, draft, lastSavedAt) |
 | `chatStore` | `src/features/chat/store.ts` | `activeConversationId`, per-conversation `draftMessages`, `isTyping` flags, `showInfoPanel` | No |
 
@@ -62,7 +61,7 @@ Each store is created through a `createXStore()` factory and exported as a singl
 - `onboardingStore` drives the multi-step onboarding flow (see [Profile and onboarding](../features/profile-onboarding.md)).
 - `uiStore` is read from `src/app/providers.tsx` to apply the `data-theme` and `data-palette` attributes, and from the Toast viewport.
 - `authStore` is read by every guard in `src/app/guards.tsx` (see [Routing and guards](routing-guards.md)).
-- `mapStore` and `swipeStore` are scoped to the map and swipe surfaces respectively.
+- `mapStore` is scoped to the map.
 
 For the broader architectural split between Zustand and TanStack Query, see [Architecture](../overview/architecture.md) and [CLAUDE.md](../../CLAUDE.md).
 
@@ -72,9 +71,8 @@ For the broader architectural split between Zustand and TanStack Query, see [Arc
 | --- | --- |
 | `src/lib/stores/auth-store.ts` | Supabase session, login modal, `midAuthFlow` |
 | `src/lib/stores/ui-store.ts` | Theme, palette, sidebar, modals, drawers, realtime flags, toasts |
-| `src/lib/stores/search-store.ts` | Search filters, recent searches, view mode, active-filter counter |
-| `src/features/explore/store.ts` | Map viewport center/zoom/bounds, selected pin, map filters |
-| `src/features/swipe/store.ts` | Swipe deck index, animation direction, card queue, expanded flag |
+| `src/lib/stores/search-store.ts` | Search filters, recent searches |
+| `src/features/explore/store.ts` | Map viewport center and zoom |
 | `src/features/onboarding/store.ts` | Onboarding step pointer and validated draft |
 | `src/features/chat/store.ts` | Active conversation, draft messages, typing flags, info panel |
 | `src/lib/stores/storage.ts` | `createSafeJsonStorage()` with in-memory fallback |
