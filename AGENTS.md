@@ -168,7 +168,6 @@ Every page that fetches data must handle all three async states: **loading**, **
 - **Client-only state** (UI toggles, form drafts, preferences): Zustand stores in `src/lib/stores/` (shared) and `src/features/<name>/store.ts`
   - `uiStore` for theme, toasts, modals, sidebar
   - `searchStore` for filter state
-  - `swipeStore` (`features/swipe/store.ts`) for animation direction
   - `mapStore` (`features/explore/store.ts`) for viewport state
   - All stores use **vanilla `createStore()`** pattern (not `create()` with hook wrapper) — this enables React-free consumption in providers, integration hooks, and tests
 - **Never** mix server state into Zustand stores — let TanStack Query own the cache

@@ -1,10 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
-import { useStore } from "zustand";
 import { AnimatePresence, LazyMotion, domAnimation } from "framer-motion";
 import { useSwipeDeck, useSwipeAction } from "@/features/swipe/hooks/useSwipes";
 import { useBootstrap } from "@/hooks/queries/useBootstrap";
-import { swipeStore } from "@/features/swipe/store";
 import { uiStore } from "@/lib/stores/ui-store";
 import { userMessage } from "@/lib/api/errors";
 import { SwipeCardSkeleton } from "@/features/swipe/components/SwipeCardSkeleton";
@@ -37,11 +35,8 @@ export function SwipePage() {
   const activeMatch = matches[0];
   const mounted = useRef(false);
 
-  /* ----- Zustand swipe store ----- */
-  const storeAnimating = useStore(swipeStore, (s) => s.isAnimating);
-  const setStoreAnimating = useStore(swipeStore, (s) => s.setAnimating);
-  const setStoreDirection = useStore(swipeStore, (s) => s.setDirection);
-  const clearStoreDirection = useStore(swipeStore, (s) => s.clearDirection);
+  /** Locks the deck while a card flies off. */
+  const [animating, setAnimating] = useState(false);
 
   const me = bootstrap?.profile ?? null;
 
@@ -57,9 +52,6 @@ export function SwipePage() {
     return () => {
       mounted.current = false;
       pending.forEach((id) => window.clearTimeout(id));
-      // Leaving mid fly-off must not leave the global store locked.
-      swipeStore.getState().setAnimating(false);
-      swipeStore.getState().clearDirection();
     };
   }, []);
   const later = useCallback((fn: () => void, ms: number) => {
@@ -69,18 +61,12 @@ export function SwipePage() {
   /* ----- Swipe action handler ----- */
   const handleSwipeAction = useCallback(
     (action: "pass" | "like" | "super_like", profileId: string) => {
-      if (storeAnimating) return;
+      if (animating) return;
 
-      // Set direction in store
-      const dir = action === "pass" ? "left" : action === "like" ? "right" : "up";
-      setStoreDirection(dir);
-      setStoreAnimating(true);
+      setAnimating(true);
       // Unlock after the fly-off, not after the network round trip (W24):
       // the next card is usable while this swipe is still saving.
-      later(() => {
-        setStoreAnimating(false);
-        clearStoreDirection();
-      }, SWIPE_FLY_OFF_MS);
+      later(() => setAnimating(false), SWIPE_FLY_OFF_MS);
 
       // mutateAsync, not per-call mutate callbacks: TanStack only runs those for
       // the latest call, and swipes overlap now, so earlier matches/errors would be lost.
@@ -109,7 +95,7 @@ export function SwipePage() {
           }
         );
     },
-    [storeAnimating, swipeAction, swipeProfiles, setStoreAnimating, setStoreDirection, clearStoreDirection, later]
+    [animating, swipeAction, swipeProfiles, later]
   );
 
   /* ----- First-time hint overlay (F4-18) -----
@@ -156,7 +142,7 @@ export function SwipePage() {
             onLike={(profileId) => handleSwipeAction("like", profileId)}
             onSuperLike={(profileId) => handleSwipeAction("super_like", profileId)}
             onEmptyAction={() => navigate("/explore")}
-            isAnimating={storeAnimating}
+            isAnimating={animating}
           />
         )}
       </div>

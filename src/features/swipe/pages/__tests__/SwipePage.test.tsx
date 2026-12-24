@@ -2,7 +2,6 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SwipePage } from "@/features/swipe/pages/SwipePage";
-import { swipeStore } from "@/features/swipe/store";
 
 const { mutateAsync } = vi.hoisted(() => ({ mutateAsync: vi.fn() }));
 vi.mock("@/features/swipe/hooks/useSwipes", () => ({
@@ -45,7 +44,6 @@ beforeEach(() => {
   vi.useFakeTimers();
   vi.clearAllMocks();
   localStorage.setItem("360-flatmates-swipe-hint-dismissed", "1");
-  swipeStore.getState().setAnimating(false);
 });
 afterEach(() => { vi.useRealTimers(); });
 

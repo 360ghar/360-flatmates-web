@@ -7,8 +7,6 @@ import { createSafeJsonStorage } from "./storage";
 
 export const SEARCH_STORE_KEY = "360-flatmates-search";
 
-export type SearchViewMode = "grid" | "list" | "map";
-
 export const DEFAULT_SEARCH_FILTERS = {
   radius: 5,
   property_type: ["flatmate"],
@@ -22,7 +20,6 @@ export const DEFAULT_SEARCH_FILTERS = {
 export interface SearchStoreState {
   filters: SearchFilters;
   recentSearches: string[];
-  viewMode: SearchViewMode;
   setFilter: <TKey extends keyof SearchFilters>(
     key: TKey,
     value: SearchFilters[TKey]
@@ -31,27 +28,11 @@ export interface SearchStoreState {
   resetFilters: () => void;
   addRecentSearch: (query: string) => void;
   clearRecentSearches: () => void;
-  setViewMode: (viewMode: SearchViewMode) => void;
-  getActiveFilterCount: () => number;
 }
 
 export type SearchStoreInitialState = Partial<
-  Pick<SearchStoreState, "filters" | "recentSearches" | "viewMode">
+  Pick<SearchStoreState, "filters" | "recentSearches">
 >;
-
-function isDefaultFilter(
-  key: keyof SearchFilters,
-  value: SearchFilters[keyof SearchFilters]
-): boolean {
-  const defaultValue = DEFAULT_SEARCH_FILTERS[key as keyof typeof DEFAULT_SEARCH_FILTERS];
-  if (Array.isArray(defaultValue) || Array.isArray(value)) {
-    return arraysEqual(
-      defaultValue as readonly unknown[] | undefined,
-      value as readonly unknown[] | undefined
-    );
-  }
-  return defaultValue === value;
-}
 
 /**
  * Shallow array equality: same length and same elements in the same order.
@@ -88,20 +69,6 @@ function filtersEqual(a: SearchFilters, b: SearchFilters): boolean {
   return true;
 }
 
-export function countActiveSearchFilters(filters: SearchFilters): number {
-  return Object.entries(filters).filter(([key, value]) => {
-    if (value === undefined || value === null || value === "") {
-      return false;
-    }
-
-    if (Array.isArray(value) && value.length === 0) {
-      return false;
-    }
-
-    return !isDefaultFilter(key as keyof SearchFilters, value);
-  }).length;
-}
-
 /**
  * Bring a stored filter object from before store version 3 to the current
  * shape (in place). The backend takes one value for `sharing_type`,
@@ -128,10 +95,9 @@ export function upgradeLegacyFilters(filters: Record<string, unknown>): Record<s
 export function createSearchStore(initialState: SearchStoreInitialState = {}) {
   return createStore<SearchStoreState>()(
     persist(
-      (set, get) => ({
+      (set) => ({
         filters: { ...DEFAULT_SEARCH_FILTERS },
         recentSearches: [],
-        viewMode: "grid",
         ...initialState,
         setFilter: (key, value) =>
           set((state) => {
@@ -166,9 +132,7 @@ export function createSearchStore(initialState: SearchStoreInitialState = {}) {
             };
           });
         },
-        clearRecentSearches: () => set({ recentSearches: [] }),
-        setViewMode: (viewMode) => set({ viewMode }),
-        getActiveFilterCount: () => countActiveSearchFilters(get().filters)
+        clearRecentSearches: () => set({ recentSearches: [] })
       }),
       {
         name: SEARCH_STORE_KEY,
@@ -176,8 +140,7 @@ export function createSearchStore(initialState: SearchStoreInitialState = {}) {
         storage: createSafeJsonStorage(),
         partialize: (state) => ({
           filters: state.filters,
-          recentSearches: state.recentSearches,
-          viewMode: state.viewMode
+          recentSearches: state.recentSearches
         }),
         migrate: (persistedState, version) => {
           const state = persistedState as { filters?: Record<string, unknown> } | null;

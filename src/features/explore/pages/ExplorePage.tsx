@@ -58,7 +58,6 @@ export function ExplorePage() {
   const mapZoom = useStore(mapStore, (s) => s.zoom);
   const setMapCenter = useStore(mapStore, (s) => s.setCenter);
   const setMapZoom = useStore(mapStore, (s) => s.setZoom);
-  const setMapBounds = useStore(mapStore, (s) => s.setBounds);
 
   // Seed the map from the user's profile city once it resolves. The store
   // tracks whether the viewport has been seeded so we don't keep fighting the
@@ -140,8 +139,7 @@ export function ExplorePage() {
       lng: (bounds.east + bounds.west) / 2,
     });
     setMapZoom(zoom);
-    setMapBounds(bounds);
-  }, [setMapCenter, setMapZoom, setMapBounds]);
+  }, [setMapCenter, setMapZoom]);
 
   // Handle pin selection: toggle selected pin for inline card
   const handlePinSelect = useCallback(
