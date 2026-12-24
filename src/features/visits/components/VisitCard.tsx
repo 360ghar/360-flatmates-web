@@ -1,6 +1,5 @@
 import type { HTMLAttributes } from "react";
 import { Badge, type StatusTone } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
 import { cn, focusRing } from "@/components/ui/component-utils";
 
 // The card takes the component-level status. `visitToVisitCardProps` folds
@@ -54,58 +53,21 @@ function dateParts(value: string) {
 
 export interface VisitCardProps extends HTMLAttributes<HTMLElement> {
   visit: VisitCardData;
-  /** Show Confirm on a pending visit. */
-  canConfirm?: boolean;
-  /** Disables the actions while a change is saving. */
-  busy?: boolean;
   /** Makes the whole pass open the visit. */
   onOpen?: (visitId: string) => void;
-  onConfirm?: (visitId: string) => void;
-  onReschedule?: (visitId: string) => void;
-  onCancel?: (visitId: string) => void;
-  onRate?: (visitId: string) => void;
 }
 
 /**
  * A visit as a paper pass: the date on a tear-off stub, the place and status
- * beside it. Actions appear only for the handlers given, so no button is dead.
+ * beside it. The visit page owns the actions.
  */
 export function VisitCard({
   visit,
-  canConfirm = false,
-  busy = false,
   onOpen,
-  onConfirm,
-  onReschedule,
-  onCancel,
-  onRate,
   className,
   ...props
 }: VisitCardProps) {
   const parts = dateParts(visit.dateTime);
-  const open = visit.status === "pending" || visit.status === "confirmed" || visit.status === "reschedule_suggested";
-  const actions = [
-    visit.status === "pending" && canConfirm && onConfirm ? (
-      <Button key="confirm" size="compact" disabled={busy} onClick={() => onConfirm(visit.id)}>
-        Confirm
-      </Button>
-    ) : null,
-    open && onReschedule ? (
-      <Button key="reschedule" size="compact" variant="tertiary" disabled={busy} onClick={() => onReschedule(visit.id)}>
-        Reschedule
-      </Button>
-    ) : null,
-    open && onCancel ? (
-      <Button key="cancel" size="compact" variant="tertiary" disabled={busy} onClick={() => onCancel(visit.id)}>
-        Cancel
-      </Button>
-    ) : null,
-    visit.status === "completed" && onRate ? (
-      <Button key="rate" size="compact" variant="tertiary" disabled={busy} onClick={() => onRate(visit.id)}>
-        Rate
-      </Button>
-    ) : null
-  ].filter(Boolean);
 
   return (
     <article className={cn("relative [filter:drop-shadow(0_1px_1.5px_rgb(35_32_28/0.12))]", className)} {...props}>
@@ -142,7 +104,6 @@ export function VisitCard({
           <Badge className="mt-1.5" status={STATUS_TONE[visit.status]} variant="status">
             {STATUS_LABEL[visit.status]}
           </Badge>
-          {actions.length ? <div className="relative mt-2 flex flex-wrap gap-1">{actions}</div> : null}
         </div>
       </div>
     </article>
