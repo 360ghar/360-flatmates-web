@@ -232,6 +232,17 @@ it("Escape key collapses expanded card", () => {
   expect(screen.getByLabelText("View Alice's profile details")).toBeInTheDocument();
 });
 
+it("Escape from a detail control collapses the card and returns focus without swiping", async () => {
+  const user = userEvent.setup();
+  const swipe = vi.fn();
+  render(<SwipeDeck profiles={[profile]} onPass={swipe} onLike={swipe} />);
+  screen.getByLabelText("Collapse profile details").focus();
+  await user.keyboard("{ArrowLeft}{ArrowRight}{Escape}");
+  expect(screen.getByLabelText("View Alice's profile details")).toBeInTheDocument();
+  expect(screen.getByRole("region", { name: /Profile cards/ })).toHaveFocus();
+  expect(swipe).not.toHaveBeenCalled();
+});
+
 it("calls onNearEnd when within 3 of end", () => {
   const onNearEnd = vi.fn();
   // 3 profiles → currentIndex=0, length-3=0, so 0 >= 0 triggers

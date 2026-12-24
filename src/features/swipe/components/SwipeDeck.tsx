@@ -197,9 +197,16 @@ export function SwipeDeck({
         className
       )}
       onKeyDown={(event) => {
-        // Descendant controls own their keystrokes, including Space to activate.
-        if (event.target !== event.currentTarget || externalAnimating) return;
-        if (event.key === " " || (isExpanded && event.key === "Escape")) {
+        if (externalAnimating || event.defaultPrevented) return;
+        if (isExpanded && event.key === "Escape") {
+          event.preventDefault();
+          setIsExpanded(false);
+          event.currentTarget.focus({ preventScroll: true });
+          return;
+        }
+        // Descendant controls own their arrow keys and Space to activate.
+        if (event.target !== event.currentTarget) return;
+        if (event.key === " ") {
           event.preventDefault();
           toggleExpand();
           if (!isExpanded) onExpand?.(current.id);

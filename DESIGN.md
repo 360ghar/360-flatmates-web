@@ -235,8 +235,9 @@ at one stroke weight (1.75 px web) with no container tile behind them.
   `text-caption` in `ink-2` and `paper-3` keycaps. Wrap the instructions as space narrows.
   **Got it** and Close each have a 44 px minimum target. Both return focus to the deck and
   remember dismissal when browser storage is available.
-- Keyboard shortcuts apply only to the focused deck. Left passes, Right likes and Space toggles
-  details. Up super-likes a collapsed card. With details open, show Escape then Up. On touch,
+- With the deck focused, Left passes, Right likes and Space toggles details. Up super-likes a
+  collapsed card. With details open, show Escape then Up. Escape also closes details from
+  controls inside the deck and returns focus to the deck. On touch,
   describe gestures and the details control. In reduced motion, describe the action buttons.
 - Keep the score and verification badge above the name. Use a dark `scrim` behind the caption
   in both themes and keep the photo controls clickable. A collapsed name gets two lines.
