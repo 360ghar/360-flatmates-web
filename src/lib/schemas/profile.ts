@@ -68,7 +68,6 @@ export const flatmatesProfileSchema = z.object({
   last_active_at: z.string().optional().catch(undefined)
 });
 
-export type LifestyleInput = z.infer<typeof lifestyleSchema>;
 export type FlatmatesProfileInput = z.infer<typeof flatmatesProfileSchema>;
 /** The signed-in user's profile as the UI reads it: `GET /flatmates/profile` parsed by {@link flatmatesProfileSchema}. */
 export type OwnProfile = FlatmatesProfileInput;

@@ -13,7 +13,7 @@ Each schema file corresponds to a backend resource family. Field names use the b
 | `src/lib/schemas/enums.ts` | All backend enum unions | Every other schema file, form dropdowns |
 | `src/lib/schemas/common.ts` | Shared primitives: `PASSWORD_REGEX`, `optionalUrlSchema`, `minMaxRefine` | profile, onboarding, listing-builder, search |
 | `src/lib/schemas/profile.ts` | `FlatmatesProfile`, `FlatmatesProfileUpdate`, `FlatmatesPeer`, `Lifestyle` | Profile edit, swipe deck, compatibility |
-| `src/lib/schemas/onboarding.ts` | `OnboardingDraft`, `CompletedOnboarding`, per-step schemas | Onboarding flow, `onboardingStore` |
+| `src/lib/schemas/onboarding.ts` | `OnboardingDraft`, `completedOnboardingSchema`, per-step schemas | Onboarding flow, `onboardingStore` |
 | `src/lib/schemas/listing-builder.ts` | `PropertyCreate`, `Property`, `ListingDraft`, per-step schemas | Listing builder, manage pages |
 | `src/lib/schemas/search.ts` | `SearchFilters`, `WebSearchResponse`, `SavedSearch`, `SearchAlert` | Search page, saved searches, alerts |
 | `src/features/listings/lib/search-params.ts` | nuqs parsers for `/search` and `/discover` URL state | Search and discover pages |
@@ -28,19 +28,19 @@ Each schema file corresponds to a backend resource family. Field names use the b
 Forms use `react-hook-form` with `@hookform/resolvers/zod` to wire a schema to a field. The pattern, used by the profile editor, the listing builder, and the visit form, is:
 
 ```ts
-const form = useForm<FlatmatesProfileUpdateInput>({
-  resolver: zodResolver(flatmatesProfileUpdateSchema),
+const form = useForm<ProfileFormData>({
+  resolver: zodResolver(profileSchema),
   defaultValues: ...
 });
 ```
 
-Because the schema's inferred type is the form's value type, the data returned by `form.handleSubmit` is already shaped correctly for the API client, and `z.infer<typeof flatmatesProfileUpdateSchema>` is the same type the corresponding TanStack Query mutation accepts (see [Server state](server-state.md)). No manual DTO mapping is needed.
+Because the schema's inferred type is the form's value type, the data returned by `form.handleSubmit` is already validated, and the page maps it to the update body of the corresponding TanStack Query mutation (see [Server state](server-state.md)).
 
 ## Cross-field refinements
 
 `src/lib/schemas/common.ts` exports `minMaxRefine(minField, maxField, message)`, a small helper that returns a `.superRefine`-compatible check used wherever a minimum must not exceed a maximum. It is applied to:
 
-- `budget_min` / `budget_max` in `flatmatesProfileUpdateSchema`, `onboardingBudgetTimelineSchema`, and `searchFiltersSchema`,
+- `budget_min` / `budget_max` in `onboardingBudgetTimelineSchema`, and `searchFiltersSchema`,
 - `price_min` / `price_max` and `bedrooms_min` / `bedrooms_max` in `searchFiltersSchema`.
 
 The listing builder adds a domain-specific refinement of its own: `propertyCreateSchema` rejects a `security_deposit` greater than twelve times the `monthly_rent` ("Security deposit is unusually high"). The visit schema refines `visitCreateSchema` so that a `flatmate_meet` context requires both a `conversation_id` and a `counterparty_user_id` (see [Visits](../features/visits.md)).
@@ -53,7 +53,7 @@ Multi-step flows define a strict "completed" schema and a loose "draft" schema. 
 - `onboardingDraftSchema` composes every step as `.partial().optional()` plus a `current_step` counter, so a half-finished draft can be persisted and reloaded.
 - `completedOnboardingSchema` re-declares the same fields as required, and is what the final submit is validated against.
 
-The `onboardingStore` (`src/features/onboarding/store.ts`) runs `onboardingDraftSchema.safeParse` on every hydration, so a corrupted `localStorage` entry is silently discarded instead of crashing the flow. The listing builder follows the same draft/completed split (`listingDraftSchema` vs the step schemas that compose into `propertyCreateSchema`). See [Profile and onboarding](../features/profile-onboarding.md) and [Listing management](../features/listing-management.md).
+The listing builder follows the same draft/completed split (`listingDraftSchema` vs the step schemas that compose into `propertyCreateSchema`). See [Profile and onboarding](../features/profile-onboarding.md) and [Listing management](../features/listing-management.md).
 
 ## URL state with nuqs
 

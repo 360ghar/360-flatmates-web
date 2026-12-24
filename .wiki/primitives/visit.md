@@ -62,7 +62,7 @@ interface Visit {
   special_requirements?: string;
   visit_notes?: string;
   visitor_feedback?: string;
-  interest_level?: InterestLevel;
+  interest_level?: string;
   follow_up_required?: boolean;
   follow_up_date?: string;
   cancellation_reason?: string;
@@ -75,7 +75,7 @@ The create payload (`VisitCreate`) omits the feedback, follow-up, and audit fiel
 
 ## Interest level and feedback
 
-After a `completed` visit, the visitor can submit feedback. The star rating maps to an `InterestLevel` (defined by `INTEREST_LEVEL_VALUES`): 4 or 5 stars maps to `high`, 3 to `medium`, 1 or 2 to `low`. The feedback text and interest level are sent via `useUpdateVisit` and stored on the visit record.
+After a `completed` visit, the visitor can submit feedback. The star rating maps to an interest level: 4 or 5 stars maps to `high`, 3 to `medium`, 1 or 2 to `low`. The feedback text and interest level are sent via `useUpdateVisit` and stored on the visit record.
 
 ## Mutations
 
@@ -101,5 +101,5 @@ The detail-cache seeding pattern means the detail view updates instantly on conf
 | --- | --- |
 | `src/lib/api/visit.types.ts` | `Visit`, `VisitCreate`, `VisitUpdate`, `VisitReschedule`, `VisitCancel`, `VisitFilters`, `VisitList` |
 | `src/lib/schemas/visit.ts` | `visitCreateSchema` (with flatmate-meet refinement), `visitUpdateSchema`, `visitSchema`, `visitListSchema` |
-| `src/lib/data/domain.ts` | `VisitContext`, `VisitStatus`, `InterestLevel` |
+| `src/lib/data/domain.ts` | `VisitContext`, `VisitStatus` |
 | `src/features/visits/hooks/useVisits.ts` | `useInfiniteVisits`, `useVisit`, `useCreateVisit`, `useUpdateVisit`, `useCancelVisit` |

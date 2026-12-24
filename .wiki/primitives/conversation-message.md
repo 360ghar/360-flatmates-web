@@ -25,7 +25,7 @@ interface ConversationSummary {
 
 ### Source and status
 
-`ConversationSource` (defined by `CONVERSATION_SOURCE_VALUES`) is either `listing_interest` (the chat started from a listing) or `profile_match` (the chat started from a mutual like). `ConversationStatus` (defined by `CONVERSATION_STATUS_VALUES`) is `active`, `archived`, `blocked`, or `closed`.
+The conversation `source` is either `listing_interest` (the chat started from a listing) or `profile_match` (the chat started from a mutual like). `ConversationStatus` (defined by `CONVERSATION_STATUS_VALUES`) is `active`, `archived`, `blocked`, or `closed`.
 
 ### QnA state
 

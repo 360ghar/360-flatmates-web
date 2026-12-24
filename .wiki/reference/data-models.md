@@ -24,7 +24,7 @@ The canonical source of truth is the OpenAPI spec at `openapi/openapi.json`. The
 | Visit status / context | `VISIT_STATUS_VALUES`, `VISIT_CONTEXT_VALUES` | `VisitStatus`, `VisitContext` | Visits |
 | Swipe action / target | `SWIPE_ACTION_VALUES`, `SWIPE_TARGET_TYPE_VALUES` | `SwipeAction`, `SwipeTargetType` | Swipe deck, history |
 | Message type | `MESSAGE_TYPE_VALUES` | `MessageType` | Chat |
-| Conversation source / status | `CONVERSATION_SOURCE_VALUES`, `CONVERSATION_STATUS_VALUES` | `ConversationSource`, `ConversationStatus` | Chat |
+| Conversation status | `CONVERSATION_STATUS_VALUES` | `ConversationStatus` | Chat |
 | Match status | `USER_MATCH_STATUS_VALUES` | `UserMatchStatus` | Likes and matches |
 | Notification fields | (inline strings) | `FlatmatesNotification` | Notifications |
 | Property lifecycle / moderation | `PROPERTY_LIFECYCLE_STATUS_VALUES`, `PROPERTY_MODERATION_STATUS_VALUES` | `PropertyLifecycleStatus`, `PropertyModerationStatus` | Listings, admin |
