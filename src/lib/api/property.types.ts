@@ -27,13 +27,10 @@ export type OwnerListingStatus = "live" | "paused";
 
 /** UI summary of an owner's listings (derived from `GET /properties/me`). */
 export interface RoomPosterDashboard {
-  total_listings: number;
   active_listings: number;
   pending_review: number;
-  paused: number;
   total_views: number;
   total_likes: number;
-  total_conversations: number;
   listings: Array<{
     id: number;
     title: string;

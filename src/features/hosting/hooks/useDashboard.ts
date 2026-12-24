@@ -10,7 +10,6 @@ import type { ListingAnalytics, Property, RoomPosterDashboard } from "@/lib/api/
  * from `GET /properties/me` (every page of it):
  *   - `active_listings`   listings that are live
  *   - `pending_review`    listings waiting for a moderator
- *   - `paused`            listings the owner paused
  *   - `total_views`       lifetime sum of `view_count`
  *   - `total_likes`       lifetime sum of `like_count`
  *   - `listings[]`        per-listing rows for the table
@@ -19,7 +18,6 @@ import type { ListingAnalytics, Property, RoomPosterDashboard } from "@/lib/api/
 function deriveDashboard(properties: Property[]): RoomPosterDashboard {
   let activeListings = 0;
   let pendingReview = 0;
-  let paused = 0;
   let totalViews = 0;
   let totalLikes = 0;
 
@@ -28,7 +26,6 @@ function deriveDashboard(properties: Property[]): RoomPosterDashboard {
     const status = ownerListingStatus(property) ?? (property.is_available ? "live" : "paused");
     if (status === "live") activeListings += 1;
     else if (status === "pending_review") pendingReview += 1;
-    else if (status === "paused") paused += 1;
 
     totalViews += property.view_count;
     totalLikes += property.like_count;
@@ -44,13 +41,10 @@ function deriveDashboard(properties: Property[]): RoomPosterDashboard {
   });
 
   return {
-    total_listings: properties.length,
     active_listings: activeListings,
     pending_review: pendingReview,
-    paused,
     total_views: totalViews,
     total_likes: totalLikes,
-    total_conversations: 0,
     listings
   };
 }
@@ -72,9 +66,7 @@ export function useDashboardStats() {
     data: dashboard,
     isLoading,
     error,
-    refetch,
-    // Surface the underlying listings for callers that want them.
-    properties: properties ?? []
+    refetch
   };
 }
 

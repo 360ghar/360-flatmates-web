@@ -90,7 +90,7 @@ describe("useVisits hooks", () => {
       const wrapper = ({ children }: { children: React.ReactNode }) => (
         <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
       );
-      uiStore.getState().clearToasts();
+      uiStore.setState({ toasts: [] });
 
       const { result } = renderHook(() => useCreateVisit(), { wrapper });
       result.current.mutate({ property_id: 301, scheduled_date: "2026-06-01T12:00:00Z" });

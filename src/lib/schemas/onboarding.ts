@@ -53,7 +53,6 @@ export const onboardingDraftSchema = z.object({
   lifestyle: lifestyleSchema.partial().optional(),
   budget_timeline: onboardingBudgetTimelineFieldsSchema.partial().optional(),
   preferences: onboardingPreferencesSchema.partial().optional(),
-  updated_at: z.string().optional()
 });
 
 export const completedOnboardingSchema = onboardingDraftSchema.extend({

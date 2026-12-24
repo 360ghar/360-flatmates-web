@@ -1074,7 +1074,6 @@ All environment variables use the `VITE_` prefix (required by Vite to expose var
 | `VITE_SUPABASE_URL` | Yes | Supabase project URL |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | Yes | Supabase publishable key (safe for client) |
 | `VITE_API_BASE_URL` | Yes | FastAPI backend base URL (e.g., `https://api.360ghar.com/api/v1`) |
-| `VITE_GOOGLE_MAPS_API_KEY` | Yes | Google Maps JS API key for map view |
 | `VITE_FCM_VAPID_KEY` | Yes | Firebase Cloud Messaging VAPID key for web push |
 | `VITE_POSTHOG_KEY` | No | PostHog analytics API key |
 | `VITE_POSTHOG_HOST` | No | PostHog host (self-hosted option) |

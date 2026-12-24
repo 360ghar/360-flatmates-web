@@ -26,7 +26,6 @@ export interface ToastMessage {
   type: ToastType;
   title: string;
   description?: string;
-  createdAt: number;
   persistent?: boolean;
 }
 
@@ -34,7 +33,6 @@ export interface UiStoreState {
   theme: ThemePreference;
   sidebar: SidebarState;
   sidebarWidth: number;
-  realtimeConnected: boolean;
   realtimeState: RealtimeState;
   /** Broadcast events the live channel subscribes to (not persisted). */
   realtimeEvents: readonly string[];
@@ -44,52 +42,30 @@ export interface UiStoreState {
   setSidebarWidth: (width: number) => void;
   setRealtimeState: (state: RealtimeState) => void;
   setRealtimeEvents: (events: readonly string[]) => void;
-  pushToast: (toast: Omit<ToastMessage, "id" | "createdAt"> & { id?: string }) => string;
+  pushToast: (toast: Omit<ToastMessage, "id"> & { id?: string }) => string;
   dismissToast: (id: string) => void;
-  clearToasts: () => void;
 }
-
-export type UiStoreInitialState = Partial<
-  Pick<
-    UiStoreState,
-    | "theme"
-    | "sidebar"
-    | "sidebarWidth"
-    | "realtimeConnected"
-    | "realtimeState"
-    | "realtimeEvents"
-    | "toasts"
-  >
->;
 
 function createToastId(): string {
   return `toast-${crypto.randomUUID()}`;
 }
 
-export function createUiStore(initialState: UiStoreInitialState = {}) {
+export function createUiStore() {
   return createStore<UiStoreState>()(
     persist(
       (set) => ({
         theme: "light",
         sidebar: "expanded",
         sidebarWidth: SIDEBAR_WIDTH_DEFAULT,
-        realtimeConnected: false,
         realtimeState: "disconnected",
         realtimeEvents: [],
         toasts: [],
-        ...initialState,
         setTheme: (theme) => set((state) => state.theme === theme ? state : { theme }),
         setSidebar: (sidebar) => set({ sidebar }),
         setSidebarWidth: (sidebarWidth) => set({ sidebarWidth }),
         setRealtimeEvents: (realtimeEvents) => set({ realtimeEvents }),
         setRealtimeState: (realtimeState) =>
-          set((s) => {
-            const realtimeConnected = realtimeState === "connected";
-            return s.realtimeState === realtimeState &&
-              s.realtimeConnected === realtimeConnected
-              ? s
-              : { realtimeState, realtimeConnected };
-          }),
+          set((s) => (s.realtimeState === realtimeState ? s : { realtimeState })),
         pushToast: (toast) => {
           const id = toast.id ?? createToastId();
           set((state) => {
@@ -103,7 +79,7 @@ export function createUiStore(initialState: UiStoreInitialState = {}) {
               toasts: [
                 ...persistent,
                 ...transient,
-                { ...toast, id, createdAt: Date.now() }
+                { ...toast, id }
               ]
             };
           });
@@ -112,8 +88,7 @@ export function createUiStore(initialState: UiStoreInitialState = {}) {
         dismissToast: (id) =>
           set((state) => ({
             toasts: state.toasts.filter((toast) => toast.id !== id)
-          })),
-        clearToasts: () => set({ toasts: [] })
+          }))
       }),
       {
         name: UI_STORE_KEY,

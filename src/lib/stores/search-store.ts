@@ -30,10 +30,6 @@ export interface SearchStoreState {
   clearRecentSearches: () => void;
 }
 
-export type SearchStoreInitialState = Partial<
-  Pick<SearchStoreState, "filters" | "recentSearches">
->;
-
 /**
  * Shallow array equality: same length and same elements in the same order.
  * Used to prevent re-renders when a new array identity arrives with the same
@@ -92,13 +88,12 @@ export function upgradeLegacyFilters(filters: Record<string, unknown>): Record<s
   return filters;
 }
 
-export function createSearchStore(initialState: SearchStoreInitialState = {}) {
+export function createSearchStore() {
   return createStore<SearchStoreState>()(
     persist(
       (set) => ({
         filters: { ...DEFAULT_SEARCH_FILTERS },
         recentSearches: [],
-        ...initialState,
         setFilter: (key, value) =>
           set((state) => {
             const current = state.filters[key];

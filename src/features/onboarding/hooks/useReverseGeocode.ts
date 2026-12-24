@@ -20,7 +20,5 @@ export function useReverseGeocode() {
   return {
     geocode,
     geoLoading: mutation.isPending,
-    geoError: mutation.error,
-    geoData: mutation.data,
   };
 }

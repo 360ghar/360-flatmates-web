@@ -113,13 +113,11 @@ describe("useFlatmatesRealtime", () => {
       subscribeHandler?.("SUBSCRIBED");
     });
     expect(uiStore.getState().realtimeState).toBe("connected");
-    expect(uiStore.getState().realtimeConnected).toBe(true);
 
     act(() => {
       subscribeHandler?.("CHANNEL_ERROR");
     });
     expect(uiStore.getState().realtimeState).toBe("reconnecting");
-    expect(uiStore.getState().realtimeConnected).toBe(false);
   });
 
   it("invalidates chat queries for new_message broadcasts", async () => {

@@ -6,6 +6,5 @@ export interface ChatThreadParticipant {
   name: string;
   avatarUrl?: string | null;
   mode?: UserMode;
-  verified?: boolean;
   compatibilityScore?: number;
 }

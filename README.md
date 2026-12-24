@@ -43,17 +43,18 @@ npm run dev             # http://localhost:5173
 
 ```
 src/
-  components/   ui/ (primitives), molecules/, organisms/, landing/, onboarding/, page-clients/
-  components/paper/   PaperScene, PaperMiniScene, NavIcons, generated art.ts
-  hooks/        custom hooks; queries/ holds the TanStack Query hooks
+  app/          data router, layouts, providers, guards, prefetch
+  features/     one folder per domain: pages/, components/, hooks/, lib/, store.ts
+  components/   ui/ (primitives), paper/ (scene art, generated art.ts)
+  hooks/        shared hooks; queries/ holds the shared TanStack Query hooks
   lib/          API client, auth, stores (zustand), schemas, SEO, compatibility engine
-  pages/        routes by domain: app/, auth/, admin/, public/
   styles/       globals.css (Tailwind v4 @theme tokens, dark mode, paper utilities)
 public/          fonts/Gambarino-Regular.woff2, icons, OG image, sitemap
 scripts/         build scripts; generate-paper-art.py (scene art for web + Flutter)
+tests/           integration and contract tests
 e2e/             Playwright specs
 openapi/         backend OpenAPI snapshot (openapi.json), refreshed with `npm run api:sync`
-docs/            audit-2026-09.md, oauth-setup.md
+docs/            audit-2026-09.md, oauth-setup.md, search-growth.md
 DESIGN.md        design tokens (identical in the Flutter repo)
 ```
 
@@ -81,7 +82,6 @@ See `.env.example` for all required variables:
 | `VITE_API_BASE_URL` | Backend API URL |
 | `VITE_SUPABASE_URL` | Supabase project URL |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | Supabase anon key |
-| `VITE_GOOGLE_MAPS_API_KEY` | Google Maps / Geocoding |
 | `VITE_VAPID_PUBLIC_KEY` | Web push notifications |
 
 ## Wiki

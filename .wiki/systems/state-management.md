@@ -53,7 +53,6 @@ Each store is created through a `createXStore()` factory and exported as a singl
 - **Equality guards before `set`.** Most actions check whether the new value equals the old and return the previous state object (`set((s) => s.theme === theme ? s : { theme })`). This prevents spurious re-renders when a no-op action fires.
 - **Typed state shapes.** Every store exports its `*State` interface; actions live alongside data in the same object so `useStore(store, (s) => s.setTheme)` returns a stable reference.
 - **Reset hooks.** Stores that hold user-scoped data expose a reset action (`searchStore.resetFilters`, `onboardingStore.clearDraft`) that `src/app/providers.tsx` calls on sign-out, alongside `queryClient.clear()`.
-- **Drafts validated on hydrate.** `onboardingStore.hydrateDraft` runs the candidate through `onboardingDraftSchema.safeParse` before accepting it, so a corrupted localStorage entry cannot crash the onboarding flow (see [Validation schemas](validation-schemas.md)).
 
 ## Where each store is consumed
 

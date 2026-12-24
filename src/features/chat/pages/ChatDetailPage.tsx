@@ -18,7 +18,6 @@ import {
   type ChatThreadParticipant,
   type ChatReportReason
 } from "@/features/chat/components/ChatThread";
-import { useRealtimeStatus } from "@/features/chat/hooks/useRealtimeStatus";
 import { uiStore } from "@/lib/stores/ui-store";
 import { chatStore } from "@/features/chat/store";
 import type { MessageOut } from "@/lib/api/types";
@@ -45,7 +44,7 @@ export function ChatDetailPage() {
   const createVisit = useCreateVisit();
   const reportUser = useReportUserMutation();
   const markRead = useMarkConversationRead();
-  const { isConnected: realtimeConnected } = useRealtimeStatus();
+  const realtimeConnected = useStore(uiStore, (s) => s.realtimeState === "connected");
 
   const blockUser = useBlockUser();
 
@@ -153,7 +152,6 @@ export function ChatDetailPage() {
     name: peerName(conv.peer),
     avatarUrl: conv.peer.profile_image_url,
     mode: conv.peer.mode ?? undefined,
-    verified: false,
     compatibilityScore: conv.peer.match_percentage ?? undefined
   };
 

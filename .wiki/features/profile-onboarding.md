@@ -52,12 +52,10 @@ Both pages redirect to `/home` once `profile.onboarding_completed` is true. This
 | --- | --- |
 | `setStep(step)` | Clamp and set the current step, mirrored into `draft.current_step` |
 | `nextStep()` / `previousStep()` | Move by one, clamped to `[0, ONBOARDING_STEPS.length - 1]` |
-| `patchDraft(patch)` | Shallow-merge a patch into the draft, stamping `updated_at` |
-| `patchLifestyle(patch)` | Merge into `draft.lifestyle` specifically (the six compatibility dimensions) |
+| `patchDraft(patch)` | Shallow-merge a patch into the draft |
 | `clearDraft()` | Reset to the empty draft (called on wizard completion and on sign-out) |
-| `hydrateDraft(candidate)` | Validate an unknown blob against `onboardingDraftSchema` and load it if valid |
 
-`clearDraft` is called in two places: by the wizard's final step on success, and by `ProviderInternals` when the user transitions from authenticated to unauthenticated (sign-out or account deletion). This stops a previous user's draft from leaking into the next sign-in. The `partialize` option only persists `currentStep`, `draft`, and `lastSavedAt`, so no transient UI flags leak to disk.
+`clearDraft` is called in two places: by the wizard's final step on success, and by `ProviderInternals` when the user transitions from authenticated to unauthenticated (sign-out or account deletion). This stops a previous user's draft from leaking into the next sign-in. The `partialize` option only persists `currentStep` and `draft`, so no transient UI flags leak to disk.
 
 ### The step content
 

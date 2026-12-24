@@ -56,7 +56,7 @@ The tree shows the runtime routes. Not every node has a static file. The build s
 - A horizontal scroll of seven quick-filter chips (Nearby, 1BHK, 2BHK, Furnished, Budget+, Vegetarian friendly, Pet friendly). Each maps to a `Partial<SearchFilters>` in `QUICK_FILTER_MAP`.
 - A responsive `ListingCard` grid fed by `useWebSearch`, with skeletons, error retry, and an empty state.
 
-The key UX difference from authenticated search: contact and like actions hit the auth wall. The `ListingCard` `onContact` callback checks `useAuth().user`; if there is no user, it redirects to `/login?redirect=/discover/:id` so the user lands back on the listing after signing in. The page emits a `CollectionPage` JSON-LD schema so search engines understand it as a browsable set of listings.
+The key UX difference from authenticated search: contact actions hit the auth wall. A card opens the public listing page; there `ListingDetailClient` checks `useAuth().user` and, if there is no user, redirects to `/login?redirect=/listing/:id` so the user lands back on the listing after signing in. The page emits a `CollectionPage` JSON-LD schema so search engines understand it as a browsable set of listings.
 
 ## Public listing detail
 

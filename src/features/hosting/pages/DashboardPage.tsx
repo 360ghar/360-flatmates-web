@@ -16,9 +16,6 @@ import {
 } from "@/features/hosting/components/DashboardPanel";
 
 function mapDashboardMetrics(stats: RoomPosterDashboard): DashboardMetric[] {
-  // TODO: F5 — the trend arrow was removed because the previous logic just
-  // reported "up" for any non-zero count (no real delta). A meaningful trend
-  // needs the API to return a previous-period value; until then, no arrow.
   return [
     {
       label: "Active Listings",

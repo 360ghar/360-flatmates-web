@@ -1,10 +1,7 @@
 import { createStore } from "zustand/vanilla";
 import { persist } from "zustand/middleware";
-import type { LifestyleInput, OnboardingDraft } from "@/lib/schemas";
-import {
-  ONBOARDING_DRAFT_STORAGE_KEY,
-  onboardingDraftSchema
-} from "@/lib/schemas";
+import type { OnboardingDraft } from "@/lib/schemas";
+import { ONBOARDING_DRAFT_STORAGE_KEY } from "@/lib/schemas";
 import { createSafeJsonStorage } from "@/lib/stores/storage";
 
 export const ONBOARDING_STEPS = [
@@ -29,22 +26,11 @@ export type OnboardingStepKey = (typeof ONBOARDING_STEPS)[number];
 export interface OnboardingStoreState {
   currentStep: number;
   draft: OnboardingDraft;
-  lastSavedAt: string | null;
   setStep: (step: number) => void;
   nextStep: () => void;
   previousStep: () => void;
   patchDraft: (patch: Partial<OnboardingDraft>) => void;
-  patchLifestyle: (patch: Partial<LifestyleInput>) => void;
   clearDraft: () => void;
-  hydrateDraft: (draft: unknown) => void;
-}
-
-export type OnboardingStoreInitialState = Partial<
-  Pick<OnboardingStoreState, "currentStep" | "draft" | "lastSavedAt">
->;
-
-function timestamp(): string {
-  return new Date().toISOString();
 }
 
 function clampStep(step: number): number {
@@ -55,16 +41,12 @@ const EMPTY_DRAFT: OnboardingDraft = {
   current_step: 0
 };
 
-export function createOnboardingStore(
-  initialState: OnboardingStoreInitialState = {}
-) {
+export function createOnboardingStore() {
   return createStore<OnboardingStoreState>()(
     persist(
       (set) => ({
         currentStep: 0,
         draft: EMPTY_DRAFT,
-        lastSavedAt: null,
-        ...initialState,
         setStep: (step) =>
           set((state) => {
             const currentStep = clampStep(step);
@@ -91,57 +73,20 @@ export function createOnboardingStore(
           }),
         patchDraft: (patch) =>
           set((state) => {
-            const updatedAt = timestamp();
             const draft = {
               ...state.draft,
-              ...patch,
-              updated_at: updatedAt
+              ...patch
             };
             return {
               draft,
-              currentStep: draft.current_step ?? state.currentStep,
-              lastSavedAt: updatedAt
-            };
-          }),
-        patchLifestyle: (patch) =>
-          set((state) => {
-            const updatedAt = timestamp();
-            return {
-              draft: {
-                ...state.draft,
-                lifestyle: {
-                  ...state.draft.lifestyle,
-                  ...patch
-                },
-                updated_at: updatedAt
-              },
-              lastSavedAt: updatedAt
+              currentStep: draft.current_step ?? state.currentStep
             };
           }),
         clearDraft: () =>
           set({
             currentStep: 0,
-            draft: EMPTY_DRAFT,
-            lastSavedAt: null
-          }),
-        hydrateDraft: (candidate) => {
-          const parsed = onboardingDraftSchema.safeParse(candidate);
-          if (!parsed.success) {
-            return;
-          }
-
-          // NOTE (F10 #19): `lastSavedAt` is derived from the draft's
-          // `updated_at` field rather than stamped here. This is correct for
-          // the restore-from-storage path because the persisted draft already
-          // carries the timestamp from its last `patchDraft` / `patchLifestyle`
-          // write. If we ever hydrate from a different source (e.g. server
-          // snapshot), stamp `lastSavedAt` at the time of hydration instead.
-          set({
-            draft: parsed.data,
-            currentStep: parsed.data.current_step ?? 0,
-            lastSavedAt: parsed.data.updated_at ?? null
-          });
-        }
+            draft: EMPTY_DRAFT
+          })
       }),
       {
         name: ONBOARDING_DRAFT_STORAGE_KEY,
@@ -204,15 +149,13 @@ export function createOnboardingStore(
           }
           return {
             currentStep: state.currentStep ?? 0,
-            draft: draft as OnboardingStoreState["draft"],
-            lastSavedAt: state.lastSavedAt ?? null
+            draft: draft as OnboardingStoreState["draft"]
           };
         },
         storage: createSafeJsonStorage(),
         partialize: (state) => ({
           currentStep: state.currentStep,
-          draft: state.draft,
-          lastSavedAt: state.lastSavedAt
+          draft: state.draft
         })
       }
     )

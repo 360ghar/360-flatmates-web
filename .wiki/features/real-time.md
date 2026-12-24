@@ -47,7 +47,7 @@ The hook ignores unknown configured events and falls back to the known set if th
 7. Mirrors lifecycle state into `uiStore.realtimeState`.
 8. Calls `supabase.removeChannel(channel)` on cleanup, token change, config change, or reconnect.
 
-`src/features/chat/hooks/useRealtimeStatus.ts` is the read hook for UI surfaces. It exposes `{ state, isConnected, reconnecting, hasIssue }` from the generic realtime fields in `uiStore`.
+The chat page reads `uiStore.realtimeState` to show that messages may be delayed.
 
 ## Connection lifecycle
 
@@ -86,7 +86,6 @@ There is no custom primary-tab election in the web app anymore. Supabase Realtim
 
 ```ts
 realtimeState: "disconnected" | "connecting" | "connected" | "reconnecting" | "error";
-realtimeConnected: boolean;
 ```
 
 The chat thread still uses a `CloudOff` icon when realtime has a connection issue, with the accessible label "Messages may be delayed". The indicator is intentionally generic; it is not tied to any specific transport.
@@ -100,9 +99,8 @@ This page summarizes the real-time transport. For the product rationale behind l
 | File | Purpose |
 | --- | --- |
 | `src/hooks/useFlatmatesRealtime.ts` | Supabase private Broadcast subscription, event normalization, reconnect, query invalidation |
-| `src/features/chat/hooks/useRealtimeStatus.ts` | Read hook exposing realtime connection state to components |
 | `src/app/providers.tsx` | Fetches bootstrap realtime config and starts the Broadcast hook |
-| `src/lib/stores/ui-store.ts` | Holds generic `realtimeState` and `realtimeConnected` UI fields |
+| `src/lib/stores/ui-store.ts` | Holds the generic `realtimeState` UI field |
 | `src/lib/api/user.types.ts` | `FlatmatesRealtimeConfig` and `FlatmatesBootstrap.realtime` types |
 | `src/lib/schemas/profile.ts` | Zod validation for bootstrap realtime config |
 | `openapi/openapi.json` | OpenAPI source of truth for bootstrap realtime contract |
