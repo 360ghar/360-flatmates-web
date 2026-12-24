@@ -5,7 +5,7 @@ import { useStore } from "zustand";
 import { useQueryStates } from "nuqs";
 import { SeoHelmet, SITE_URL } from "@/lib/seo";
 
-import { useInfiniteWebSearch } from "@/features/listings/hooks/useSearch";
+import { useInfiniteWebSearch, useRemoveLegacyPage } from "@/features/listings/hooks/useSearch";
 import { useAmenities, useCities } from "@/hooks/queries/useCatalogs";
 import { propertyToListingCardProps } from "@/features/listings/lib/adapters";
 import type { SearchFilters, CatalogAmenity, CatalogCity } from "@/lib/api/types";
@@ -154,19 +154,7 @@ export function SearchPage() {
 
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
-  // One-time migration from the legacy `?page=N` URL shape to the new cursor-
-  // based `?cursor=<opaque>` shape. Old shared links still land on a sensible
-  // first page; after this effect runs once, the URL is replaced with the
-  // canonical form.
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const url = new URL(window.location.href);
-    const legacyPage = url.searchParams.get("page");
-    if (legacyPage !== null) {
-      url.searchParams.delete("page");
-      window.history.replaceState({}, "", url.toString());
-    }
-  }, []);
+  useRemoveLegacyPage();
 
   const filters: Omit<SearchFilters, "page"> = useMemo(() => {
     // A URL can carry any text. Only values the backend knows go out: an unknown one is a 422.

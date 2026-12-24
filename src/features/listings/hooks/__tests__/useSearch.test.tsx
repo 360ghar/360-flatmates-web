@@ -12,6 +12,7 @@ vi.mock("@/lib/api", () => ({
 }));
 
 import {
+  useRemoveLegacyPage,
   useWebSearch,
   useSavedSearches,
   useCreateSavedSearch
@@ -42,6 +43,27 @@ describe("useSearch hooks", () => {
 
   afterEach(() => {
     window.localStorage.clear();
+  });
+
+  it.each(["search", "discover"])("only strips obsolete page numbers from /%s", (route) => {
+    const { history, location } = window;
+    const original = { url: location.href, state: history.state };
+    const state = { idx: 7, key: "listing", usr: { returnTo: "/home" } };
+    try {
+      for (const page of ["", "2", "999", "bad", "2&page=3"]) {
+        history.replaceState(state, "", `/${route}?page=${page}&q=a%2Bb&cursor=xyz#rooms`);
+        const size = history.length;
+        const { unmount } = renderHook(useRemoveLegacyPage);
+        expect(location.pathname + location.search + location.hash).toBe(
+          `/${route}?q=a%2Bb&cursor=xyz#rooms`
+        );
+        expect(history.state).toEqual(state);
+        expect(history.length).toBe(size);
+        unmount();
+      }
+    } finally {
+      history.replaceState(original.state, "", original.url);
+    }
   });
 
   describe("useWebSearch(filters)", () => {
