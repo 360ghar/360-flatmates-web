@@ -1,4 +1,4 @@
-import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { getSupabaseBrowserClient, signOutBrowserSession } from "@/lib/supabase/client";
 import { setAccessToken } from "@/lib/api";
 import { authSessionLifecycle } from "./session-lifecycle";
 
@@ -6,6 +6,9 @@ import { authSessionLifecycle } from "./session-lifecycle";
 // redirect to /login) on these would either loop or yank users off pages they
 // are allowed to view anonymously, so we skip them.
 const AUTH_PATH_PREFIXES = ["/login", "/signup", "/forgot-password", "/auth/"];
+
+// Sign-out waits for a lock and a request. Do not strand the user behind either.
+const SIGN_OUT_LIMIT_MS = 5_000;
 
 // Fire-once guard so a burst of failed refreshes only triggers one recovery.
 let recovering = false;
@@ -30,28 +33,21 @@ function isRecoverableAuthError(err: unknown): boolean {
 }
 
 /**
- * Sign out locally and route the user to /login with a redirect target.
+ * Clear the session, then route the user to /login with a redirect target.
  *
- * Called when the session is dead and unrecoverable: refresh-token reuse
- * detection revoked the session, an admin revoked it, or the inactivity
- * timeout reaped it. The backend session is already gone, so the local
- * signOut is best-effort and failures are swallowed.
- *
- * Exported (not just used internally) so tests can assert on the recovery
- * path without waiting for a real window.location.assign.
+ * Called when the session is dead (reuse detection, admin revoke, inactivity
+ * timeout) and when the backend reports a deactivated account, whose session
+ * is still valid. Leaving before the sign-out ends would keep that session.
  */
-export function recoverDeadSession(): void {
+export async function recoverDeadSession(): Promise<void> {
   if (recovering) return;
   const { pathname, search } = window.location;
   if (AUTH_PATH_PREFIXES.some((prefix) => pathname.startsWith(prefix))) return;
   recovering = true;
-  // Best-effort local sign-out. The backend session is already dead and the
-  // refresh token is unrecoverable, so failures here are expected and ignored.
-  // The `isAuthenticated` false-edge effect in providers.tsx clears the
-  // query cache once onAuthStateChange fires SIGNED_OUT.
-  void getSupabaseBrowserClient()
-    .auth.signOut()
-    .catch(() => {});
+  await Promise.race([
+    signOutBrowserSession(),
+    new Promise((resolve) => setTimeout(resolve, SIGN_OUT_LIMIT_MS))
+  ]).catch(() => undefined);
   const redirect = encodeURIComponent(`${pathname}${search}`);
   window.location.assign(`/login?redirect=${redirect}`);
 }
@@ -87,7 +83,7 @@ export function refreshAccessToken(): Promise<string | null> {
         // refresh resolved but produced no session: the session is gone
         // (e.g. backend returned 401 on the next call, or reuse detection
         // already revoked it). Recover by signing out and routing to /login.
-        recoverDeadSession();
+        void recoverDeadSession();
       }
       return newToken;
     } catch (err) {
@@ -96,7 +92,7 @@ export function refreshAccessToken(): Promise<string | null> {
       // errors (network, 5xx) leave the user in place so the next
       // interaction can retry the refresh.
       if (isRecoverableAuthError(err)) {
-        recoverDeadSession();
+        void recoverDeadSession();
       }
       return null;
     } finally {

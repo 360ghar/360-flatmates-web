@@ -8,9 +8,9 @@ vi.mock("@/lib/supabase/client", () => ({
   getSupabaseBrowserClient: () => ({
     auth: {
       refreshSession: mockRefreshSession,
-      signOut: mockSignOut,
     },
   }),
+  signOutBrowserSession: () => mockSignOut(),
 }));
 
 const mockSetAccessToken = vi.fn();
@@ -31,9 +31,7 @@ describe("refresh module", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     _resetRefreshForTests();
-    // signOut is best-effort + chained with .catch() in recoverDeadSession,
-    // so it must return a resolved promise by default.
-    mockSignOut.mockResolvedValue({ error: null });
+    mockSignOut.mockResolvedValue(null);
     // Default to an app path (not /login) so recovery is allowed.
     Object.defineProperty(window, "location", {
       value: {
@@ -130,8 +128,8 @@ describe("refresh module", () => {
       expect(token).toBeNull();
       expect(mockSetAccessToken).not.toHaveBeenCalled();
       expect(mockSignOut).toHaveBeenCalledTimes(1);
-      expect(assignSpy).toHaveBeenCalledWith(
-        expect.stringContaining("/login?redirect=")
+      await vi.waitFor(() =>
+        expect(assignSpy).toHaveBeenCalledWith(expect.stringContaining("/login?redirect="))
       );
     });
 
@@ -147,8 +145,8 @@ describe("refresh module", () => {
       expect(token).toBeNull();
       expect(mockSetAccessToken).not.toHaveBeenCalled();
       expect(mockSignOut).toHaveBeenCalledTimes(1);
-      expect(assignSpy).toHaveBeenCalledWith(
-        expect.stringContaining("/login?redirect=")
+      await vi.waitFor(() =>
+        expect(assignSpy).toHaveBeenCalledWith(expect.stringContaining("/login?redirect="))
       );
     });
 
@@ -198,16 +196,14 @@ describe("refresh module", () => {
   });
 
   describe("recoverDeadSession", () => {
-    it("fires recovery only once across repeated calls", () => {
-      recoverDeadSession();
-      recoverDeadSession();
-      recoverDeadSession();
+    it("fires recovery only once across repeated calls", async () => {
+      await Promise.all([recoverDeadSession(), recoverDeadSession(), recoverDeadSession()]);
 
       expect(mockSignOut).toHaveBeenCalledTimes(1);
       expect(assignSpy).toHaveBeenCalledTimes(1);
     });
 
-    it("includes the current pathname + search in the redirect target", () => {
+    it("includes the current pathname + search in the redirect target", async () => {
       Object.defineProperty(window, "location", {
         value: {
           pathname: "/settings/visits",
@@ -217,14 +213,14 @@ describe("refresh module", () => {
         writable: true,
       });
 
-      recoverDeadSession();
+      await recoverDeadSession();
 
       expect(assignSpy).toHaveBeenCalledWith(
         `/login?redirect=${encodeURIComponent("/settings/visits?tab=upcoming")}`
       );
     });
 
-    it("skips recovery on auth routes to avoid a redirect loop", () => {
+    it("skips recovery on auth routes to avoid a redirect loop", async () => {
       Object.defineProperty(window, "location", {
         value: {
           pathname: "/login",
@@ -234,13 +230,13 @@ describe("refresh module", () => {
         writable: true,
       });
 
-      recoverDeadSession();
+      await recoverDeadSession();
 
       expect(mockSignOut).not.toHaveBeenCalled();
       expect(assignSpy).not.toHaveBeenCalled();
     });
 
-    it("skips recovery on /auth/ callback route", () => {
+    it("skips recovery on /auth/ callback route", async () => {
       Object.defineProperty(window, "location", {
         value: {
           pathname: "/auth/callback",
@@ -250,16 +246,42 @@ describe("refresh module", () => {
         writable: true,
       });
 
-      recoverDeadSession();
+      await recoverDeadSession();
 
       expect(mockSignOut).not.toHaveBeenCalled();
       expect(assignSpy).not.toHaveBeenCalled();
     });
 
-    it("treats signOut failure as best-effort (does not throw)", () => {
+    it("treats signOut failure as best-effort (does not throw)", async () => {
       mockSignOut.mockRejectedValueOnce(new Error("network"));
-      expect(() => recoverDeadSession()).not.toThrow();
+      await expect(recoverDeadSession()).resolves.toBeUndefined();
       expect(assignSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it("leaves the page only after the session is cleared", async () => {
+      let finishSignOut!: () => void;
+      mockSignOut.mockReturnValue(new Promise<void>((done) => { finishSignOut = done; }));
+
+      const recovery = recoverDeadSession();
+      await Promise.resolve();
+      expect(assignSpy).not.toHaveBeenCalled();
+
+      finishSignOut();
+      await recovery;
+      expect(assignSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it("stops waiting for a sign-out that hangs", async () => {
+      vi.useFakeTimers();
+      try {
+        mockSignOut.mockReturnValue(new Promise(() => {}));
+        const recovery = recoverDeadSession();
+        await vi.advanceTimersByTimeAsync(5_000);
+        await recovery;
+        expect(assignSpy).toHaveBeenCalledTimes(1);
+      } finally {
+        vi.useRealTimers();
+      }
     });
   });
 });
