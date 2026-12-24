@@ -1,12 +1,7 @@
 import { useMemo } from "react";
 import { useCatalogs } from "@/hooks/queries/useCatalogs";
 import { ChoiceField } from "@/components/ui/ChoiceChips";
-import {
-  DRINKING_OPTIONS,
-  SMOKING_OPTIONS,
-  type DrinkingType,
-  type SmokingType
-} from "@/lib/data";
+import { lifestyleOptions, type DrinkingType, type SmokingType } from "@/lib/data";
 import type { OnboardingDraft } from "@/lib/schemas/onboarding";
 import type { CatalogEntry } from "@/lib/api/types";
 
@@ -60,17 +55,19 @@ export function OnboardingSmokingDrinkingStep({
   const { data: catalogs } = useCatalogs();
 
   const smokingOptions = useMemo(() => {
+    const options = lifestyleOptions("smoking");
     const catalog = catalogOptionValues(
       catalogs?.find((c) => c.key === "flatmates_smoking_options")
     );
-    return optionLabel(catalog ?? SMOKING_OPTIONS.map((o) => o.value), SMOKING_OPTIONS);
+    return optionLabel(catalog ?? options.map((o) => o.value), options);
   }, [catalogs]);
 
   const drinkingOptions = useMemo(() => {
+    const options = lifestyleOptions("drinking");
     const catalog = catalogOptionValues(
       catalogs?.find((c) => c.key === "flatmates_drinking_options")
     );
-    return optionLabel(catalog ?? DRINKING_OPTIONS.map((o) => o.value), DRINKING_OPTIONS);
+    return optionLabel(catalog ?? options.map((o) => o.value), options);
   }, [catalogs]);
 
   return (

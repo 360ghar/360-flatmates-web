@@ -128,18 +128,6 @@ export const DRINKING_VALUES = ["never", "occasionally", "regularly"] as const;
 
 export type DrinkingType = (typeof DRINKING_VALUES)[number];
 
-export const SMOKING_OPTIONS = [
-  { value: "never", label: "Never" },
-  { value: "occasionally", label: "Occasionally" },
-  { value: "regularly", label: "Regularly" }
-] as const satisfies readonly DomainOption<SmokingType>[];
-
-export const DRINKING_OPTIONS = [
-  { value: "never", label: "Never" },
-  { value: "occasionally", label: "Occasionally" },
-  { value: "regularly", label: "Regularly" }
-] as const satisfies readonly DomainOption<DrinkingType>[];
-
 export const AGE_BUCKET_VALUES = [
   "18-24",
   "25-30",
