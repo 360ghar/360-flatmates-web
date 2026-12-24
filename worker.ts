@@ -40,7 +40,59 @@ export default {
     try {
       if (blog) {
         const post = await fetch(api + "blog/posts/" + blog[1], { signal: AbortSignal.timeout(3500) });
-        if (post.ok) return shell(request, env);
+        if (post.ok) {
+          const data = (await post.json()) as {
+            active: boolean;
+            status: string;
+            title: string;
+            slug: string;
+            excerpt?: string;
+            meta_description?: string;
+            canonical_url?: string;
+          };
+          if (!data.active || data.status !== "published" || !data.title || !data.slug)
+            return shell(request, env, false, 404);
+          const page = await shell(request, env, true);
+          if (!page.ok) return page;
+          const escape = (s: string) =>
+            s
+              .replaceAll("&", "&amp;")
+              .replaceAll("<", "&lt;")
+              .replaceAll(">", "&gt;")
+              .replaceAll('"', "&quot;");
+          const title = escape(data.title);
+          const description = escape(data.meta_description || data.excerpt || data.title);
+          const canonical = escape(
+            data.canonical_url?.startsWith("https://")
+              ? data.canonical_url
+              : "https://flatmates.360ghar.com/blog/" + encodeURIComponent(data.slug),
+          );
+          const html = (await page.text())
+            .replace(
+              "<title data-prerender>360 Flatmates</title>",
+              () =>
+                "<title data-prerender>" +
+                title +
+                ' | 360 Flatmates</title><meta data-prerender name="description" content="' +
+                description +
+                '"><link data-prerender rel="canonical" href="' +
+                canonical +
+                '">',
+            )
+            .replace(
+              '<div id="root"></div>',
+              () =>
+                '<div id="root"><main class="noscript-fallback"><h1>' +
+                title +
+                "</h1><p>" +
+                description +
+                "</p></main></div>",
+            );
+          const headers = new Headers(page.headers);
+          for (const name of ["content-length", "content-encoding", "etag", "last-modified"])
+            headers.delete(name);
+          return new Response(html, { headers });
+        }
         return shell(request, env, false, [403, 404, 410].includes(post.status) ? 404 : 503);
       }
       if (!room || !Number.isSafeInteger(Number(room[2]))) return shell(request, env, false, 404);
