@@ -68,8 +68,6 @@ export interface SavedSearchCreate {
   alert_channels?: AlertChannel[];
 }
 
-export type SavedSearchUpdate = Partial<SavedSearchCreate>;
-
 export interface SavedSearch {
   id: number;
   user_id: number;

@@ -26,9 +26,6 @@ export const ONBOARDING_STEPS = [
 
 export type OnboardingStepKey = (typeof ONBOARDING_STEPS)[number];
 
-/** Phase containing the transition marker between the two phases. */
-export const PHASE_TRANSITION_STEP = "phase_transition";
-
 export interface OnboardingStoreState {
   currentStep: number;
   draft: OnboardingDraft;
@@ -223,4 +220,3 @@ export function createOnboardingStore(
 }
 
 export const onboardingStore = createOnboardingStore();
-

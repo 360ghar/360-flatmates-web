@@ -16,7 +16,6 @@ import type { Schemas } from "./schema";
  */
 
 export type IdentifierChannel = Schemas["IdentifierStatusResponse"]["channel"];
-export type IdentifierNextStep = Schemas["IdentifierStatusResponse"]["next_step"];
 
 /**
  * Heuristically classify a raw identifier as an email or a phone number.

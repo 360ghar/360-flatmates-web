@@ -1,6 +1,3 @@
-export type OptionValue<TOptions extends readonly { value: string }[]> =
-  TOptions[number]["value"];
-
 export interface DomainOption<TValue extends string = string> {
   value: TValue;
   label: string;
@@ -46,8 +43,6 @@ export const PROFILE_STATUS_VALUES = [
   "paused",
   "rejected"
 ] as const;
-
-export type FlatmatesProfileStatus = (typeof PROFILE_STATUS_VALUES)[number];
 
 export const MOVE_IN_TIMELINE_VALUES = [
   "immediately",
@@ -153,8 +148,6 @@ export const AGE_BUCKET_VALUES = [
   "41-45",
   "46+"
 ] as const;
-
-export type AgeBucket = (typeof AGE_BUCKET_VALUES)[number];
 
 /** Max length for a profile's native place (home town / city). */
 export const NATIVE_PLACE_MAX_LENGTH = 120;
@@ -262,16 +255,6 @@ export const LIFESTYLE_DIMENSIONS = [
 export function lifestyleOptions(key: LifestyleDimensionKey): ReadonlyArray<{ value: string; label: string }> {
   return LIFESTYLE_DIMENSIONS.find((d) => d.key === key)?.options ?? [];
 }
-
-export type LifestyleProfile = {
-  sleep_schedule?: SleepSchedule;
-  cleanliness?: Cleanliness;
-  food_habits?: FoodHabits;
-  smoking?: SmokingType;
-  drinking?: DrinkingType;
-  guests_policy?: GuestsPolicy;
-  work_style?: WorkStyle;
-};
 
 export const GENDER_PREFERENCE_VALUES = ["male", "female", "any"] as const;
 
@@ -413,12 +396,6 @@ export const VISIT_STATUS_VALUES = [
 
 export type VisitStatus = (typeof VISIT_STATUS_VALUES)[number];
 
-export type SwipeTargetType = "property" | "user";
-
-export type SwipeAction = "pass" | "like" | "super_like";
-
-export type MessageType = "text" | "image" | "system" | "visit_request";
-
 export const POPULAR_CITIES = [
   "Gurugram",
   "Bangalore",
@@ -429,41 +406,7 @@ export const POPULAR_CITIES = [
   // "Noida",
 ] as const;
 
-export type UserReportReason = "spam" | "fake_profile" | "abuse" | "inappropriate" | "other";
-
-export type UserReportStatus = "open" | "reviewed" | "dismissed" | "actioned";
-
 export type ShareCardFormat = "whatsapp_square" | "instagram_story" | "original";
-
-export type DevicePlatform = "ios" | "android" | "web";
-
-export type UserRole = "user" | "admin" | "agent";
-
-export type UserMatchStatus = "active" | "unmatched" | "blocked";
-
-export const CONVERSATION_SOURCE_VALUES = [
-  "listing_interest",
-  "profile_match",
-  "booking_inquiry",
-  "property_inquiry",
-  "lease_inquiry",
-  "other"
-] as const;
-
-export type ConversationSource = (typeof CONVERSATION_SOURCE_VALUES)[number];
-
-export type ConversationStatus = "active" | "archived" | "blocked" | "closed";
-
-/** Backend `PropertyStatus` (`Property.status`). */
-export const PROPERTY_STATUS_VALUES = [
-  "available",
-  "sold",
-  "rented",
-  "under_offer",
-  "maintenance"
-] as const;
-
-export type PropertyStatus = (typeof PROPERTY_STATUS_VALUES)[number];
 
 /** Backend `ListingModerationStatus` (`listing_preferences.moderation_status`). */
 export const LISTING_MODERATION_STATUS_VALUES = [
@@ -485,10 +428,6 @@ export const LISTING_STATUS_LABEL: Record<ListingModerationStatus, string> = {
 
 export type CompatibilityColor = "green" | "amber" | "red";
 
-export type InterestLevel = "high" | "medium" | "low";
-
-export type ModerationAction = "approve" | "reject" | "request_edit";
-
 /** Backend `UserReportStatus`. */
 export const REPORT_STATUS_VALUES = ["open", "reviewed", "dismissed", "actioned"] as const;
 
@@ -498,5 +437,3 @@ export type ReportStatus = (typeof REPORT_STATUS_VALUES)[number];
 export const REPORT_ACTION_VALUES = ["dismiss", "warn_user", "suspend_user", "escalate"] as const;
 
 export type ReportAction = (typeof REPORT_ACTION_VALUES)[number];
-
-export type SocietyTagVoteDirection = "up" | "down";

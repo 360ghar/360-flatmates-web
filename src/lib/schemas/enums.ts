@@ -13,8 +13,6 @@ import {
   MOVE_IN_TIMELINE_VALUES,
   NON_NEGOTIABLE_VALUES,
   PROFILE_STATUS_VALUES,
-  PROPERTY_PURPOSE_VALUES,
-  PROPERTY_TYPE_VALUES,
   SLEEP_SCHEDULE_VALUES,
   SMOKING_VALUES,
   SOCIETY_TYPE_VALUES,
@@ -50,8 +48,6 @@ export const guestsPolicySchema = z.enum(GUESTS_POLICY_VALUES);
 export const workStyleSchema = z.enum(WORK_STYLE_VALUES);
 export const genderPreferenceSchema = z.enum(GENDER_PREFERENCE_VALUES);
 export const nonNegotiableSchema = z.enum(NON_NEGOTIABLE_VALUES);
-export const propertyTypeSchema = z.enum(PROPERTY_TYPE_VALUES);
-export const propertyPurposeSchema = z.enum(PROPERTY_PURPOSE_VALUES);
 export const listingSharingTypeSchema = z.enum(LISTING_SHARING_TYPE_VALUES);
 export const kitchenTypeSchema = z.enum(KITCHEN_TYPE_VALUES);
 export const ventilationTypeSchema = z.enum(VENTILATION_TYPE_VALUES);
@@ -59,4 +55,3 @@ export const furnishingLevelSchema = z.enum(FURNISHING_LEVEL_VALUES);
 export const societyTypeSchema = z.enum(SOCIETY_TYPE_VALUES);
 
 export const jsonObjectSchema = z.record(z.string(), z.unknown());
-

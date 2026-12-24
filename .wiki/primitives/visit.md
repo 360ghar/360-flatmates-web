@@ -81,7 +81,7 @@ After a `completed` visit, the visitor can submit feedback. The star rating maps
 
 The visits hooks live in `src/features/visits/hooks/useVisits.ts`:
 
-- `useVisits(filters?)` lists visits, filtered by status, context, upcoming, or past.
+- `useInfiniteVisits(filters?)` lists visits, filtered by status, context, upcoming, or past.
 - `useVisit(id)` loads a single visit.
 - `useCreateVisit()` posts to `POST /visits` and invalidates the `["visits"]` namespace.
 - `useUpdateVisit(id)` puts to `PUT /visits/{id}`, seeds the detail cache with the server response, then invalidates the namespace.
@@ -102,4 +102,4 @@ The detail-cache seeding pattern means the detail view updates instantly on conf
 | `src/lib/api/visit.types.ts` | `Visit`, `VisitCreate`, `VisitUpdate`, `VisitReschedule`, `VisitCancel`, `VisitFilters`, `VisitList` |
 | `src/lib/schemas/visit.ts` | `visitCreateSchema` (with flatmate-meet refinement), `visitUpdateSchema`, `visitSchema`, `visitListSchema` |
 | `src/lib/data/domain.ts` | `VisitContext`, `VisitStatus`, `InterestLevel` |
-| `src/features/visits/hooks/useVisits.ts` | `useVisits`, `useVisit`, `useCreateVisit`, `useUpdateVisit`, `useCancelVisit` |
+| `src/features/visits/hooks/useVisits.ts` | `useInfiniteVisits`, `useVisit`, `useCreateVisit`, `useUpdateVisit`, `useCancelVisit` |

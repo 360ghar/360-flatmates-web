@@ -99,13 +99,3 @@ export function setLastAuthMethod(method: AuthMethod, identifier?: string): void
     /* best-effort */
   }
 }
-
-/** Clear the persisted hint (e.g. on explicit sign-out if desired). */
-export function clearLastAuthMethod(): void {
-  if (!isBrowser()) return;
-  try {
-    window.localStorage.removeItem(STORAGE_KEY);
-  } catch {
-    /* best-effort */
-  }
-}

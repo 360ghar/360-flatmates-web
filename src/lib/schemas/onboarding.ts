@@ -66,4 +66,3 @@ export const completedOnboardingSchema = onboardingDraftSchema.extend({
 });
 
 export type OnboardingDraft = z.infer<typeof onboardingDraftSchema>;
-export type CompletedOnboarding = z.infer<typeof completedOnboardingSchema>;

@@ -14,7 +14,7 @@ import {
   smokingTypeSchema,
   workStyleSchema
 } from "./enums";
-import { minMaxRefine, optionalUrlSchema } from "./common";
+import { optionalUrlSchema } from "./common";
 import { LINKEDIN_URL_MAX_LENGTH, NATIVE_PLACE_MAX_LENGTH } from "@/lib/data";
 
 export const optionalLinkedinUrlSchema = z
@@ -68,25 +68,10 @@ export const flatmatesProfileSchema = z.object({
   last_active_at: z.string().optional().catch(undefined)
 });
 
-const budgetRefine = minMaxRefine("budget_min", "budget_max", "Minimum budget cannot exceed maximum budget");
-
-const _flatmatesProfileUpdateSchema = flatmatesProfileSchema
-  .omit({
-    id: true,
-    email: true,
-    phone: true,
-    last_active_at: true
-  })
-  .partial()
-  .refine(budgetRefine.check, budgetRefine.opts);
-
 export type LifestyleInput = z.infer<typeof lifestyleSchema>;
 export type FlatmatesProfileInput = z.infer<typeof flatmatesProfileSchema>;
 /** The signed-in user's profile as the UI reads it: `GET /flatmates/profile` parsed by {@link flatmatesProfileSchema}. */
 export type OwnProfile = FlatmatesProfileInput;
-export type FlatmatesProfileUpdateInput = z.infer<
-  typeof _flatmatesProfileUpdateSchema
->;
 
 /** The broadcast events this app handles. `useFlatmatesRealtime` subscribes to these. */
 export const flatmatesRealtimeEventSchema = z.enum([
@@ -120,11 +105,3 @@ export const flatmatesBootstrapSchema = z.object({
   unread_message_count: z.number().int().min(0).catch(0),
   realtime: flatmatesRealtimeConfigSchema
 });
-
-export type FlatmatesRealtimeEventInput = z.infer<
-  typeof flatmatesRealtimeEventSchema
->;
-export type FlatmatesRealtimeConfigInput = z.infer<
-  typeof flatmatesRealtimeConfigSchema
->;
-export type FlatmatesBootstrapInput = z.infer<typeof flatmatesBootstrapSchema>;

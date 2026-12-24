@@ -113,15 +113,3 @@ export function calculateCompatibility(
     summary: dimensions.map((dimension) => dimension.summary)
   };
 }
-
-export function rankPeersByCompatibility<TPeer extends CompatibilityProfile>(
-  user: CompatibilityProfile,
-  peers: readonly TPeer[]
-): Array<TPeer & { match_percentage: number }> {
-  return peers
-    .map((peer) => ({
-      ...peer,
-      match_percentage: calculateCompatibility(user, peer).overall_percentage
-    }))
-    .sort((left, right) => right.match_percentage - left.match_percentage);
-}

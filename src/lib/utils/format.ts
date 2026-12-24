@@ -25,13 +25,6 @@ const DATE_ONLY_FORMATTER = new Intl.DateTimeFormat("en-IN", {
   timeZone: "UTC"
 });
 
-const DATE_TIME_FORMATTER = new Intl.DateTimeFormat("en-IN", {
-  day: "numeric",
-  month: "short",
-  hour: "numeric",
-  minute: "2-digit"
-});
-
 function getOptionLabel(
   value: string | undefined,
   options: readonly { value: string; label: string }[]
@@ -109,10 +102,6 @@ export function formatDateOnly(value: string): string {
   return Number.isNaN(date.getTime()) ? "" : DATE_ONLY_FORMATTER.format(date);
 }
 
-export function formatDateTime(value: string | Date): string {
-  return DATE_TIME_FORMATTER.format(new Date(value));
-}
-
 export function formatMoveInTimeline(value?: string): string {
   return getOptionLabel(value, MOVE_IN_TIMELINE_OPTIONS);
 }
@@ -167,16 +156,6 @@ export function toSelectOptions(
     value: o.value,
     label: o.label,
   }));
-}
-
-export function stripEmptyFields(data: Record<string, unknown>): Record<string, unknown> {
-  const result: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(data)) {
-    if (value !== "" && value !== undefined) {
-      result[key] = value;
-    }
-  }
-  return result;
 }
 
 /** Coerce a numeric input to a number, mapping empty/NaN to undefined so a
@@ -261,4 +240,3 @@ export function formatMessageTime(value?: string | Date): string {
   // Older
   return `${DATE_FORMATTER.format(date)}, ${timeString}`;
 }
-

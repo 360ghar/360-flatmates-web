@@ -8,7 +8,7 @@ vi.mock("@/lib/api", () => ({
   apiClient: { request: (...args: unknown[]) => mockRequest(...args) }
 }));
 
-import { useInfiniteBlogPosts, useBlogPost, useBlogPreview, useBlogCategories, useBlogTags, useCreateBlogPreviewToken } from "@/features/blog/hooks/useBlog";
+import { useInfiniteBlogPosts, useBlogPost, useBlogPreview, useBlogCategories, useCreateBlogPreviewToken } from "@/features/blog/hooks/useBlog";
 
 function createWrapper() {
   const queryClient = new QueryClient({
@@ -117,7 +117,7 @@ describe("Blog hooks", () => {
     });
   });
 
-  describe("useBlogCategories / useBlogTags", () => {
+  describe("useBlogCategories", () => {
     it("returns category list", async () => {
       mockRequest.mockResolvedValue({
         items: [{ id: 1, name: "Guide", slug: "guide" }],
@@ -135,25 +135,6 @@ describe("Blog hooks", () => {
       ]);
       const call = mockRequest.mock.calls[0][0];
       expect(call.path).toBe("/blog/categories");
-    });
-
-    it("returns tag list", async () => {
-      mockRequest.mockResolvedValue({
-        items: [{ id: 1, name: "Mumbai", slug: "mumbai" }],
-        next_cursor: null,
-        has_more: false,
-        limit: 100,
-        total: null
-      });
-      const { result } = renderHook(() => useBlogTags(), {
-        wrapper: createWrapper()
-      });
-      await waitFor(() => expect(result.current.isSuccess).toBe(true));
-      expect(result.current.data).toEqual([
-        { id: 1, name: "Mumbai", slug: "mumbai" }
-      ]);
-      const call = mockRequest.mock.calls[0][0];
-      expect(call.path).toBe("/blog/tags");
     });
   });
 

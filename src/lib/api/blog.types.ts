@@ -3,9 +3,7 @@ import type { Schemas } from "./schema";
 export type BlogPostStatus = Schemas["BlogPostStatus"];
 
 export type BlogCategory = Schemas["BlogCategory"];
-export type BlogTag = Schemas["BlogTag"];
 export type BlogCategoryCursorPage = Schemas["CursorPage_BlogCategory_"];
-export type BlogTagCursorPage = Schemas["CursorPage_BlogTag_"];
 
 /** Public post (list and detail). It carries no preview token. */
 export type BlogPost = Schemas["BlogPost"];

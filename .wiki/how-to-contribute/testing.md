@@ -52,7 +52,7 @@ The integration tests live under `tests/integration/` and exercise pure logic ac
 
 | File | What it verifies |
 | --- | --- |
-| `tests/integration/compatibility-engine.test.ts` | The six-dimension compatibility math, the DESIGN.md thresholds (70 green, 40 amber, 39 red), and `rankPeersByCompatibility` does not mutate input order. |
+| `tests/integration/compatibility-engine.test.ts` | The six-dimension compatibility math and the DESIGN.md thresholds (70 green, 40 amber, 39 red). |
 | `tests/integration/query-keys.test.ts` | Every query hook uses a consistent query-key structure, and every mutation invalidates the correct keys. It walks each module's function bodies with regex to extract `queryKey:` and `invalidateQueries` literals, so a renamed key breaks the build. |
 | `tests/integration/route-contracts.test.ts` | Route-level contracts derived from `src/app/routes.tsx`. |
 

@@ -9,7 +9,7 @@ vi.mock("@/lib/api", () => ({
 }));
 
 import {
-  useVisits,
+  useInfiniteVisits,
   useCreateVisit,
   useCancelVisit,
   useUpdateVisit
@@ -35,74 +35,17 @@ describe("useVisits hooks", () => {
     vi.clearAllMocks();
   });
 
-  describe("useVisits(filters)", () => {
-    it("uses query key ['visits', filters]", async () => {
-      const mockVisits = {
-        items: [
-          {
-            id: 1,
-            property_id: 301,
-            visit_context: "property_tour",
-            scheduled_date: "2026-06-01",
-            status: "confirmed"
-          }
-        ],
-        next_cursor: null,
-        has_more: false,
-        limit: 20,
-        total: 1
-      };
-      mockRequest.mockResolvedValue(mockVisits);
+  describe("useInfiniteVisits", () => {
+    it("requests GET /visits with the filters and one page", async () => {
+      mockRequest.mockResolvedValue({ items: [], next_cursor: null, has_more: false, limit: 20 });
 
-      const filters = { status: "confirmed" as const };
-      const queryClient = new QueryClient({
-        defaultOptions: { queries: { retry: false } }
-      });
-      const wrapper = ({ children }: { children: React.ReactNode }) => (
-        <QueryClientProvider client={queryClient}>
-          {children}
-        </QueryClientProvider>
-      );
-
-      renderHook(() => useVisits(filters), { wrapper });
-      await waitFor(() => expect(mockRequest).toHaveBeenCalled());
-
-      // useVisits extracts response.items and stores that as the cached value.
-      const cache = queryClient.getQueryData(["visits", filters]);
-      expect(cache).toEqual(mockVisits.items);
-    });
-
-    it("requests GET /visits with filters", async () => {
-      mockRequest.mockResolvedValue({
-        items: [],
-        next_cursor: null,
-        has_more: false,
-        limit: 10
-      });
-
-      const filters = { upcoming: true, limit: 10 };
-      renderHook(() => useVisits(filters), { wrapper: createWrapper() });
+      renderHook(() => useInfiniteVisits({ upcoming: true }), { wrapper: createWrapper() });
 
       await waitFor(() => expect(mockRequest).toHaveBeenCalled());
       const call = mockRequest.mock.calls[0][0];
       expect(call.method).toBe("GET");
       expect(call.path).toBe("/visits");
-      expect(call.query).toEqual(filters);
-    });
-
-    it("works without filters", async () => {
-      mockRequest.mockResolvedValue({
-        items: [],
-        next_cursor: null,
-        has_more: false,
-        limit: 20
-      });
-
-      renderHook(() => useVisits(), { wrapper: createWrapper() });
-
-      await waitFor(() => expect(mockRequest).toHaveBeenCalled());
-      const call = mockRequest.mock.calls[0][0];
-      expect(call.path).toBe("/visits");
+      expect(call.query).toEqual({ upcoming: true, cursor: undefined, limit: 20 });
     });
   });
 

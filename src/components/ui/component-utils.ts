@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { clsx, type ClassValue } from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
 
@@ -219,12 +218,3 @@ export function buttonClasses(
     fullWidth ? "w-full min-w-0" : "shrink-0",
   );
 }
-
-export interface ActionConfig {
-  label: string;
-  onClick?: () => void;
-  href?: string;
-  icon?: ReactNode;
-  disabled?: boolean;
-}
-

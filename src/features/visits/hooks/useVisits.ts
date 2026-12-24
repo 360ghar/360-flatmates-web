@@ -13,23 +13,6 @@ import type {
 } from "@/lib/api/types";
 import type { QueryValue } from "@/lib/api/client";
 
-export function useVisits(filters?: VisitFilters) {
-  return useQuery({
-    queryKey: ["visits", filters],
-    queryFn: async ({ signal }) => {
-      const response = await apiClient.request<VisitCursorPage>({
-        method: "GET",
-        path: "/visits",
-        query: (filters ?? {}) as Record<string, QueryValue>,
-        signal
-      });
-      // Defense-in-depth against envelope shape drift (see RCA for the
-      // notifications `h?.filter is not a function` regression).
-      return Array.isArray(response?.items) ? response.items : [];
-    }
-  });
-}
-
 const VISITS_PAGE_SIZE = 20;
 
 /**

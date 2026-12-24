@@ -13,9 +13,7 @@ import type {
   BlogPostFilters,
   BlogPostList,
   BlogPostPreviewResponse,
-  BlogPreviewTokenResponse,
-  BlogTag,
-  BlogTagCursorPage
+  BlogPreviewTokenResponse
 } from "@/lib/api/types";
 import type { QueryValue } from "@/lib/api/client";
 
@@ -110,22 +108,6 @@ export function useBlogCategories() {
         apiClient.request<BlogCategoryCursorPage>({
           method: "GET",
           path: "/blog/categories",
-          query: { cursor, limit: MAX_PAGE_LIMIT },
-          signal
-        })
-      ),
-    staleTime: 5 * 60_000
-  });
-}
-
-export function useBlogTags() {
-  return useQuery({
-    queryKey: ["blog", "tags"],
-    queryFn: ({ signal }) =>
-      fetchAllPages<BlogTag>((cursor) =>
-        apiClient.request<BlogTagCursorPage>({
-          method: "GET",
-          path: "/blog/tags",
           query: { cursor, limit: MAX_PAGE_LIMIT },
           signal
         })

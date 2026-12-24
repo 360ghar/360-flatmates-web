@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
 import {
-  clearLastAuthMethod,
   getLastAuthMethod,
   maskIdentifier,
   setLastAuthMethod,
@@ -30,7 +29,7 @@ describe("maskIdentifier", () => {
 
 describe("last auth method storage", () => {
   afterEach(() => {
-    clearLastAuthMethod();
+    window.localStorage.clear();
   });
 
   it("round-trips a method with a masked identifier hint", () => {
@@ -48,7 +47,6 @@ describe("last auth method storage", () => {
   });
 
   it("returns null when nothing is stored", () => {
-    clearLastAuthMethod();
     expect(getLastAuthMethod()).toBeNull();
   });
 

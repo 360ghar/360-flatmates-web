@@ -549,19 +549,6 @@
     background-size: var(--map-grid-bg-size);
   }
 
-  .bento-card {
-    border-radius: var(--radius-hand);
-    background: var(--color-surface);
-    padding: 1rem;
-    box-shadow: var(--shadow-sm);
-  }
-
-  @media (min-width: 640px) {
-    .bento-card {
-      padding: 1.5rem;
-    }
-  }
-
   /* FAQ accordion (native <details>). */
   .faq-item-content {
     display: grid;

@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   calculateCompatibility,
-  getCompatibilityColor,
-  rankPeersByCompatibility
+  getCompatibilityColor
 } from "@/lib/compatibility";
 import type { CompatibilityProfile } from "@/lib/compatibility";
 
@@ -48,41 +47,6 @@ describe("compatibility engine", () => {
     expect(result.color).toBe("amber");
     expect(result.dimensions.find((item) => item.name === "food_habits")?.score).toBe(0);
     expect(result.summary).toContain("Food habits: preference gap");
-  });
-
-  it("ranks peers by calculated compatibility without mutating input order", () => {
-    const peers = [
-      {
-        id: 4,
-        full_name: "Low Match",
-        mode: "room_poster",
-        sleep_schedule: "night_owl",
-        cleanliness: "minimal",
-        food_habits: "non_vegetarian",
-        smoking: "regularly",
-        drinking: "never",
-        guests_policy: "open_house",
-        work_style: "office"
-      },
-      {
-        id: 5,
-        full_name: "High Match",
-        mode: "co_hunter",
-        sleep_schedule: "early_bird",
-        cleanliness: "tidy",
-        food_habits: "vegetarian",
-        smoking: "never",
-        drinking: "never",
-        guests_policy: "occasional_ok",
-        work_style: "wfh"
-      }
-    ] as const;
-
-    const ranked = rankPeersByCompatibility(baseProfile, peers);
-
-    expect(ranked.map((peer) => peer.id)).toEqual([5, 4]);
-    expect(peers.map((peer) => peer.id)).toEqual([4, 5]);
-    expect(ranked[0]?.match_percentage).toBe(100);
   });
 
   it("uses DESIGN.md compatibility thresholds", () => {

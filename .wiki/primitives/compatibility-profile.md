@@ -63,7 +63,6 @@ flowchart LR
 The engine module also exports two utilities:
 
 - `toApiCompatibilityBreakdown(result)` slims a `CompatibilityResult` into the shape the backend expects when the client reports a computed score, dropping the per-dimension `label` and `summary`.
-- `rankPeersByCompatibility(user, peers)` takes a user profile and an array of `FlatmatesPeer`, computes each peer's `match_percentage`, and returns the array sorted descending. This is what powers the swipe deck and the people grid ordering.
 
 ## Match threshold
 
@@ -80,6 +79,6 @@ The engine module also exports two utilities:
 | File | Role |
 | --- | --- |
 | `src/lib/compatibility/types.ts` | `CompatibilityProfile`, `CompatibilityResult`, `CompatibilityDimensionResult`, `DimensionScorer` |
-| `src/lib/compatibility/engine.ts` | `calculateCompatibility`, `getCompatibilityColor`, `rankPeersByCompatibility`, `toApiCompatibilityBreakdown` |
+| `src/lib/compatibility/engine.ts` | `calculateCompatibility`, `getCompatibilityColor`, `toApiCompatibilityBreakdown` |
 | `src/lib/compatibility/dimensions.ts` | `COMPATIBILITY_WEIGHTS`, `COMPATIBILITY_MATCH_THRESHOLD`, per-dimension scorers |
 | `src/lib/data/domain.ts` | `LIFESTYLE_DIMENSIONS`, `CompatibilityColor`, the six lifestyle enum types |
