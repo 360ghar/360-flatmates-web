@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { queryOptions, infiniteQueryOptions, keepPreviousData, useMutation, useQuery, useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "@/lib/api";
 import type {
@@ -23,6 +24,16 @@ import {
   type LocalSavedSearch,
   type LocalSearchAlert
 } from "@/lib/storage/saved-searches";
+
+/** Old page-number links start at the first cursor. Preserve the router's history entry. */
+export function useRemoveLegacyPage() {
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has("page")) return;
+    url.searchParams.delete("page");
+    window.history.replaceState(window.history.state, "", url);
+  }, []);
+}
 
 /**
  * The declared query keys of `GET /properties`. `sharing_type`,

@@ -6,7 +6,7 @@ import { SeoHelmet, SITE_URL, buildCollectionPageSchema } from "@/lib/seo";
 
 import { useCities } from "@/hooks/queries/useCatalogs";
 import { useAuth } from "@/hooks/useAuth";
-import { useInfiniteWebSearch } from "@/features/listings/hooks/useSearch";
+import { useInfiniteWebSearch, useRemoveLegacyPage } from "@/features/listings/hooks/useSearch";
 import { propertyToListingCardProps } from "@/features/listings/lib/adapters";
 import type { SearchFilters } from "@/lib/api/types";
 import { discoverPageParams } from "@/features/listings/lib/search-params";
@@ -62,17 +62,7 @@ export function DiscoverPage() {
   // Tracks the latest filter selection so late geolocation callbacks are ignored.
   const latestFilterRef = useRef<string | null>(params.filter);
 
-  // One-time migration from the legacy `?page=N` URL shape to the cursor
-  // form. Drop the param silently so old links still land on a sensible view.
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const url = new URL(window.location.href);
-    const legacyPage = url.searchParams.get("page");
-    if (legacyPage !== null) {
-      url.searchParams.delete("page");
-      window.history.replaceState({}, "", url.toString());
-    }
-  }, []);
+  useRemoveLegacyPage();
 
   /**
    * Request browser geolocation and persist coords into the URL.

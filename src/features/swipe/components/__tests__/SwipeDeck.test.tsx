@@ -232,6 +232,17 @@ it("Escape key collapses expanded card", () => {
   expect(screen.getByLabelText("View Alice's profile details")).toBeInTheDocument();
 });
 
+it("Escape from a detail control collapses the card and returns focus without swiping", async () => {
+  const user = userEvent.setup();
+  const swipe = vi.fn();
+  render(<SwipeDeck profiles={[profile]} onPass={swipe} onLike={swipe} />);
+  screen.getByLabelText("Collapse profile details").focus();
+  await user.keyboard("{ArrowLeft}{ArrowRight}{Escape}");
+  expect(screen.getByLabelText("View Alice's profile details")).toBeInTheDocument();
+  expect(screen.getByRole("region", { name: /Profile cards/ })).toHaveFocus();
+  expect(swipe).not.toHaveBeenCalled();
+});
+
 it("shows progress ring with match score", () => {
   render(<SwipeDeck profiles={[profile]} />);
   // ProgressRing may appear more than once (hero + summary strip)
@@ -243,4 +254,63 @@ it("disables action buttons when isAnimating is true", () => {
   expect(screen.getByLabelText("Pass")).toBeDisabled();
   expect(screen.getByLabelText("Like")).toBeDisabled();
   expect(screen.getByLabelText("Super Like")).toBeDisabled();
+});
+
+describe("first visit swipe guide", () => {
+  const dismissed = "360-flatmates-swipe-hint-dismissed";
+
+  afterEach(() => {
+    localStorage.removeItem(dismissed);
+    vi.unstubAllGlobals();
+  });
+
+  it.each(["Got it", "Dismiss swipe hint"])("keeps %s keyboard accessible without swiping", async (label) => {
+    const swipe = vi.fn();
+    const user = userEvent.setup();
+    const { unmount } = render(
+      <SwipeDeck profiles={[profile]} onPass={swipe} onLike={swipe} onSuperLike={swipe} />
+    );
+    const deck = screen.getByRole("region", { name: /Profile cards/ });
+    const hint = screen.getByRole("note", { name: "Swipe controls overview" });
+    expect(deck).toContainElement(hint);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    screen.getByRole("button", { name: label }).focus();
+    await user.keyboard("{ArrowLeft}{ArrowRight}{ArrowUp} ");
+    expect(swipe).not.toHaveBeenCalled();
+    expect(screen.getByRole("region", { name: "Profile details" })).toBeVisible();
+    expect(deck).toHaveFocus();
+    expect(hint).not.toBeInTheDocument();
+    expect(localStorage.getItem(dismissed)).toBe("1");
+    unmount();
+    render(<SwipeDeck profiles={[profile]} />);
+    expect(screen.queryByRole("note")).not.toBeInTheDocument();
+  });
+
+  it("only advertises direct shortcuts when the focused card can use them", async () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: query.includes("pointer: fine"), addEventListener: vi.fn(), removeEventListener: vi.fn()
+    }));
+    const onSuperLike = vi.fn();
+    const user = userEvent.setup();
+    render(<SwipeDeck profiles={[profile]} onSuperLike={onSuperLike} />);
+    const deck = screen.getByRole("region", { name: /Profile cards/ });
+    const hint = screen.getByRole("note");
+    deck.focus();
+    expect(deck).toHaveAttribute("aria-keyshortcuts", "ArrowLeft ArrowRight Space Escape");
+    expect(hint).toHaveTextContent("Esc then ↑ Super like");
+    expect(hint).toHaveTextContent("Space Close details");
+    await user.keyboard("{ArrowUp}{Escape}");
+    expect(onSuperLike).not.toHaveBeenCalled();
+    expect(deck).toHaveAttribute("aria-keyshortcuts", "ArrowLeft ArrowRight ArrowUp Space");
+    expect(hint).toHaveTextContent("Space Open details");
+    expect(hint).not.toHaveTextContent("Esc");
+    await user.keyboard("{ArrowUp}");
+    expect(onSuperLike).toHaveBeenCalledTimes(1);
+    expect(onSuperLike).toHaveBeenCalledWith("p1");
+  });
+
+  it("omits the guide when there are no actions", () => {
+    render(<SwipeDeck profiles={[]} />);
+    expect(screen.queryByRole("note")).not.toBeInTheDocument();
+  });
 });

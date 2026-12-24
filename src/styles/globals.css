@@ -67,7 +67,6 @@
   --color-error: var(--color-danger);
   --color-error-soft: var(--color-danger-soft);
   --color-warning: var(--color-warning-ink);
-  --color-warning-soft: var(--color-warning-soft);
 
   /* Categorical tags: one neutral paper treatment. Colour is reserved for
      meaning (clay = brand/selected, pine = success, warning, danger). */

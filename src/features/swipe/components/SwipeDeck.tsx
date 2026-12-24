@@ -7,6 +7,7 @@ import { ProgressRing } from "@/components/ui/ProgressRing";
 import { TrustBadge } from "@/components/ui/TrustBadge";
 import { Badge } from "@/components/ui/Badge";
 import { SwipeActionBar } from "./SwipeActionBar";
+import { SwipeHint } from "./SwipeHint";
 import { cn, focusRing } from "@/components/ui/component-utils";
 import { CollapsedProfileBadges } from "./CollapsedProfileBadges";
 import { SwipeableCard } from "./SwipeableCard";
@@ -26,6 +27,7 @@ export function SwipeDeck({
   className,
   ...props
 }: SwipeDeckProps) {
+  const deck = useRef<HTMLElement>(null);
   const prefersReducedMotion = useReducedMotion() === true;
   const [currentIndex, setCurrentIndex] = useState(0);
   const [exitDirection, setExitDirection] = useState<SwipeDirection>(null);
@@ -116,48 +118,46 @@ export function SwipeDeck({
     {/* The deck is a keyboard surface: it takes focus and handles the arrow shortcuts. */}
     {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
     <section
-      aria-label="Profile cards. Use ArrowLeft to pass, ArrowRight to like, ArrowUp to super-like. Press Space to expand profile. Escape to collapse."
-      aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp Space Escape"
+      ref={deck}
+      aria-label={isExpanded
+        ? "Profile cards. Left to pass, right to like. Space or Escape to close details."
+        : "Profile cards. Left to pass, right to like, up to super like. Space to open details."}
+      aria-keyshortcuts={isExpanded ? "ArrowLeft ArrowRight Space Escape" : "ArrowLeft ArrowRight ArrowUp Space"}
       // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
       tabIndex={0}
       className={cn(
-        "mx-auto flex w-full flex-col gap-5 outline-none transition-all duration-300 ease-out",
+        "mx-auto isolate flex w-full flex-col gap-3 outline-none md:gap-5 transition-all duration-300 ease-out motion-reduce:transition-none",
         isExpanded ? "max-w-[480px] md:max-w-3xl lg:max-w-4xl" : "max-w-[480px]",
         focusRing,
         className
       )}
       onKeyDown={(event) => {
-        if (externalAnimating) return;
-        // When expanded, only allow horizontal swipe + escape
-        if (isExpanded) {
-          if (event.key === "Escape") {
-            event.preventDefault();
-            setIsExpanded(false);
-            return;
-          }
-          if (event.key === "ArrowLeft") performSwipe("pass", current.id);
-          if (event.key === "ArrowRight") performSwipe("like", current.id);
-          // ArrowUp for super-like disabled when expanded (to avoid conflict with scrolling intent)
-          if (event.key === " ") {
-            event.preventDefault();
-            setIsExpanded(false);
-          }
+        if (externalAnimating || event.defaultPrevented) return;
+        if (isExpanded && event.key === "Escape") {
+          event.preventDefault();
+          setIsExpanded(false);
+          event.currentTarget.focus({ preventScroll: true });
           return;
         }
-        if (event.key === "ArrowLeft") performSwipe("pass", current.id);
-        if (event.key === "ArrowRight") performSwipe("like", current.id);
-        if (event.key === "ArrowUp") performSwipe("super_like", current.id);
+        // Descendant controls own their arrow keys and Space to activate.
+        if (event.target !== event.currentTarget) return;
         if (event.key === " ") {
           event.preventDefault();
           toggleExpand();
-          onExpand?.(current.id);
+          if (!isExpanded) onExpand?.(current.id);
+          return;
         }
+        if (event.key === "ArrowLeft") performSwipe("pass", current.id);
+        else if (event.key === "ArrowRight") performSwipe("like", current.id);
+        else if (!isExpanded && event.key === "ArrowUp") performSwipe("super_like", current.id);
+        else return;
+        event.preventDefault();
       }}
       {...props}
     >
 
-      {/* Card container fills available viewport: 100dvh minus header(64) + main-pad(48) + page-pad(32/48) + counter(~28) + gaps(40) + action-bar(~60) + bottom-nav(76 mobile) */}
-      <div className="relative h-[calc(100dvh-328px)] md:h-[calc(100dvh-268px)]">
+      {/* Keep the profile readable on short screens. The actions and guide scroll with it. */}
+      <div className="relative h-[calc(100dvh-328px)] min-h-[19rem] md:h-[calc(100dvh-268px)]">
         {/* Background card 2 (furthest back) */}
         <AnimatePresence>
           {behind2 && !isExpanded ? (
@@ -215,6 +215,10 @@ export function SwipeDeck({
         onPass={() => performSwipe("pass", current.id)}
         onSuperLike={() => performSwipe("super_like", current.id)}
         disabled={externalAnimating}
+      />
+      <SwipeHint
+        expanded={isExpanded}
+        onDismiss={() => deck.current?.focus({ preventScroll: true })}
       />
     </section>
     </LazyMotion>

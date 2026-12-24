@@ -5,7 +5,7 @@ import { useStore } from "zustand";
 import { useQueryStates } from "nuqs";
 import { SeoHelmet, SITE_URL } from "@/lib/seo";
 
-import { useInfiniteWebSearch } from "@/features/listings/hooks/useSearch";
+import { useInfiniteWebSearch, useRemoveLegacyPage } from "@/features/listings/hooks/useSearch";
 import { useAmenities, useCities } from "@/hooks/queries/useCatalogs";
 import { propertyToListingCardProps } from "@/features/listings/lib/adapters";
 import type { CatalogAmenity, CatalogCity } from "@/lib/api/types";
@@ -148,17 +148,7 @@ export function SearchPage() {
 
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
-  // Drop the legacy `?page=N` from old shared links: results start at the first
-  // page and load more on scroll.
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const url = new URL(window.location.href);
-    const legacyPage = url.searchParams.get("page");
-    if (legacyPage !== null) {
-      url.searchParams.delete("page");
-      window.history.replaceState({}, "", url.toString());
-    }
-  }, []);
+  useRemoveLegacyPage();
 
   const chosenFilters = filtersFromSearchParams(params, cities);
   const filters = {

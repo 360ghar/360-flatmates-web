@@ -149,16 +149,16 @@ export function SwipeableCard({
           /* ---- EXPANDED VIEW: Side-by-side on desktop/tablet, full-scroll on mobile ---- */
           <div className="flex h-full flex-col overflow-y-auto md:flex-row md:overflow-hidden">
             {/* Left/Top: Photo */}
-            <div className="relative h-[220px] shrink-0 md:h-full md:w-[40%] lg:w-[45%]">
-              <ProfilePhotoCarousel profile={profile} />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-scrim/70 md:bg-gradient-to-t" />
-              <div className="pointer-events-none absolute right-4 top-4 flex flex-col items-end gap-2">
+            <div className="relative flex min-h-[220px] shrink-0 flex-col justify-between md:h-full md:w-[40%] lg:w-[45%]">
+              <ProfilePhotoCarousel profile={profile} className="absolute inset-0" />
+              <div className="pointer-events-none relative z-[1] flex flex-row-reverse items-start justify-between gap-2 px-4 pt-4">
                 <div className="rounded-full bg-surface p-1 shadow-xs">
                   <ProgressRing size="lg" value={profile.matchScore} label="Compatibility score" />
                 </div>
                 {profile.verified ? <TrustBadge /> : null}
               </div>
-              <div className="absolute inset-x-0 bottom-0 p-4 text-white">
+              <div className="pointer-events-none relative isolate p-4 text-white wrap-anywhere">
+                <div className="absolute inset-x-0 -top-16 bottom-0 -z-10 bg-gradient-to-b from-transparent via-scrim/65 via-40% to-scrim/90 md:-top-44 md:via-65%" />
                 <h2 className="text-h2 font-normal">
                   {profile.name}
                   {profile.ageBucket ?? profile.age ? `, ${profile.ageBucket ?? profile.age}` : ""}

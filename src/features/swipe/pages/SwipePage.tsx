@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
-import { AnimatePresence, LazyMotion, domAnimation } from "framer-motion";
+import { LazyMotion, domAnimation } from "framer-motion";
 import { useSwipeDeck, useSwipeAction } from "@/features/swipe/hooks/useSwipes";
 import { useBootstrap } from "@/hooks/queries/useBootstrap";
 import { uiStore } from "@/lib/stores/ui-store";
@@ -9,10 +9,7 @@ import { SwipeCardSkeleton } from "@/features/swipe/components/SwipeCardSkeleton
 import { ErrorState } from "@/components/ui/StateViews";
 import { SwipeDeck, type SwipeProfile } from "@/features/swipe/components/SwipeDeck";
 import { MatchCelebration } from "@/features/swipe/components/MatchCelebration";
-import { SwipeHintOverlay } from "@/features/swipe/components/SwipeHintOverlay";
 import { peerToSwipeProfile } from "@/features/swipe/lib/peer-to-swipe-profile";
-
-const SWIPE_HINT_DISMISSED_KEY = "360-flatmates-swipe-hint-dismissed";
 
 /* -------------------------------------------------------------------------- */
 /*  SwipePage                                                                  */
@@ -98,20 +95,6 @@ export function SwipePage() {
     [animating, swipeAction, swipeProfiles, later]
   );
 
-  /* ----- First-time hint overlay (F4-18) -----
-   * Show a one-time tooltip explaining keyboard shortcuts and action buttons.
-   * Dismissal state is persisted in localStorage so it only shows once. */
-  const [showHint, setShowHint] = useState(() => {
-    if (typeof window === "undefined") return false;
-    return !window.localStorage.getItem(SWIPE_HINT_DISMISSED_KEY);
-  });
-  const dismissHint = useCallback(() => {
-    setShowHint(false);
-    if (typeof window !== "undefined") {
-      window.localStorage.setItem(SWIPE_HINT_DISMISSED_KEY, "1");
-    }
-  }, []);
-
   // The native match dialog handles Escape. A second window listener would
   // remove two queued matches for the same key press.
   const dismissMatch = useCallback(() => {
@@ -146,11 +129,6 @@ export function SwipePage() {
           />
         )}
       </div>
-
-      {/* First-time swipe hint (F4-18) */}
-      <AnimatePresence>
-        {showHint ? <SwipeHintOverlay onDismiss={dismissHint} /> : null}
-      </AnimatePresence>
 
       {/* Match celebration overlay */}
       {activeMatch && (
