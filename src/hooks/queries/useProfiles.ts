@@ -2,7 +2,8 @@ import {
   queryOptions,
   useMutation,
   useQuery,
-  useQueryClient
+  useQueryClient,
+  type QueryClient
 } from "@tanstack/react-query";
 import { apiClient } from "@/lib/api";
 import type {
@@ -49,6 +50,19 @@ export function useProfile(id: number) {
   return useQuery(profileOptions(id));
 }
 
+/**
+ * A save can complete a gate, so ask for the stage again. Only a user who is
+ * still behind a gate waits for the answer: without it GateGuard would send
+ * them back. Finished onboarding is the last gate, so it opens at once.
+ */
+function refreshAuthStage(queryClient: QueryClient, saved: FlatmatesProfileUpdate) {
+  const { queryKey } = authStageOptions;
+  if (saved.onboarding_completed) queryClient.setQueryData(queryKey, { stage: "active", next_action: "grant_access" });
+  const behindGate = queryClient.getQueryData(queryKey)?.stage !== "active";
+  const refetch = queryClient.invalidateQueries({ queryKey });
+  return behindGate ? refetch : undefined;
+}
+
 export function useUpdateProfile() {
   const queryClient = useQueryClient();
 
@@ -59,7 +73,7 @@ export function useUpdateProfile() {
         path: "/flatmates/profile",
         body: payload
       }),
-    onSuccess: (updated) => {
+    onSuccess: (updated, payload) => {
       // Seed the fresh server response straight into the cache so the profile
       // re-renders without a refetch flash, then revalidate in the background.
       // The cache holds the parsed profile, like `myProfileOptions` returns.
@@ -67,9 +81,7 @@ export function useUpdateProfile() {
       queryClient.invalidateQueries({ queryKey: ["profile", "me"] });
       // The bootstrap answer carries a copy of the profile, which the swipe deck scores against.
       queryClient.invalidateQueries({ queryKey: bootstrapOptions.queryKey });
-      // A save can complete the profile gate. Wait for the new stage, so the
-      // caller can navigate without GateGuard sending the user back.
-      return queryClient.invalidateQueries({ queryKey: authStageOptions.queryKey });
+      return refreshAuthStage(queryClient, payload);
     }
   });
 }
@@ -84,11 +96,11 @@ export function useCreateProfile() {
         path: "/flatmates/profile",
         body: payload
       }),
-    onSuccess: () => {
+    onSuccess: (_created, payload) => {
       queryClient.invalidateQueries({ queryKey: ["profile", "me"] });
       // The bootstrap answer carries a copy of the profile, which the swipe deck scores against.
       queryClient.invalidateQueries({ queryKey: bootstrapOptions.queryKey });
-      return queryClient.invalidateQueries({ queryKey: authStageOptions.queryKey });
+      return refreshAuthStage(queryClient, payload);
     }
   });
 }

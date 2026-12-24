@@ -32,7 +32,7 @@ vi.mock("@/lib/api", async (original) => {
 
 import { AuthRedirectGuard, GateGuard } from "@/app/guards";
 import { Providers } from "@/app/providers";
-import { useUpdateProfile } from "@/hooks/queries/useProfiles";
+import { useCreateProfile, useUpdateProfile } from "@/hooks/queries/useProfiles";
 
 const session = { access_token: "t", user: { id: "user-1" } } as unknown as Session;
 const stage = (name: string) => ({ stage: name, missing_fields: [] });
@@ -50,6 +50,20 @@ function EditStub() {
   );
 }
 
+/** The last onboarding step: the first save creates the profile, a later one updates it. */
+function OnboardingStub() {
+  const navigate = useNavigate();
+  const create = useCreateProfile();
+  const update = useUpdateProfile();
+  const finish = { onSuccess: () => navigate("/home") };
+  return (
+    <>
+      <button onClick={() => create.mutate({ onboarding_completed: true }, finish)}>create</button>
+      <button onClick={() => update.mutate({ onboarding_completed: true }, finish)}>update</button>
+    </>
+  );
+}
+
 function renderApp(entry: string) {
   return render(
     <MemoryRouter initialEntries={[entry]}>
@@ -62,6 +76,7 @@ function renderApp(entry: string) {
             <Route path="/home" element={<p>home page</p>} />
             <Route path="/profile" element={<p>profile page</p>} />
             <Route path="/profile/edit" element={<EditStub />} />
+            <Route path="/onboarding" element={<OnboardingStub />} />
           </Route>
         </Routes>
       </Providers>
@@ -120,6 +135,30 @@ describe("auth stage", () => {
     await act(async () => save.click());
 
     expect(await screen.findByText("profile page")).toBeInTheDocument();
+  });
+
+  describe.each([
+    ["hangs", () => new Promise(() => {})],
+    ["fails", () => Promise.reject(new Error("down"))]
+  ])("when the stage check after a save %s", (_name, answer) => {
+    it.each([
+      ["a profile edit", "active", "/profile/edit", "save", "profile page"],
+      ["the first onboarding save", "app_onboarding", "/onboarding", "create", "home page"],
+      ["an onboarding update", "profile_completion", "/onboarding", "update", "home page"]
+    ])("%s still finishes", async (_save, before, path, button, page) => {
+      getAuthState.mockResolvedValue(stage(before));
+      renderApp(path);
+      const save = await screen.findByText(button);
+
+      getAuthState.mockImplementation(answer);
+      await act(async () => save.click());
+      expect(await screen.findByText(page, {}, { timeout: 500 })).toBeInTheDocument();
+
+      // The check has a retry after one second. Its failure must not close the page.
+      await act(() => new Promise((resolve) => setTimeout(resolve, 1300)));
+      expect(getAuthState.mock.calls.length).toBeGreaterThan(1);
+      expect(screen.getByText(page)).toBeInTheDocument();
+    });
   });
 
   it("offers a retry on /login when the stage request fails", async () => {

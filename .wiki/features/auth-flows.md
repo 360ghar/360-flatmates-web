@@ -99,7 +99,7 @@ The full backend gate model is: `identifier_verification` then `password_setup` 
 
 ### How the gate is fetched and cached
 
-`useAuthStage` in `src/hooks/queries/useAuthStage.ts` is a TanStack Query hook that calls `getAuthState("flatmates")`. The guards, `AdaptiveLayout` and `ProviderInternals` all read it, and nothing copies the result. The query is off while `midAuthFlow` is true, and `ProviderInternals` drops the cached answer when such a flow starts, because the flow changes the stage. Saving or creating the profile refetches it before the caller navigates. If the request fails, the guards show a retry and sign-out screen.
+`useAuthStage` in `src/hooks/queries/useAuthStage.ts` is a TanStack Query hook that calls `getAuthState("flatmates")`. The guards, `AdaptiveLayout` and `ProviderInternals` all read it, and nothing copies the result. The query is off while `midAuthFlow` is true, and `ProviderInternals` drops the cached answer when such a flow starts, because the flow changes the stage. Saving or creating the profile refetches it. The save waits for the answer only while the user is still behind a gate. If the request fails, the guards show a retry and sign-out screen.
 
 `GateGuard` in `src/app/guards.tsx` reads the stage and routes accordingly:
 
@@ -108,7 +108,7 @@ The full backend gate model is: `identifier_verification` then `password_setup` 
 - `app_onboarding` redirects to `/onboarding`.
 - `active` (and the unauthenticated or mid-auth cases) render the outlet.
 
-The guard skips enforcement when the user is already on a gate route (`/complete-profile`, `/onboarding`, `/add-phone`, or any `/onboarding/*` deep link) so the user is not bounced in a loop. The final onboarding step saves the profile, which refetches the stage before the step navigates to `/home`. See [Profile and onboarding](profile-onboarding.md) for the full gate progression.
+The guard skips enforcement when the user is already on a gate route (`/complete-profile`, `/onboarding`, `/add-phone`, or any `/onboarding/*` deep link) so the user is not bounced in a loop. The final onboarding step saves the profile, which puts `active` in the cache and then refetches the stage, so a slow or failed check does not keep the user from `/home`. See [Profile and onboarding](profile-onboarding.md) for the full gate progression.
 
 ## The auth state machine
 
