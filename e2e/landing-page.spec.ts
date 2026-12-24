@@ -37,7 +37,7 @@ test("postcards link to real neighbourhoods and the FAQ works from the keyboard"
   await question.focus();
   await question.press("Enter");
   await expect(page.locator("details").filter({ has: question })).toHaveAttribute("open", "");
-  await expect(page.getByText(/six parts of daily life/)).toBeVisible();
+  await expect(page.getByText(/seven habits including sleep/)).toBeVisible();
   await question.press("Space");
   await expect(page.locator("details").filter({ has: question })).not.toHaveAttribute("open");
 

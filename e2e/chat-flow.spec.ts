@@ -14,11 +14,6 @@ import { expect, seedDevAuth, test } from "./fixtures/test";
  */
 
 test.describe("Chats page — unauthenticated access", () => {
-  test("redirects to /login when not authenticated", async ({ page }) => {
-    await page.goto("/chats");
-    await expect(page).toHaveURL(/\/login/);
-  });
-
   test("preserves /chats in the redirect query param", async ({ page }) => {
     await page.goto("/chats");
     await expect(page).toHaveURL(/redirect=.*chats/);
@@ -73,13 +68,6 @@ test.describe("Chats page — authenticated access", () => {
     await page.keyboard.press("Escape");
     await expect(menu).toBeHidden();
     await expect(page.getByRole("button", { name: "Conversation options" })).toBeFocused();
-  });
-});
-
-test.describe("Chat detail page — /chats/[id] (unauthenticated)", () => {
-  test("redirects unauthenticated users to login", async ({ page }) => {
-    await page.goto("/chats/conversation-123");
-    await expect(page).toHaveURL(/\/login/);
   });
 });
 

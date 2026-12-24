@@ -64,7 +64,7 @@ test.describe("Search page — /search", () => {
   test("filter controls are rendered", async ({ page }) => {
     await expect(page.getByLabel(/filter by city/i)).toBeVisible();
     await expect(page.getByLabel(/filter by bedrooms/i)).toBeVisible();
-    await expect(page.getByRole("button", { name: /filters/i })).toBeVisible();
+    await expect(page.getByRole("button", { name: /^filters/i })).toBeVisible();
   });
 
   test("result count is displayed (even if zero)", async ({ page }) => {
@@ -140,7 +140,7 @@ test.describe("Landing page — / (public)", () => {
 
   test("the move-in story names what the app checks", async ({ page }) => {
     const story = page.getByRole("region", { name: "From match to move-in." });
-    await expect(story.getByRole("heading", { name: "Checked before it is live" })).toBeVisible();
+    await expect(story.getByRole("heading", { name: "Check before moving" })).toBeVisible();
     await expect(story.getByRole("heading", { name: "Every chat knows the room" })).toBeVisible();
     await expect(story.getByRole("heading", { name: "A visit in two taps" })).toBeVisible();
   });

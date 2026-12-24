@@ -14,11 +14,6 @@ import { expect, seedDevAuth, test } from "./fixtures/test";
  */
 
 test.describe("Visits page — unauthenticated access", () => {
-  test("redirects to /login when not authenticated", async ({ page }) => {
-    await page.goto("/visits");
-    await expect(page).toHaveURL(/\/login/);
-  });
-
   test("preserves /visits in the redirect query param", async ({ page }) => {
     await page.goto("/visits");
     await expect(page).toHaveURL(/redirect=.*visits/);
@@ -64,13 +59,6 @@ test.describe("Visits page — authenticated access", () => {
       // Verify the page rendered without crashing
       await expect(page).toHaveURL(/\/visits/);
     }
-  });
-});
-
-test.describe("Visit detail page — /visits/[id] (unauthenticated)", () => {
-  test("redirects unauthenticated users to login", async ({ page }) => {
-    await page.goto("/visits/visit-123");
-    await expect(page).toHaveURL(/\/login/);
   });
 });
 

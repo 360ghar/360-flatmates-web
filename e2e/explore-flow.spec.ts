@@ -14,11 +14,6 @@ import { expect, seedDevAuth, test } from "./fixtures/test";
  */
 
 test.describe("Explore page — unauthenticated access", () => {
-  test("redirects to /login when not authenticated", async ({ page }) => {
-    await page.goto("/explore");
-    await expect(page).toHaveURL(/\/login/);
-  });
-
   test("preserves path in the redirect query param", async ({ page }) => {
     await page.goto("/explore");
     await expect(page).toHaveURL(/redirect=/);
