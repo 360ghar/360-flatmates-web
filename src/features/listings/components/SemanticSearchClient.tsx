@@ -2,6 +2,7 @@ import { userMessage } from "@/lib/api/errors";
 import { useState, useMemo, useCallback, useEffect } from "react";
 import { useQueryStates } from "nuqs";
 
+import { useAuth } from "@/hooks/useAuth";
 import { useInfiniteWebSearch } from "@/features/listings/hooks/useSearch";
 import { useSaveSearch } from "@/features/listings/hooks/useSaveSearch";
 import { searchPageParams } from "@/features/listings/lib/search-params";
@@ -19,6 +20,7 @@ import { PaperMiniScene } from "@/components/paper/PaperScene";
 export default function SemanticSearchClient() {
   // A saved search opens this page with its text and amenities in the URL.
   const [initial] = useQueryStates({ q: searchPageParams.q, amenities: searchPageParams.amenities });
+  const { user } = useAuth();
   const saveSearch = useSaveSearch();
 
   const [searchQuery, setSearchQuery] = useState(initial.q);
@@ -128,8 +130,11 @@ export default function SemanticSearchClient() {
             onClearFilters={handleClearFilters}
             onApplyFilters={() => refetch()}
             loadMore={<LoadMoreRooms query={roomsQuery} />}
-            onSaveSearch={() =>
-              saveSearch({ q: searchQuery || undefined, semantic_search: true, amenities: filters.amenities })
+            onSaveSearch={
+              // The Saved searches page needs a sign-in.
+              user
+                ? () => saveSearch({ q: searchQuery || undefined, semantic_search: true, amenities: filters.amenities })
+                : undefined
             }
           />
         )}

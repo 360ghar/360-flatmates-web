@@ -5,12 +5,15 @@ import { createBrowserRouter, RouterProvider, Outlet } from "react-router";
 import { HelmetProvider } from "react-helmet-async";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
-const { request } = vi.hoisted(() => ({ request: vi.fn() }));
+const { request, auth } = vi.hoisted(() => ({
+  request: vi.fn(),
+  auth: { user: null as { id: string } | null, loading: false }
+}));
 vi.mock("@/lib/api", async (original) => ({
   ...(await original<typeof import("@/lib/api")>()),
   apiClient: { request }
 }));
-vi.mock("@/hooks/useAuth", () => ({ useAuth: () => ({ user: { id: "user-1" }, loading: false }) }));
+vi.mock("@/hooks/useAuth", () => ({ useAuth: () => auth }));
 
 import { AlertsPage } from "@/features/alerts/pages/AlertsPage";
 import { SavedSearchesPage } from "@/features/alerts/pages/SavedSearchesPage";
@@ -51,6 +54,7 @@ function open(entry: string) {
 const lastSearchQuery = () => request.mock.calls.map(([call]) => call).filter((call) => call.path === "/properties").at(-1)?.query;
 
 beforeEach(() => {
+  auth.user = { id: "user-1" };
   window.localStorage.clear();
   uiStore.setState({ toasts: [] });
   vi.stubGlobal("scrollTo", vi.fn());
@@ -97,6 +101,14 @@ it("saves a described search and fills it in again", async () => {
   await waitFor(() =>
     expect(lastSearchQuery()).toMatchObject({ q: "quiet room", semantic_search: true, amenities: ["WiFi"] })
   );
+});
+
+it.each(["/search?q=balcony", "/search/semantic?q=quiet+room"])("does not offer a visitor to save %s", async (path) => {
+  auth.user = null;
+  open(path);
+  await waitFor(() => expect(lastSearchQuery()).toBeDefined());
+  expect(await screen.findByText(/0 rooms/i)).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Save this search" })).not.toBeInTheDocument();
 });
 
 it("does not claim a save the browser refused", async () => {
