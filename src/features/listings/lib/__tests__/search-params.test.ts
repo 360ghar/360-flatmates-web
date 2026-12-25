@@ -55,6 +55,19 @@ it("asks the backend for a valid range, whatever the URL says", async () => {
   );
 });
 
+it("keeps both prices, the lower one as the minimum, in whatever order they were typed", async () => {
+  const price = fc.nat({ max: 100_000 });
+  await fc.assert(
+    fc.property(price, price, (one, other) => {
+      const typed = new URLSearchParams({ priceMin: String(one), priceMax: String(other) });
+      expect(filtersFromSearchParams(load(typed), cities)).toMatchObject({
+        price_min: Math.min(one, other),
+        price_max: Math.max(one, other)
+      });
+    })
+  );
+});
+
 it("sends a described search back to the page that can run it", () => {
   expect(savedSearchPath({ q: "quiet room", semantic_search: true, amenities: ["WiFi"] }, cities)).toBe(
     "/search/semantic?q=quiet+room&amenities=WiFi"
