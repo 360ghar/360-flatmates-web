@@ -6,9 +6,11 @@ import { contributionFor, dimensionLabel, orderedScale, valueLabel } from "@/fea
 /** Where you and they sit on one scale, and what it adds to the overall score. */
 export function DimensionDetailModal({
   dimension,
+  dimensions,
   onClose
 }: {
   dimension: CompatibilityDimension | null;
+  dimensions: CompatibilityDimension[];
   onClose: () => void;
 }) {
   if (!dimension) return null;
@@ -32,7 +34,7 @@ export function DimensionDetailModal({
           </div>
           <div>
             <dt className="text-caption text-ink-3">Adds to overall</dt>
-            <dd className="tabular text-h2 text-ink">+{contributionFor(dimension)}</dd>
+            <dd className="tabular text-h2 text-ink">+{contributionFor(dimension, dimensions)}</dd>
             <dd className="text-caption text-ink-3">Weight {Math.round(dimension.weight * 100)}%</dd>
           </div>
         </dl>

@@ -21,9 +21,20 @@ export function valueLabel(dimension: CompatibilityDimension, who: "user" | "pee
   return value ? formatLifestyleLabel(dimension.name, value) : null;
 }
 
-/** The points this dimension adds to the overall score (weight × score, as in the engine). */
-export function contributionFor(dimension: CompatibilityDimension): number {
-  return Math.round(dimension.weight * Math.round(dimension.score));
+/** The score is the weighted average of the questions both people answered. */
+function isCompared(dimension: CompatibilityDimension): boolean {
+  return Boolean(dimension.user_value && dimension.peer_value);
+}
+
+function sum(values: number[]): number {
+  return values.reduce((total, value) => total + value, 0);
+}
+
+/** The points this dimension adds to the overall score. A question that one of them left open adds none. */
+export function contributionFor(dimension: CompatibilityDimension, dimensions: CompatibilityDimension[]): number {
+  if (!isCompared(dimension)) return 0;
+  const weight = sum(dimensions.filter(isCompared).map((d) => d.weight));
+  return Math.round((dimension.weight * Math.round(dimension.score)) / weight);
 }
 
 export interface Opportunity {
@@ -32,13 +43,19 @@ export interface Opportunity {
   delta: number;
 }
 
-/** The difference that costs the most points: max weight × (100 − score). */
+/** The answer that would lift the score most if the user agreed with the peer. A lift that rounds to 0 is none. */
 export function findTopOpportunity(dimensions: CompatibilityDimension[]): Opportunity | null {
+  const compared = dimensions.filter(isCompared);
+  const weight = sum(compared.map((d) => d.weight));
+  const points = sum(compared.map((d) => d.weight * Math.round(d.score)));
   let best: Opportunity | null = null;
   for (const dim of dimensions) {
     if (!dim.peer_value || dim.user_value === dim.peer_value) continue;
-    const delta = dim.weight * (100 - Math.round(dim.score));
-    if (!best || delta > best.delta) best = { dimension: dim, delta };
+    const agreed = isCompared(dim)
+      ? (points + dim.weight * (100 - Math.round(dim.score))) / weight
+      : (points + dim.weight * 100) / (weight + dim.weight);
+    const delta = agreed - points / weight;
+    if (delta >= 0.5 && (!best || delta > best.delta)) best = { dimension: dim, delta };
   }
   return best;
 }

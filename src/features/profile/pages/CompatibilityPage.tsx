@@ -110,7 +110,7 @@ export function CompatibilityPage() {
                 </Card>
               ) : null}
 
-              <DimensionDetailModal dimension={openDim} onClose={() => setOpenDim(null)} />
+              <DimensionDetailModal dimension={openDim} dimensions={dimensions} onClose={() => setOpenDim(null)} />
             </>
           );
         }}
