@@ -167,3 +167,44 @@ it('keeps no tag that could carry a person, whatever the link says', async () =>
     },
   ), { numRuns: 500 });
 });
+
+// Ten fixes in a row (2cc7a07 to 62a8106) each lost or repeated a visit in one order of events.
+it('delivers each campaign once and never loses the latest one, in any order of visits and sign-ins', async () => {
+  vi.stubEnv('PROD', true);
+  vi.stubGlobal('crypto', { subtle: { digest: async (_name: string, bytes: Uint8Array) => bytes } });
+  const step = fc.oneof(
+    fc.record({ visit: fc.constantFrom('', 'alpha', 'beta') }),
+    fc.record({ signIn: fc.constantFrom('works', 'fails', 'refused') }),
+  );
+  try {
+    await fc.assert(fc.asyncProperty(fc.array(step, { maxLength: 12 }), async (steps) => {
+      clearSessionTouch();
+      let waiting = '';
+      let delivered: string | undefined;
+      for (const next of steps) {
+        if ('visit' in next) {
+          window.history.replaceState(null, '', '/discover' + (next.visit && '?utm_campaign=' + next.visit));
+          captureLanding();
+          waiting = next.visit || waiting;
+          continue;
+        }
+        const send = vi.fn(async (_tags: { campaign?: string }) => {
+          if (next.signIn === 'fails') throw new Error('offline');
+          return { response: new Response(null, { status: next.signIn === 'refused' ? 503 : 200 }) };
+        });
+        await recordSession('first', send);
+        const known = delivered !== undefined && (waiting === '' || waiting === delivered);
+        expect(send.mock.calls.map(([tags]) => tags.campaign ?? '')).toEqual(known ? [] : [waiting]);
+        if (known || next.signIn === 'works') {
+          delivered = known ? delivered : waiting;
+          waiting = '';
+        }
+      }
+    }));
+  } finally {
+    clearSessionTouch();
+    window.history.replaceState(null, '', '/');
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  }
+});
