@@ -171,7 +171,7 @@ describe("useAuth", () => {
       act(async () => {
         await result.current.signInWithPhone("+919876543210");
       })
-    ).rejects.toThrow("OTP failed");
+    ).rejects.toThrow("Something went wrong. Please try again.");
   });
 
   it("calls verifyOtp with phone, token, and type sms", async () => {

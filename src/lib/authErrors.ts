@@ -2,6 +2,9 @@ import type { AuthError } from '@supabase/supabase-js';
 
 export type AuthErrorContext = 'login' | 'otp' | 'forgot_password';
 
+/** Carries a sentence of this file: a page that maps the error again gets the same sentence. */
+export class AuthMessageError extends Error {}
+
 const FALLBACK = 'Something went wrong. Please try again.';
 
 function isUnverifiedMessage(message: string): boolean {
@@ -18,6 +21,7 @@ export function mapSupabaseAuthError(
   context: AuthErrorContext = 'login'
 ): string {
   if (!error) return FALLBACK;
+  if (error instanceof AuthMessageError) return error.message;
 
   const err = error as Partial<AuthError> & {
     status?: number;
@@ -85,7 +89,8 @@ export function mapSupabaseAuthError(
   if (message.includes('password is incorrect') || message.includes('wrong password')) {
     return 'Incorrect password. Please try again.';
   }
-  if (message.includes('network')) {
+  // Status 0 is a request that never got an answer: "Failed to fetch", "Load failed".
+  if (message.includes('network') || status === 0) {
     return 'Network error. Check your connection and try again.';
   }
 
@@ -100,7 +105,7 @@ export function mapSupabaseAuthError(
   if (status === 429) return 'Too many attempts. Please try again later.';
   if (status && status >= 500) return 'Server error. Please try again later.';
 
-  return err.message || FALLBACK;
+  return FALLBACK;
 }
 
 export const UNVERIFIED_ACCOUNT_MESSAGE =

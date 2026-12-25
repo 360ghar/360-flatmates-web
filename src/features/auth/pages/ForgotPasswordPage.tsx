@@ -12,7 +12,7 @@ import { uiStore } from "@/lib/stores/ui-store";
 import { identifierError, resolveIdentifier } from "@/features/auth/lib/identifier";
 import { PASSWORD_POLICY_ERROR_TEXT } from "@/features/auth/lib/password-policy";
 import { checkIdentifierStatus } from "@/lib/api/auth";
-import { toAppError } from "@/lib/api/errors";
+import { toAppError, userMessage } from "@/lib/api/errors";
 import {
   mapSupabaseAuthError,
   NO_ACCOUNT_FOUND_MESSAGE,
@@ -108,7 +108,7 @@ export function ForgotPasswordPage() {
         // The status endpoint being down gets its own copy; a 4xx keeps its message.
         const unreachable = ["network", "timeout", "server"].includes(toAppError(err).type);
         setError(
-          unreachable ? IDENTIFIER_STATUS_UNAVAILABLE_MESSAGE : mapSupabaseAuthError(err, "forgot_password")
+          unreachable ? IDENTIFIER_STATUS_UNAVAILABLE_MESSAGE : userMessage(err)
         );
         return;
       }

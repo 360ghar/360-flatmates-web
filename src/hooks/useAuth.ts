@@ -20,12 +20,13 @@ import { readPushToken } from "@/lib/push/token";
 import { debug } from "@/lib/debug";
 import { isAuthRetryableFetchError, type Session, type User } from "@supabase/supabase-js";
 import {
+  AuthMessageError,
   mapSupabaseAuthError,
   type AuthErrorContext,
 } from "@/lib/authErrors";
 
 function throwMapped(error: unknown, context: AuthErrorContext = "login"): never {
-  throw new Error(mapSupabaseAuthError(error, context));
+  throw new AuthMessageError(mapSupabaseAuthError(error, context));
 }
 
 interface UseAuthReturn {
