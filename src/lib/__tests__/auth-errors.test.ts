@@ -9,7 +9,8 @@ const codes = [
   "invalid_credentials", "user_not_found", "email_exists", "user_already_exists", "phone_exists",
   "email_not_confirmed", "phone_not_confirmed", "over_email_send_rate_limit", "over_request_rate_limit",
   "over_sms_send_rate_limit", "sms_send_failed", "otp_expired", "otp_disabled", "weak_password",
-  "validation_failed", "bad_jwt", "email_address_not_authorized"
+  "validation_failed", "bad_jwt", "email_address_not_authorized", "same_password", "signup_disabled",
+  "email_provider_disabled", "phone_provider_disabled"
 ];
 const fallback = mapSupabaseAuthError(undefined);
 
@@ -17,6 +18,12 @@ it("has its own sentence for every code it knows", () => {
   for (const code of codes) {
     for (const context of contexts) expect(mapSupabaseAuthError({ code, message: "raw" }, context)).not.toBe(fallback);
   }
+});
+
+// Status 422 has no sentence of its own, and "try again" can never work here.
+it("says that a new password must differ from the current one", () => {
+  const error = { code: "same_password", status: 422, message: "New password should be different from the old password." };
+  for (const context of contexts) expect(mapSupabaseAuthError(error, context)).toMatch(/different from your current/);
 });
 
 it("never shows the text of the server or the browser", async () => {

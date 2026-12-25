@@ -61,6 +61,13 @@ export function mapSupabaseAuthError(
       return 'The verification code is invalid. Check and try again.';
     case 'weak_password':
       return 'Password is too weak. Try a longer password.';
+    case 'same_password':
+      return 'Choose a password that is different from your current one.';
+    case 'signup_disabled':
+      return 'New accounts cannot be created right now.';
+    case 'email_provider_disabled':
+    case 'phone_provider_disabled':
+      return 'This sign-in option is not available right now. Please use another one.';
     case 'validation_failed':
       return 'Validation failed. Please check your input.';
     case 'bad_jwt':
