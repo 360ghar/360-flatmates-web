@@ -50,19 +50,32 @@ const values = fc.record(
   },
   { requiredKeys: [] }
 );
+const keys = [
+  "title", "description", "city", "locality", "address", "available_from", "video_tour_url",
+  "monthly_rent", "security_deposit", "area_sqft", "bedrooms"
+] as const;
+const sentAs = (key: string) => (key === "address" ? "full_address" : key);
+const isBlank = (value: unknown) => value === undefined || Number.isNaN(value) || (typeof value === "string" && value.trim() === "");
 
-it("sends the changed keys only, and never a value the backend refuses", async () => {
+it("sends every changed key and no other, and never a value the backend refuses", async () => {
   await fc.assert(
     fc.property(
       values,
-      fc.dictionary(fc.constantFrom("title", "description", "city", "address", "monthly_rent", "bedrooms", "area_sqft"), fc.boolean()),
+      fc.dictionary(fc.constantFrom(...keys), fc.boolean()),
       (form, dirty) => {
         const body = toPropertyUpdate(form as ListingFormData, dirty) as Record<string, unknown>;
-        const changed = Object.keys(dirty).filter((key) => dirty[key]).map((key) => (key === "address" ? "full_address" : key));
+        const changed = Object.keys(dirty).filter((key) => dirty[key]).map(sentAs);
         for (const [key, value] of Object.entries(body)) {
           expect(key === "base_price" ? changed.includes("monthly_rent") : changed.includes(key)).toBe(true);
           expect(value).not.toBeNaN();
           expect(value).not.toBe("");
+        }
+        for (const key of keys) {
+          if (!dirty[key]) continue;
+          const value = form[key];
+          // A cleared title or rent is left out: the backend refuses null there.
+          const cleared = key === "title" || key === "monthly_rent" ? undefined : null;
+          expect(body[sentAs(key)]).toBe(isBlank(value) ? cleared : typeof value === "string" ? value.trim() : value);
         }
         expect(body.title).not.toBeNull();
         expect(body.monthly_rent).not.toBeNull();
@@ -72,16 +85,23 @@ it("sends the changed keys only, and never a value the backend refuses", async (
   );
 });
 
-it("creates a rent listing whose price is its rent, or nothing", async () => {
+it("creates a rent listing with everything the person filled in, or nothing", async () => {
   await fc.assert(
-    fc.property(values, (form) => {
-      const body = toPropertyCreate(form as ListingDraftForm);
+    fc.property(values, fc.array(fc.webUrl()), (typed, photos) => {
+      const form = { ...typed, image_urls: photos };
+      const body = toPropertyCreate(form as ListingDraftForm) as Record<string, unknown> | null;
       if (!form.title?.trim() || form.monthly_rent === undefined || Number.isNaN(form.monthly_rent)) {
         expect(body).toBeNull();
         return;
       }
       expect(body).toMatchObject({ purpose: "rent", title: form.title.trim(), monthly_rent: form.monthly_rent, base_price: form.monthly_rent });
       expect(body).not.toHaveProperty("address");
+      expect(body?.image_urls).toEqual(photos);
+      for (const key of keys) {
+        const value = form[key];
+        if (isBlank(value)) continue;
+        expect(body?.[sentAs(key)]).toBe(key === "title" || key === "address" ? String(value).trim() : value);
+      }
       for (const value of Object.values(body!)) {
         expect(value).not.toBe("");
         expect(value).not.toBeNaN();
