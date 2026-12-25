@@ -115,6 +115,14 @@ export function DiscoverPage() {
     requestNearbyLocation(false);
   }, [params.filter, params.latitude, params.longitude, requestNearbyLocation]);
 
+  // A position that comes after the page is left must not change the address of the next page.
+  useEffect(
+    () => () => {
+      latestFilterRef.current = null;
+    },
+    []
+  );
+
   const { data: cities, isLoading: citiesLoading } = useCities();
 
   const filters: SearchFilters = useMemo(
