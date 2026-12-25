@@ -36,24 +36,19 @@ export type LoginFormAction =
   | { type: "resetToIdentifier" }
   | { type: "fullReset" };
 
+/** Back at the first step, nothing typed for another identifier is left. */
+const FIRST_STEP = {
+  step: "identifier",
+  password: "",
+  confirmPassword: "",
+  otp: "",
+  mustSetPassword: false
+} as const;
+
 export function loginFormReducer(state: LoginFormState, action: LoginFormAction): LoginFormState {
   switch (action.type) {
     case "changeIdentifier":
-      // Editing the identifier after branching returns to the identifier step
-      // so a stale password/OTP form is never submitted against a different
-      // identifier.
-      if (state.step === "identifier") {
-        return { ...state, identifier: action.value };
-      }
-      return {
-        ...state,
-        identifier: action.value,
-        step: "identifier",
-        mustSetPassword: false,
-        password: "",
-        confirmPassword: "",
-        otp: ""
-      };
+      return { ...FIRST_STEP, identifier: action.value };
     case "setPassword":
       return { ...state, password: action.value };
     case "setConfirmPassword":
@@ -65,24 +60,9 @@ export function loginFormReducer(state: LoginFormState, action: LoginFormAction)
     case "advanceToOtp":
       return { ...state, step: "otp", mustSetPassword: action.mustSetPassword };
     case "resetToIdentifier":
-      return {
-        ...state,
-        step: "identifier",
-        password: "",
-        confirmPassword: "",
-        otp: "",
-        mustSetPassword: false
-      };
+      return { ...FIRST_STEP, identifier: state.identifier };
     case "fullReset":
-      return {
-        ...state,
-        step: "identifier",
-        identifier: "",
-        password: "",
-        confirmPassword: "",
-        otp: "",
-        mustSetPassword: false
-      };
+      return { ...FIRST_STEP, identifier: "" };
     default:
       return state;
   }
