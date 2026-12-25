@@ -4,7 +4,18 @@ import { MemoryRouter, Route, Routes, useNavigate } from "react-router";
 import type { Session } from "@supabase/supabase-js";
 
 import { authStore } from "@/lib/stores/auth-store";
+import { chatStore } from "@/features/chat/store";
 import { mapStore } from "@/features/explore/store";
+import { saveDraft } from "@/features/hosting/pages/PostPage";
+import { onboardingStore } from "@/features/onboarding/store";
+import { PUSH_TOKEN_KEY } from "@/lib/push/token";
+import {
+  LEGACY_SAVED_SEARCHES_KEY,
+  LEGACY_SEARCH_ALERTS_KEY,
+  createSavedSearch,
+  createSearchAlert
+} from "@/lib/storage/saved-searches";
+import { searchStore } from "@/lib/stores/search-store";
 
 const { getAuthState, request } = vi.hoisted(() => ({ getAuthState: vi.fn(), request: vi.fn() }));
 
@@ -173,6 +184,34 @@ describe("auth stage", () => {
     await act(async () => retry.click());
 
     await waitFor(() => expect(screen.getByText("home page")).toBeInTheDocument());
+  });
+
+  // W17: a store or key without a cleanup shows one person's data to the next one on this browser.
+  it("leaves nothing of the last person in the browser after a sign-out", async () => {
+    const MINE = "typed by the last person";
+    localStorage.clear();
+    getAuthState.mockResolvedValue(stage("active"));
+    renderApp("/home");
+    await screen.findByText("home page");
+    act(() => {
+      searchStore.getState().setFilters({ q: MINE });
+      searchStore.getState().addRecentSearch(MINE);
+      onboardingStore.getState().patchDraft({ location: { city: MINE } } as never);
+      chatStore.getState().addFailedSend({ id: -1, conversation_id: 1, body: MINE } as never);
+      createSavedSearch({ name: MINE, filters: {} });
+      createSearchAlert({ name: MINE, filters: {}, frequency: "daily", channels: [] } as never);
+      saveDraft({ form: { title: MINE }, currentStep: 1 });
+      for (const key of [LEGACY_SAVED_SEARCHES_KEY, LEGACY_SEARCH_ALERTS_KEY, PUSH_TOKEN_KEY]) localStorage.setItem(key, MINE);
+    });
+    const kept = () => Object.keys(localStorage).filter((key) => localStorage.getItem(key)!.includes(MINE));
+    expect(kept().length).toBeGreaterThanOrEqual(8);
+
+    await act(async () => authStore.getState().setSession(null));
+
+    expect(kept()).toEqual([]);
+    for (const store of [searchStore, onboardingStore, chatStore]) {
+      expect(JSON.stringify(store.getState())).toBe(JSON.stringify(store.getInitialState()));
+    }
   });
 
   it("forgets the map position on sign-out", async () => {
