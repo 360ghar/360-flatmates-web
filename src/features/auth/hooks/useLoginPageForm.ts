@@ -47,15 +47,11 @@ export function useLoginPageForm() {
    * Never rendered on screen, so a ref avoids a wasted re-render per update.
    */
   const otpAllowsCreateRef = useRef(false);
-  // Surface the OAuth-callback failure (`/login?error=auth`) inline on first render.
-  const [error, setError] = useState<string | null>(() => {
-    const param = searchParams.get("error");
-    if (!param) return null;
-    if (param === "auth") {
-      return "We couldn't complete that sign-in. Please try again.";
-    }
-    return param;
-  });
+  // A failed sign-in at Google or Apple comes back as `/login?error=auth`. Anyone
+  // can write such a link, so the text of the parameter is never shown.
+  const [error, setError] = useState<string | null>(() =>
+    searchParams.has("error") ? "We couldn't complete that sign-in. Please try again." : null
+  );
   // Clear the `?error=` query param on first render so a refresh doesn't
   // re-surface the same toast and a copy/paste of the URL doesn't carry the
   // error state forward.

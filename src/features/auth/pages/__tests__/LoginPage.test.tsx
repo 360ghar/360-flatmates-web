@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@/test-utils";
 import { waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
 
 // --- Mocks -----------------------------------------------------------------
 
@@ -76,6 +77,13 @@ describe("LoginPage — OAuth redirects", () => {
 
     await waitFor(() => expect(mockSignInWithGoogle).toHaveBeenCalledWith("/home"));
   });
+});
+
+// Anyone can write a /login?error=... link, so the page must not repeat its text.
+it.each(["auth", "Your account is locked. Call this number."])("shows its own sentence for ?error=%s", (text) => {
+  const entry = `/login?error=${encodeURIComponent(text)}`;
+  render(<LoginPage />, { wrapper: ({ children }) => <MemoryRouter initialEntries={[entry]}>{children}</MemoryRouter> });
+  expect(screen.getByRole("alert")).toHaveTextContent("We couldn't complete that sign-in. Please try again.");
 });
 
 describe("LoginPage — set-password after OTP (requirement 6)", () => {

@@ -5,7 +5,6 @@ import { PageSpinner } from "@/components/ui/Spinner";
 import { setLastAuthMethod } from "@/lib/lastAuthMethod";
 import { reportLastMethod } from "@/lib/api/auth";
 import { consumeOAuthNext } from "@/lib/auth/oauth-redirect";
-import { mapSupabaseAuthError } from "@/lib/authErrors";
 import type { AuthMethod } from "@/lib/lastAuthMethod";
 
 const EXCHANGE_TIMEOUT_MS = 10_000;
@@ -24,18 +23,10 @@ export function AuthCallbackPage() {
 
     async function handleCallback() {
       const code = searchParams.get("code");
-      const oauthError =
-        searchParams.get("error_description") || searchParams.get("error");
       // Prefer sessionStorage stash (clean redirectTo); URL ?next= is legacy fallback.
       const next = consumeOAuthNext(searchParams.get("next"));
 
-      if (oauthError) {
-        navigate(`/login?error=${encodeURIComponent(oauthError)}`, {
-          replace: true,
-        });
-        return;
-      }
-
+      // A refusal at the provider comes back with an error and no code.
       if (!code) {
         navigate("/login?error=auth", { replace: true });
         return;
@@ -63,10 +54,7 @@ export function AuthCallbackPage() {
         if (timeoutId) clearTimeout(timeoutId);
 
         if (error) {
-          navigate(
-            `/login?error=${encodeURIComponent(mapSupabaseAuthError(error))}`,
-            { replace: true }
-          );
+          navigate("/login?error=auth", { replace: true });
           return;
         }
 
@@ -90,12 +78,9 @@ export function AuthCallbackPage() {
           ? next
           : `/add-phone?next=${encodeURIComponent(next)}`;
         navigate(destination, { replace: true });
-      } catch (err) {
+      } catch {
         if (timeoutId) clearTimeout(timeoutId);
-        navigate(
-          `/login?error=${encodeURIComponent(mapSupabaseAuthError(err))}`,
-          { replace: true }
-        );
+        navigate("/login?error=auth", { replace: true });
       }
     }
   }, [searchParams, navigate]);
