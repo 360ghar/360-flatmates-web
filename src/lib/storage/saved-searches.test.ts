@@ -1,9 +1,13 @@
+import * as fc from "fast-check";
 import { beforeEach, describe, expect, it } from "vitest";
+import { MOVE_IN_FILTER_VALUES, SEARCH_SORT_VALUES } from "@/lib/data";
+import { upgradeLegacyFilters } from "@/lib/stores/search-store";
 import {
   LEGACY_SAVED_SEARCHES_KEY,
   SAVED_SEARCHES_KEY,
   createSavedSearch,
   createSearchAlert,
+  deleteSavedSearchById,
   loadSavedSearches,
   loadSearchAlerts,
   updateSavedSearch,
@@ -63,4 +67,46 @@ describe("saved searches storage", () => {
       enabled: false
     });
   });
+});
+
+const filterValue = fc.oneof(
+  fc.constantFrom("private_room", "immediately", "immediate", "newest", "best", "any", ""),
+  fc.array(fc.constantFrom("private_room", "immediately", "flexible"), { maxLength: 3 }),
+  fc.integer(),
+  fc.constant(null)
+);
+
+it("upgrades an old filter once: a second upgrade changes nothing", async () => {
+  await fc.assert(
+    fc.property(
+      fc.dictionary(
+        fc.constantFrom("sharing_type", "gender_preference", "move_in", "sort_by", "search_type", "society_type", "sub_locality", "city"),
+        filterValue
+      ),
+      (old) => {
+        const once = upgradeLegacyFilters({ ...old });
+        expect(upgradeLegacyFilters({ ...once })).toEqual(once);
+        if ("move_in" in once) expect(MOVE_IN_FILTER_VALUES).toContain(once.move_in);
+        if ("sort_by" in once) expect(SEARCH_SORT_VALUES).toContain(once.sort_by);
+      }
+    )
+  );
+});
+
+it("keeps exactly the searches that were saved and not deleted, newest first", async () => {
+  const step = fc.oneof(fc.record({ save: fc.string({ minLength: 1 }) }), fc.record({ remove: fc.nat({ max: 5 }) }));
+  await fc.assert(
+    fc.property(fc.array(step, { maxLength: 12 }), (steps) => {
+      localStorage.clear();
+      let kept: Array<{ id: number; name: string }> = [];
+      for (const next of steps) {
+        if ("save" in next) kept = [{ id: createSavedSearch({ name: next.save, filters: {} }).id, name: next.save }, ...kept];
+        else if (kept[next.remove]) {
+          deleteSavedSearchById(kept[next.remove].id);
+          kept = kept.filter((_search, index) => index !== next.remove);
+        }
+      }
+      expect(loadSavedSearches().map(({ id, name }) => ({ id, name }))).toEqual(kept);
+    })
+  );
 });

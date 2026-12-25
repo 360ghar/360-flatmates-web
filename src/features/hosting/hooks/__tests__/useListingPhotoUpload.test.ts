@@ -1,4 +1,5 @@
 import { act, renderHook } from "@testing-library/react";
+import * as fc from "fast-check";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mockRequest = vi.fn();
@@ -14,7 +15,10 @@ import { uploadListingPhoto, useListingPhotoUpload } from "@/features/hosting/ho
 const photo = (name: string) => new File(["x"], name, { type: "image/jpeg" });
 
 describe("listing photo upload", () => {
-  beforeEach(() => mockRequest.mockReset());
+  // In braces: vitest calls a returned function again as a cleanup.
+  beforeEach(() => {
+    mockRequest.mockReset();
+  });
 
   it("posts the file to /upload as a property image and returns its hosted URL", async () => {
     mockRequest.mockResolvedValue({ public_url: "https://cdn.test/a.webp" });
@@ -43,5 +47,33 @@ describe("listing photo upload", () => {
     expect(outcome).toEqual({ urls: ["https://cdn.test/1", "https://cdn.test/3"], failed: 1 });
     expect(mockRequest).toHaveBeenCalledTimes(3);
     expect(result.current.uploadingCount).toBe(0);
+  });
+
+  // 5c801ab: a big pick opened every conversion and request at once.
+  it("runs three uploads at most and keeps the pick order, whatever finishes first", async () => {
+    await fc.assert(
+      fc.asyncProperty(fc.scheduler({ act }), fc.array(fc.boolean(), { minLength: 1, maxLength: 9 }), async (scheduler, works) => {
+        let running = 0;
+        let most = 0;
+        mockRequest.mockImplementation(async ({ body }: { body: FormData }) => {
+          most = Math.max(most, ++running);
+          const { name } = body.get("file") as File;
+          await scheduler.schedule(Promise.resolve(), name);
+          running--;
+          if (!works[Number(name)]) throw new Error("503");
+          return { public_url: name };
+        });
+        const { result, unmount } = renderHook(() => useListingPhotoUpload());
+        const upload = result.current.upload(works.map((_works, index) => photo(String(index))));
+        await scheduler.waitFor(upload);
+
+        const kept = works.flatMap((ok, index) => (ok ? [String(index)] : []));
+        await expect(upload).resolves.toEqual({ urls: kept, failed: works.length - kept.length });
+        expect(most).toBeLessThanOrEqual(3);
+        expect(result.current.uploadingCount).toBe(0);
+        unmount();
+      }),
+      { numRuns: 50 }
+    );
   });
 });

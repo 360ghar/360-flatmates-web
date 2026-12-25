@@ -1,3 +1,4 @@
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { clampLat, radiusForZoom, wrapLng } from "@/features/explore/hooks/useMapView";
 
@@ -26,4 +27,27 @@ describe("map centre in the backend range", () => {
     expect(clampLat(-95)).toBe(-90);
     expect(clampLat(12.9)).toBe(12.9);
   });
+});
+
+const number = fc.double({ noNaN: true, noDefaultInfinity: true });
+
+it("asks for a whole radius of 1 to 100 km that never grows while zooming in", async () => {
+  await fc.assert(
+    fc.property(fc.double({ min: 0, max: 22, noNaN: true }), fc.double({ min: 0, max: 22, noNaN: true }), fc.double({ min: -90, max: 90, noNaN: true }), (a, b, lat) => {
+      const [far, near] = [radiusForZoom(Math.min(a, b), lat), radiusForZoom(Math.max(a, b), lat)];
+      expect(Number.isInteger(near) && near >= 1 && far <= 100).toBe(true);
+      expect(near).toBeLessThanOrEqual(far);
+    })
+  );
+});
+
+it("moves any centre into the backend range, on the same meridian", async () => {
+  await fc.assert(
+    fc.property(number, fc.double({ min: -2000, max: 2000, noNaN: true }), (lat, lng) => {
+      expect(Math.abs(clampLat(lat))).toBeLessThanOrEqual(90);
+      expect(Math.abs(wrapLng(lat))).toBeLessThanOrEqual(180);
+      const turns = (wrapLng(lng) - lng) / 360;
+      expect(turns).toBeCloseTo(Math.round(turns), 6);
+    })
+  );
 });

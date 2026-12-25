@@ -1,6 +1,8 @@
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import type { Visit } from "@/lib/api/types";
-import { filterVisitsByTab, groupVisitsByDay } from "../visit-filters";
+import { VISIT_STATUS_VALUES } from "@/lib/data";
+import { dayKey, filterVisitsByTab, groupVisitsByDay } from "../visit-filters";
 
 const visit = (id: number, status: Visit["status"], scheduled_date: string) => ({ id, status, scheduled_date }) as Visit;
 const visits = [
@@ -21,4 +23,20 @@ describe("visit filters", () => {
   it("groups visits by local day", () => {
     expect(groupVisitsByDay(visits).get("2026-09-30")?.map((v) => v.id)).toEqual([1, 4]);
   });
+});
+
+it("shows every visit under exactly one tab", async () => {
+  const day = fc.date({ min: new Date("2026-01-01"), max: new Date("2028-12-31"), noInvalidDate: true });
+  await fc.assert(
+    fc.property(
+      fc.constantFrom(...VISIT_STATUS_VALUES),
+      fc.oneof(day.map((date) => date.toISOString()), fc.constantFrom("", "soon")),
+      day.map(dayKey),
+      (status, date, today) => {
+        const one = visit(1, status, date);
+        const tabs = (["upcoming", "past", "cancelled"] as const).filter((tab) => filterVisitsByTab([one], tab, today).length > 0);
+        expect(tabs).toHaveLength(1);
+      }
+    )
+  );
 });
