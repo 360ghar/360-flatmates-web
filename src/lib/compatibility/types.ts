@@ -29,16 +29,15 @@ export interface CompatibilityDimensionResult {
   peer_value?: string;
   score: number;
   match: boolean;
-  summary: string;
 }
 
 export interface CompatibilityResult {
   user_id?: number;
   peer_id?: number;
-  overall_percentage: number;
+  /** Null when the two people answered no question in common. */
+  overall_percentage: number | null;
   color: CompatibilityColor;
   dimensions: CompatibilityDimensionResult[];
-  summary: string[];
 }
 
 export type DimensionScorer<TValue extends string> = (

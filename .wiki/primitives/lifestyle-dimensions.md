@@ -2,11 +2,11 @@
 
 Active contributors: Saksham
 
-The six lifestyle dimensions are the axes the compatibility engine scores. They are defined in `src/lib/data/domain.ts` as `LIFESTYLE_DIMENSIONS` (the canonical list with labels, weights, and options) and scored in `src/lib/compatibility/dimensions.ts` (per-dimension scorer functions, the weight map, and the match threshold). Each dimension is a small multiple-choice question the user answers during onboarding. The engine compares two users' answers per dimension, applies the dimension's weight, and sums to an overall percentage. See [compatibility profile](compatibility-profile.md) for the result shape.
+The six lifestyle dimensions are the axes the compatibility engine scores. They are defined in `src/lib/data/domain.ts` as `LIFESTYLE_DIMENSIONS` (the canonical list with labels, weights, and options) and scored in `src/lib/compatibility/dimensions.ts` (per-dimension scorer functions and the match threshold). Each dimension is a small multiple-choice question the user answers during onboarding. The engine compares two users' answers per dimension, and takes the weighted average of the dimensions both people answered. See [compatibility profile](compatibility-profile.md) for the result shape.
 
 ## The six dimensions and their weights
 
-The weights live in `COMPATIBILITY_WEIGHTS` in `src/lib/compatibility/dimensions.ts` and sum to exactly 1.0. The three lifestyle-flashpoint dimensions (sleep, cleanliness, smoking and drinking) carry the most weight.
+The weights are the `weight` fields of `LIFESTYLE_DIMENSIONS` in `src/lib/data/domain.ts` and sum to exactly 1.0. The three lifestyle-flashpoint dimensions (sleep, cleanliness, smoking and drinking) carry the most weight.
 
 | Dimension | Key | Weight |
 | --- | --- | --- |
@@ -111,6 +111,6 @@ Guests Policy is slightly more forgiving at distance 1 and 2 than sleep and clea
 | File | Role |
 | --- | --- |
 | `src/lib/data/domain.ts` | `LIFESTYLE_DIMENSIONS` (labels, weights, options), `LIFESTYLE_DIMENSION_VALUES`, per-dimension `*_VALUES` arrays and types |
-| `src/lib/compatibility/dimensions.ts` | `COMPATIBILITY_WEIGHTS`, `COMPATIBILITY_MATCH_THRESHOLD`, `scoreOrdered` helper, per-dimension scorers, `DIMENSION_SCORERS` map |
+| `src/lib/compatibility/dimensions.ts` | `COMPATIBILITY_MATCH_THRESHOLD`, `scoreOrdered` helper, per-dimension scorers, `DIMENSION_SCORERS` map |
 | `src/lib/compatibility/types.ts` | `DimensionScorer<TValue>` type |
 | `src/lib/compatibility/engine.ts` | `scoreDimension` dispatcher that routes a key to its scorer |

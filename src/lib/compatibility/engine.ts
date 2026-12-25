@@ -1,9 +1,7 @@
 import { LIFESTYLE_DIMENSIONS } from "@/lib/data";
 import type { LifestyleDimensionKey } from "@/lib/data";
 import {
-  COMPATIBILITY_LABELS,
   COMPATIBILITY_MATCH_THRESHOLD,
-  COMPATIBILITY_WEIGHTS,
   scoreCleanliness,
   scoreDrinking,
   scoreFoodHabits,
@@ -30,27 +28,10 @@ export function getCompatibilityColor(score: number): CompatibilityResult["color
   return "red";
 }
 
-function formatDimensionSummary(
-  key: LifestyleDimensionKey,
-  score: number,
-  userValue?: string,
-  peerValue?: string
-): string {
-  const label = COMPATIBILITY_LABELS[key];
-
-  if (!userValue || !peerValue) {
-    return `${label}: incomplete profile data`;
-  }
-
-  if (score >= 90) {
-    return `${label}: strong match`;
-  }
-
-  if (score >= COMPATIBILITY_MATCH_THRESHOLD) {
-    return `${label}: workable match`;
-  }
-
-  return `${label}: preference gap`;
+/** Python's round(): a tie goes to the even number, so 82.5 is 82. */
+function roundHalfToEven(value: number): number {
+  const rounded = Math.round(value);
+  return rounded - value === 0.5 && rounded % 2 !== 0 ? rounded - 1 : rounded;
 }
 
 function scoreDimension(
@@ -76,40 +57,47 @@ function scoreDimension(
   }
 }
 
+/**
+ * The same result as `calculate_compatibility` in the backend
+ * (app/services/flatmates/compatibility.py). The golden contract test compares them.
+ * The score is the weighted average of the questions both people answered.
+ */
 export function calculateCompatibility(
   user: CompatibilityProfile,
   peer: CompatibilityProfile
 ): CompatibilityResult {
+  let weightedScore = 0;
+  let comparedWeight = 0;
+
   const dimensions = LIFESTYLE_DIMENSIONS.map((definition) => {
     const key = definition.key;
     const userValue = user[key];
     const peerValue = peer[key];
     const score = scoreDimension(key, user, peer);
 
+    if (userValue && peerValue) {
+      weightedScore += score * definition.weight;
+      comparedWeight += definition.weight;
+    }
+
     return {
       name: key,
       label: definition.label,
-      weight: COMPATIBILITY_WEIGHTS[key],
+      weight: definition.weight,
       user_value: userValue,
       peer_value: peerValue,
       score,
-      match: score >= COMPATIBILITY_MATCH_THRESHOLD,
-      summary: formatDimensionSummary(key, score, userValue, peerValue)
+      match: score >= COMPATIBILITY_MATCH_THRESHOLD
     } satisfies CompatibilityDimensionResult;
   });
 
-  const weightedScore = dimensions.reduce(
-    (total, dimension) => total + dimension.score * dimension.weight,
-    0
-  );
-  const overall = Math.round(weightedScore);
+  const overall = comparedWeight > 0 ? roundHalfToEven(weightedScore / comparedWeight) : null;
 
   return {
     user_id: user.id,
     peer_id: peer.id,
     overall_percentage: overall,
-    color: getCompatibilityColor(overall),
-    dimensions,
-    summary: dimensions.map((dimension) => dimension.summary)
+    color: overall === null ? "red" : getCompatibilityColor(overall),
+    dimensions
   };
 }

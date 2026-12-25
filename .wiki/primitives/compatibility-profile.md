@@ -30,21 +30,20 @@ The engine returns a `CompatibilityResult`, the shape the UI renders as a match 
 interface CompatibilityResult {
   user_id?: number;
   peer_id?: number;
-  overall_percentage: number;       // 0 to 100, rounded
+  overall_percentage: number | null; // 0 to 100, rounded; null when no answer can be compared
   color: CompatibilityColor;        // "green" | "amber" | "red"
   dimensions: CompatibilityDimensionResult[];
-  summary: string[];                // one human line per dimension
 }
 ```
 
-Each `CompatibilityDimensionResult` carries the dimension key, its label, its weight, the user and peer values, the raw `score` (0 to 100), a boolean `match` (true when `score >= COMPATIBILITY_MATCH_THRESHOLD`), and a human `summary` line like "Sleep Schedule: strong match".
+Each `CompatibilityDimensionResult` carries the dimension key, its label, its weight, the user and peer values, the raw `score` (0 to 100), and a boolean `match` (true when `score >= COMPATIBILITY_MATCH_THRESHOLD`).
 
 ## How the overall score is computed
 
 `calculateCompatibility(user, peer)` in `src/lib/compatibility/engine.ts` does three things:
 
 1. Maps over `LIFESTYLE_DIMENSIONS` (from `src/lib/data/domain.ts`), scoring each dimension with its dedicated scorer (see [lifestyle dimensions](lifestyle-dimensions.md)).
-2. Sums the weighted scores: `overall = round(sum(score * weight))`. The weights live in `COMPATIBILITY_WEIGHTS` in `src/lib/compatibility/dimensions.ts` and sum to 1.0.
+2. Takes the weighted average over the dimensions both people answered: `overall = round(sum(score * weight) / sum(weight))`, with ties rounded to the even number. The weights are the `weight` fields of `LIFESTYLE_DIMENSIONS` in `src/lib/data/domain.ts`. The backend computes the same, and `tests/contracts/compatibility-golden.contract.test.ts` compares the two on the backend's golden cases.
 3. Buckets the overall into a color via `getCompatibilityColor`: `green` for 70 and above, `amber` for 40 to 69, `red` below 40.
 
 ```mermaid
@@ -55,7 +54,6 @@ flowchart LR
     C --> D1[overall_percentage]
     C --> D2[color]
     C --> D3[dimensions]
-    C --> D4[summary]
 ```
 
 ## Helpers
@@ -80,5 +78,5 @@ The engine module also exports two utilities:
 | --- | --- |
 | `src/lib/compatibility/types.ts` | `CompatibilityProfile`, `CompatibilityResult`, `CompatibilityDimensionResult`, `DimensionScorer` |
 | `src/lib/compatibility/engine.ts` | `calculateCompatibility`, `getCompatibilityColor`, `toApiCompatibilityBreakdown` |
-| `src/lib/compatibility/dimensions.ts` | `COMPATIBILITY_WEIGHTS`, `COMPATIBILITY_MATCH_THRESHOLD`, per-dimension scorers |
+| `src/lib/compatibility/dimensions.ts` | `COMPATIBILITY_MATCH_THRESHOLD`, per-dimension scorers |
 | `src/lib/data/domain.ts` | `LIFESTYLE_DIMENSIONS`, `CompatibilityColor`, the six lifestyle enum types |

@@ -80,7 +80,7 @@ export function MatchDemo() {
     () => calculateCompatibility({ ...FLATMATE, sleep_schedule: sleep, cleanliness: clean, guests_policy: guests }, FLATMATE),
     [sleep, clean, guests]
   );
-  const score = result.overall_percentage;
+  const score = result.overall_percentage ?? 0;
   const rows = result.dimensions.filter((d) => d.name === "sleep_schedule" || d.name === "cleanliness" || d.name === "guests_policy");
   const answersKey = `${sleep}-${clean}-${guests}`;
 

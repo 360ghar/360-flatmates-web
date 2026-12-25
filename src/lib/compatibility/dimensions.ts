@@ -2,7 +2,6 @@ import {
   CLEANLINESS_VALUES,
   DRINKING_VALUES,
   GUESTS_POLICY_VALUES,
-  LIFESTYLE_DIMENSIONS,
   SLEEP_SCHEDULE_VALUES,
   SMOKING_VALUES
 } from "@/lib/data";
@@ -11,7 +10,6 @@ import type {
   DrinkingType,
   FoodHabits,
   GuestsPolicy,
-  LifestyleDimensionKey,
   SleepSchedule,
   SmokingType,
   WorkStyle
@@ -19,20 +17,6 @@ import type {
 import type { DimensionScorer } from "./types";
 
 export const COMPATIBILITY_MATCH_THRESHOLD = 60;
-
-export const COMPATIBILITY_WEIGHTS = {
-  sleep_schedule: 0.2,
-  cleanliness: 0.2,
-  food_habits: 0.15,
-  smoking: 0.1,
-  drinking: 0.1,
-  guests_policy: 0.15,
-  work_style: 0.1
-} as const satisfies Record<LifestyleDimensionKey, number>;
-
-export const COMPATIBILITY_LABELS = Object.fromEntries(
-  LIFESTYLE_DIMENSIONS.map((dimension) => [dimension.key, dimension.label])
-) as Record<LifestyleDimensionKey, string>;
 
 function scoreOrdered<TValue extends string>(
   values: readonly TValue[],
@@ -112,8 +96,7 @@ export const scoreFoodHabits: DimensionScorer<FoodHabits> = (
 
 /** Same spectrum for smoking: never vs occasionally scores higher than
  *  never vs regularly, and exact matches are perfect. Values match the
- *  backend `_score_lifestyle_level` (100/70/40) and the Flutter engine so
- *  all surfaces agree on a pair's score and color. */
+ *  backend `_score_lifestyle_level` (100/70/40). */
 export const scoreSmoking: DimensionScorer<SmokingType> = scoreOrdered(
   SMOKING_VALUES,
   100,

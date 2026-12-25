@@ -17,11 +17,11 @@ Every flatmate profile carries six optional lifestyle answers, defined as enums 
 | `guests_policy` | Guests Policy | 0.15 | No Overnight Guests, Occasional Guests OK, Open House |
 | `work_style` | Work Style | 0.10 | WFH, Office, Hybrid |
 
-The three heaviest dimensions (sleep, cleanliness, smoking and drinking, each 0.20) get the most influence on the final score. Food habits and guests policy sit at 0.15, and work style is the lightest at 0.10. Weights live in `COMPATIBILITY_WEIGHTS` in `src/lib/compatibility/dimensions.ts`. The raw option labels and their display strings are documented in [lifestyle dimensions](../../primitives/lifestyle-dimensions.md); the shape each profile exposes for scoring is documented in [compatibility profile](../../primitives/compatibility-profile.md).
+The three heaviest dimensions (sleep, cleanliness, smoking and drinking, each 0.20) get the most influence on the final score. Food habits and guests policy sit at 0.15, and work style is the lightest at 0.10. Weights are the `weight` fields of `LIFESTYLE_DIMENSIONS` in `src/lib/data/domain.ts`. The raw option labels and their display strings are documented in [lifestyle dimensions](../../primitives/lifestyle-dimensions.md); the shape each profile exposes for scoring is documented in [compatibility profile](../../primitives/compatibility-profile.md).
 
 ## Per-dimension scoring
 
-Each dimension has a dedicated scorer in `src/lib/compatibility/dimensions.ts`, all of type `DimensionScorer<TValue>` (defined in `src/lib/compatibility/types.ts`). A scorer takes the user's value and the peer's value and returns a number from 0 to 100. Missing data on either side returns 0, so incomplete profiles never score artificially high.
+Each dimension has a dedicated scorer in `src/lib/compatibility/dimensions.ts`, all of type `DimensionScorer<TValue>` (defined in `src/lib/compatibility/types.ts`). A scorer takes the user's value and the peer's value and returns a number from 0 to 100. Missing data on either side returns 0, and the overall score leaves that dimension out.
 
 ### Ordered dimensions (sleep, cleanliness, guests)
 
@@ -48,9 +48,9 @@ The `DIMENSION_SCORERS` object maps each `LifestyleDimensionKey` to its scorer, 
 `calculateCompatibility(user, peer)` in `src/lib/compatibility/engine.ts` ties the pieces together:
 
 1. It maps over `LIFESTYLE_DIMENSIONS`, running each dimension's scorer on the two profiles.
-2. For each dimension it builds a `CompatibilityDimensionResult` with the raw score, the weighted `weight`, a boolean `match` (true when `score >= COMPATIBILITY_MATCH_THRESHOLD`, which is 60), and a human `summary` like "Sleep Schedule: strong match".
-3. It multiplies each dimension's score by its weight and sums the products (`weightedScore`).
-4. It rounds to the nearest integer to get `overall_percentage`.
+2. For each dimension it builds a `CompatibilityDimensionResult` with the raw score, the weighted `weight`, and a boolean `match` (true when `score >= COMPATIBILITY_MATCH_THRESHOLD`, which is 60).
+3. It takes the weighted average over the dimensions both people answered. With none, `overall_percentage` is null.
+4. It rounds to the nearest integer, ties to the even number as the backend does, to get `overall_percentage`.
 5. It picks a `color` bucket (see below).
 
 The match threshold of 60 (`COMPATIBILITY_MATCH_THRESHOLD`) is what flips a dimension's `match` flag. It is separate from the color thresholds, which describe the overall score.
@@ -105,7 +105,7 @@ This page summarizes the engine. For the product rationale behind the six dimens
 | File | Purpose |
 | --- | --- |
 | `src/lib/compatibility/engine.ts` | `calculateCompatibility`, `getCompatibilityColor` |
-| `src/lib/compatibility/dimensions.ts` | Per-dimension scorers, `COMPATIBILITY_WEIGHTS`, `COMPATIBILITY_MATCH_THRESHOLD` |
+| `src/lib/compatibility/dimensions.ts` | Per-dimension scorers, `COMPATIBILITY_MATCH_THRESHOLD` |
 | `src/lib/compatibility/types.ts` | `CompatibilityProfile`, `CompatibilityResult`, `DimensionScorer` types |
 | `src/lib/data/domain.ts` | `LIFESTYLE_DIMENSIONS`, enum values, option labels |
 | `src/features/profile/hooks/useCompatibility.ts` | `useCompatibility(peerId)` hook calling the breakdown endpoint |

@@ -52,11 +52,13 @@ export function matchToneLabel(score: number): string {
   return "Preference gaps";
 }
 
+/** Counts the questions both people answered. A missing answer is not a gap. */
 export function dimensionBuckets(dims: CompatibilityDimensionResult[]) {
   let aligned = 0;
   let workable = 0;
   let gaps = 0;
   for (const d of dims) {
+    if (!d.user_value || !d.peer_value) continue;
     if (d.score >= 70) aligned++;
     else if (d.score >= 40) workable++;
     else gaps++;
