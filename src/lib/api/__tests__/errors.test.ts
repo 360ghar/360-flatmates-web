@@ -1,5 +1,6 @@
+import * as fc from "fast-check";
 import { describe, it, expect } from "vitest";
-import { ApiClientError, mapStatusToAppError, isAppError, toAppError } from "../errors";
+import { ApiClientError, mapStatusToAppError, toAppError } from "../errors";
 import type { AppError } from "../errors";
 
 // ---------------------------------------------------------------------------
@@ -174,33 +175,6 @@ describe("mapStatusToAppError", () => {
 });
 
 // ---------------------------------------------------------------------------
-// isAppError
-// ---------------------------------------------------------------------------
-
-describe("isAppError", () => {
-  it("returns true for a valid AppError", () => {
-    const error: AppError = { type: "auth", message: "No" };
-    expect(isAppError(error)).toBe(true);
-  });
-
-  it("returns false for null", () => {
-    expect(isAppError(null)).toBe(false);
-  });
-
-  it("returns false for a plain string", () => {
-    expect(isAppError("not an error")).toBe(false);
-  });
-
-  it("returns false for an object missing message", () => {
-    expect(isAppError({ type: "auth" })).toBe(false);
-  });
-
-  it("returns false for an object missing type", () => {
-    expect(isAppError({ message: "auth" })).toBe(false);
-  });
-});
-
-// ---------------------------------------------------------------------------
 // toAppError
 // ---------------------------------------------------------------------------
 
@@ -209,11 +183,6 @@ describe("toAppError", () => {
     const appError: AppError = { type: "auth", message: "Unauthorized" };
     const error = new ApiClientError(appError, 401);
     expect(toAppError(error)).toBe(appError);
-  });
-
-  it("returns a valid AppError as-is", () => {
-    const appError: AppError = { type: "not_found", message: "Gone" };
-    expect(toAppError(appError)).toBe(appError);
   });
 
   it("maps TypeError to network error", () => {
@@ -253,6 +222,27 @@ describe("userMessage", () => {
     const { userMessage, ApiClientError } = await import("../errors");
     expect(userMessage(new ApiClientError({ type: "conflict", message: "Phone already in use" }))).toBe("Phone already in use");
     expect(userMessage(new Error("x"), "Could not save")).toBe("Could not save");
+  });
+
+  it("always has a sentence to show, and never the raw text of a crash", async () => {
+    const { userMessage } = await import("../errors");
+    const secret = "raw detail";
+    const thrown = fc.oneof(
+      fc.anything(),
+      fc.record({ type: fc.string(), message: fc.constant(secret) }),
+      fc.constantFrom(new Error(secret), new TypeError(secret), new DOMException(secret, "NetworkError")),
+      fc
+        .tuple(fc.integer({ min: 300, max: 599 }).filter((status) => ![400, 403, 409, 422].includes(status)), fc.string())
+        .map(([status, tail]) => new ApiClientError(mapStatusToAppError(status, secret + tail), status))
+    );
+    await fc.assert(
+      fc.property(thrown, (error) => {
+        const message = userMessage(error);
+        expect(typeof message).toBe("string");
+        expect(message.trim()).not.toBe("");
+        expect(message).not.toContain(secret);
+      })
+    );
   });
 
   it("names the first invalid field, without its body. prefix", async () => {

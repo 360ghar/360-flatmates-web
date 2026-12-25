@@ -25,24 +25,9 @@ export class ApiClientError extends Error {
   }
 }
 
-export function isAppError(error: unknown): error is AppError {
-  return (
-    typeof error === "object" &&
-    error !== null &&
-    "type" in error &&
-    typeof (error as { type: unknown }).type === "string" &&
-    "message" in error &&
-    typeof (error as { message: unknown }).message === "string"
-  );
-}
-
 export function toAppError(error: unknown): AppError {
   if (error instanceof ApiClientError) {
     return error.appError;
-  }
-
-  if (isAppError(error)) {
-    return error;
   }
 
   if (error instanceof TypeError) {
