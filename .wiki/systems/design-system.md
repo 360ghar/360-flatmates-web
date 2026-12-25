@@ -105,7 +105,7 @@ Pages compose these instead of re-implementing chrome or state handling. All liv
 | --- | --- | --- |
 | `Button` | `src/components/ui/Button.tsx` | primary, secondary, tertiary, icon, and google variants across compact, default, tall, and icon sizes; loading spinner; `shadow-cta` on primary |
 | `Card` | `src/components/ui/Card.tsx` | default, compact, and elevated containers; `interactive` adds hover-lift, press, and focus; `selected` is accent border + soft fill |
-| `Chip` | `src/components/ui/Chip.tsx` | filter, choice, info, and removable; selected spring; removable splits the remove button to avoid nested interactives |
+| `Chip` | `src/components/ui/Chip.tsx` | filter, choice and info; selected spring |
 | `Badge` | `src/components/ui/Badge.tsx` | default, mode, verified, status, and count; tone via `toneClasses`, **text uses `inkText`** for contrast on soft fill |
 | `Input`, `TextArea`, `SelectField` | `src/components/ui/Input.tsx` | labeled fields built on the `FieldWrapper` pattern (label above, helper or error below) |
 | `PhoneInput` | `src/components/ui/PhoneInput.tsx` | formatted phone field on shared field chrome |
@@ -118,7 +118,7 @@ Pages compose these instead of re-implementing chrome or state handling. All liv
 | `Skeleton` | `src/components/ui/Skeleton.tsx` | shimmer placeholders matching the real layout, one variant per major surface, `aria-hidden` |
 | `Spinner` | `src/components/ui/Spinner.tsx` | indeterminate load, used sparingly (prefer skeletons for content) |
 | `AsyncView`, `ErrorState`, `EmptyState` | `src/components/ui/StateViews.tsx` | load, error, empty wrappers; `ErrorState` offers retry when `refetch` exists |
-| `Avatar` | `src/components/ui/Avatar.tsx` | profile and owner image with gradient initials fallback and optional animated ring |
+| `Avatar` | `src/components/ui/Avatar.tsx` | profile and owner image with initials fallback; `editable` adds an edit button |
 | `NetworkImage` | `src/components/ui/NetworkImage.tsx` | image with blur and error fallback, replaces raw `<img>` |
 | `ProgressRing` | `src/components/ui/ProgressRing.tsx` | animated `stroke-dashoffset` ring, tone by threshold, `role=progressbar` |
 | `SearchBar` | `src/components/ui/SearchBar.tsx` | 48px search input with focus glow and scale |
