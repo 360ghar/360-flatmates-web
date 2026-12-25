@@ -1,6 +1,7 @@
 import * as fc from "fast-check";
 import { createLoader } from "nuqs/server";
 import { expect, it } from "vitest";
+import { MONEY_MAX } from "@/lib/api/property-fields";
 import { FURNISHING_LEVEL_VALUES, KITCHEN_TYPE_VALUES } from "@/lib/data";
 import { filtersFromSearchParams, savedSearchName, savedSearchPath, searchPageParams } from "../search-params";
 
@@ -30,6 +31,25 @@ it("opens a saved search with the exact filters it was saved with", async () => 
         const stored = JSON.parse(JSON.stringify(saved)) as typeof saved;
         const reopened = load(new URL(savedSearchPath(stored, cities), "https://example.org"));
         expect(filtersFromSearchParams(reopened, cities)).toEqual(saved);
+      }
+    )
+  );
+});
+
+// The backend answers 422 for a value out of range, a range the wrong way round or a value it does not know.
+it("asks the backend for a valid range, whatever the URL says", async () => {
+  const value = fc.oneof(fc.string(), fc.integer().map(String), fc.double().map(String), fc.constantFrom("4+", "NaN", "1e999", "-1"));
+  await fc.assert(
+    fc.property(
+      fc.record({ q: value, city: value, bedrooms: value, furnishing: value, kitchen: value, priceMin: value, priceMax: value }),
+      (query) => {
+        const filters = filtersFromSearchParams(load(new URLSearchParams(query)), cities);
+        const { price_min: min, price_max: max, bedrooms_min: rooms } = filters;
+        for (const price of [min, max]) if (price !== undefined) expect(price >= 0 && price <= MONEY_MAX).toBe(true);
+        if (min !== undefined && max !== undefined) expect(min).toBeLessThanOrEqual(max);
+        if (rooms !== undefined) expect(Number.isInteger(rooms) && rooms >= 0 && rooms <= 50).toBe(true);
+        for (const level of filters.furnishing ?? []) expect(FURNISHING_LEVEL_VALUES).toContain(level);
+        for (const kitchen of filters.kitchen_type ?? []) expect(KITCHEN_TYPE_VALUES).toContain(kitchen);
       }
     )
   );

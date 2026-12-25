@@ -92,6 +92,9 @@ export function filtersFromSearchParams(
   // The backend declares bedrooms as an integer 0..50: 2.5 would be a 422.
   const bedroomCount = Number(params.bedrooms || NaN);
   const bedrooms = params.bedrooms === "4+" ? 4 : Number.isInteger(bedroomCount) ? inRangeOrUndefined(bedroomCount, 0, 50) : undefined;
+  const prices = [params.priceMin, params.priceMax].map((price) => inRangeOrUndefined(price, 0, MONEY_MAX));
+  // Bounds typed the wrong way round are a 422 too: the lower one is the minimum.
+  if (prices[0] !== undefined && prices[1] !== undefined && prices[0] > prices[1]) prices.reverse();
   return {
     q: params.q || undefined,
     city: cities.find((c) => c.id === params.city)?.name,
@@ -101,8 +104,8 @@ export function filtersFromSearchParams(
     amenities: params.amenities.length > 0 ? params.amenities : undefined,
     furnishing: furnishing.length > 0 ? furnishing : undefined,
     kitchen_type: kitchenTypes.length > 0 ? kitchenTypes : undefined,
-    price_min: inRangeOrUndefined(params.priceMin, 0, MONEY_MAX),
-    price_max: inRangeOrUndefined(params.priceMax, 0, MONEY_MAX)
+    price_min: prices[0],
+    price_max: prices[1]
   };
 }
 
