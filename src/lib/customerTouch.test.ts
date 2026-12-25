@@ -150,7 +150,7 @@ it('keeps a campaign that ends in a real date, as the server does', async () => 
 
 it('keeps no tag that could carry a person, whatever the link says', async () => {
   const personal = fc.constantFrom('98765 43210', '9876543210', 'a@example.org', 'https://example.org/u/1', 'my own words', '%');
-  const tag = fc.oneof(fc.string(), personal, fc.tuple(fc.string(), personal).map(parts => parts.join('')), fc.stringMatching(/^[a-z]{1,8}[-_]?\d{0,12}$/));
+  const tag = fc.oneof(fc.string(), personal, fc.constant('constructor'), fc.tuple(fc.string(), personal).map(parts => parts.join('')), fc.stringMatching(/^[a-z]{1,8}[-_]?\d{0,12}$/));
   await fc.assert(fc.property(
     fc.dictionary(fc.constantFrom('utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'ref', 'token'), tag),
     fc.constantFrom('', 'https://www.google.com/search?q=private', 'https://example.net/me@example.org'),

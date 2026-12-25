@@ -1,6 +1,7 @@
 import { renderHook, waitFor, act } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import React from "react";
+import { AuthApiError, AuthRetryableFetchError } from "@supabase/supabase-js";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const mockGetSession = vi.fn();
@@ -122,6 +123,21 @@ describe("useAuth", () => {
     });
     expect(result.current.user).toEqual(mockUser);
     expect(result.current.session).toEqual(mockSession);
+  });
+
+  // fe9bd62, W10: opening the app with no network signed the person out.
+  it.each([
+    ["the network is down", new AuthRetryableFetchError("Failed to fetch", 0), true],
+    ["the session is dead", new AuthApiError("Invalid Refresh Token", 400, "refresh_token_not_found"), false]
+  ])("starts with an expired token when %s", async (_case, error, keepsSession) => {
+    const stored = { user: { id: "user-1" }, access_token: "old", expires_at: Math.floor(Date.now() / 1000) - 60 };
+    mockGetSession.mockResolvedValue({ data: { session: stored } });
+    mockRefreshSession.mockResolvedValue({ data: { session: null }, error });
+
+    const { result } = renderHook(() => useAuth(), { wrapper: createWrapper() });
+
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.session).toEqual(keepsSession ? stored : null);
   });
 
   it("does not restore a bootstrap session after a signed-out event", async () => {
