@@ -1,8 +1,18 @@
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
   calculateCompatibility,
   getCompatibilityColor
 } from "@/lib/compatibility";
+import {
+  CLEANLINESS_VALUES,
+  DRINKING_VALUES,
+  FOOD_HABITS_VALUES,
+  GUESTS_POLICY_VALUES,
+  SLEEP_SCHEDULE_VALUES,
+  SMOKING_VALUES,
+  WORK_STYLE_VALUES
+} from "@/lib/data";
 import type { CompatibilityProfile } from "@/lib/compatibility";
 
 const baseProfile = {
@@ -53,4 +63,28 @@ describe("compatibility engine", () => {
     expect(getCompatibilityColor(40)).toBe("amber");
     expect(getCompatibilityColor(39)).toBe("red");
   });
+});
+
+it("gives both people the same score, from 0 to 100, and a perfect one to twins", async () => {
+  const answers = fc.record({
+    sleep_schedule: fc.option(fc.constantFrom(...SLEEP_SCHEDULE_VALUES), { nil: undefined }),
+    cleanliness: fc.option(fc.constantFrom(...CLEANLINESS_VALUES), { nil: undefined }),
+    food_habits: fc.option(fc.constantFrom(...FOOD_HABITS_VALUES), { nil: undefined }),
+    smoking: fc.option(fc.constantFrom(...SMOKING_VALUES), { nil: undefined }),
+    drinking: fc.option(fc.constantFrom(...DRINKING_VALUES), { nil: undefined }),
+    guests_policy: fc.option(fc.constantFrom(...GUESTS_POLICY_VALUES), { nil: undefined }),
+    work_style: fc.option(fc.constantFrom(...WORK_STYLE_VALUES), { nil: undefined })
+  });
+  await fc.assert(
+    fc.property(answers, answers, (mine, theirs) => {
+      const score = (a: typeof mine, b: typeof mine) => calculateCompatibility({ id: 1, ...a }, { id: 2, ...b }).overall_percentage;
+      const result = score(mine, theirs);
+      expect(score(theirs, mine)).toBe(result);
+      const shared = Object.keys(mine).some((key) => mine[key as keyof typeof mine] && theirs[key as keyof typeof mine]);
+      expect(result !== null).toBe(shared);
+      if (result !== null) expect(Number.isInteger(result) && result >= 0 && result <= 100).toBe(true);
+      if (Object.values(mine).some(Boolean)) expect(score(mine, mine)).toBe(100);
+    }),
+    { numRuns: 500 }
+  );
 });

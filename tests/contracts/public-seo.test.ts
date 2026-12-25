@@ -1,6 +1,9 @@
 // @vitest-environment node
 import { afterEach, expect, it, vi } from "vitest";
 import worker from "../../worker";
+import openapi from "../../openapi/openapi.json";
+import { routeInventory } from "@/app/route-inventory";
+import { isActiveRoom } from "@/lib/seo/inventory";
 
 const serve = (path: string) =>
   worker.fetch(
@@ -31,6 +34,31 @@ it("serves private deep links and distinguishes unknown URLs", async () => {
   }
   expect((await serve("/bogus")).status).toBe(404);
   expect((await serve("/login/?next=1")).headers.get("Location")).toBe("https://example.org/login?next=1");
+});
+
+// A route the worker does not know is a 404 on a reload, even though the app has the page (cf55ae9).
+it("answers every app route that has no static page", async () => {
+  const hasStaticPage = /^\/$|^\/(?:discover|search|blog|terms|privacy|about)$|^\/(?:cities|compare)\//;
+  const needsApi = /^\/(?:discover|share|blog)\/[^/]+$/;
+  const unknown = [];
+  for (const path of routeInventory) {
+    if (hasStaticPage.test(path) || needsApi.test(path) || path === "/not-found") continue;
+    if ((await serve(path)).status !== 200) unknown.push(path);
+  }
+  expect(unknown).toEqual([]);
+});
+
+// Every combination: only a rental flatmate room that is free now is public.
+it("counts one combination of type, purpose, status and availability as an active room", () => {
+  const { PropertyType, PropertyPurpose, PropertyStatus } = openapi.components.schemas;
+  const active = PropertyType.enum.flatMap((property_type) =>
+    PropertyPurpose.enum.flatMap((purpose) =>
+      PropertyStatus.enum.flatMap((status) =>
+        [true, false].map((is_available) => ({ property_type, purpose, status, is_available }))
+      )
+    )
+  ).filter(isActiveRoom);
+  expect(active).toEqual([{ property_type: "flatmate", purpose: "rent", status: "available", is_available: true }]);
 });
 
 import { fetchDiscoverableListings } from "../../scripts/lib/listings";
