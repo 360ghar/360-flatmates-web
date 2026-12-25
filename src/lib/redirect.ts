@@ -2,10 +2,12 @@ const COUNTRY_CODE = "+91";
 /** What `normalizePhone` gives for a complete number. */
 export const INDIAN_PHONE_RE = /^\+91\d{10}$/;
 
+/** An in-app path to open, or /home when `raw` is not one. */
 export function resolveRedirect(raw: string | null): string {
-  if (!raw) return "/home";
+  // A browser drops tabs and line breaks from a URL, so drop them before the check.
+  const path = (raw ?? "").replace(/[\t\n\r]/g, "");
   // Same-origin paths only: "//x" and "/\\x" are protocol-relative in browsers (W29).
-  return raw.startsWith("/") && !raw.startsWith("//") && !raw.startsWith("/\\") ? raw : "/home";
+  return /^\/(?![/\\])/.test(path) ? path : "/home";
 }
 
 export function normalizePhone(raw: string): string {
