@@ -118,10 +118,13 @@ function nextTempId(): number {
   return -(Date.now() * 1000 + tempIdSeq);
 }
 
+const SEND_MESSAGE_KEY = ["send-message"];
+
 export function useSendMessage() {
   const queryClient = useQueryClient();
 
   return useMutation<MessageOut, Error, SendMessageVars, SendMessageContext>({
+    mutationKey: SEND_MESSAGE_KEY,
     mutationFn: ({ conversationId, payload }) =>
       apiClient.request<MessageOut>({
         method: "POST",
@@ -226,8 +229,10 @@ export function useSendMessage() {
       }
     },
 
-    onSettled: (_data, error, { conversationId }) => {
-      if (error) return;
+    // The server does not have a message that is still on its way yet, so a refetch
+    // now would drop its bubble: the last send of a series refetches for all.
+    onSettled: (_data, _error, { conversationId }) => {
+      if (queryClient.isMutating({ mutationKey: SEND_MESSAGE_KEY }) > 1) return;
       queryClient.invalidateQueries(messagePageKey(conversationId));
       queryClient.invalidateQueries({ queryKey: ["conversations"] });
     }
