@@ -4,6 +4,7 @@ import worker from "../../worker";
 import openapi from "../../openapi/openapi.json";
 import { routeInventory } from "@/app/route-inventory";
 import { isActiveRoom } from "@/lib/seo/inventory";
+import { buildStaticRoutes } from "../../scripts/lib/route-content";
 
 const serve = (path: string) =>
   worker.fetch(
@@ -37,12 +38,12 @@ it("serves private deep links and distinguishes unknown URLs", async () => {
 });
 
 // A route the worker does not know is a 404 on a reload, even though the app has the page (cf55ae9).
-it("answers every app route that has no static page", async () => {
-  const hasStaticPage = /^\/$|^\/(?:discover|search|blog|terms|privacy|about)$|^\/(?:cities|compare)\//;
-  const needsApi = /^\/(?:discover|share|blog)\/[^/]+$/;
+it("answers every sample route that the build writes no page for", async () => {
+  const builtPages = new Set(buildStaticRoutes().map((page) => page.path));
+  const needsApi = /^\/(?:discover|share)\/[^/]+$/;
   const unknown = [];
   for (const path of routeInventory) {
-    if (hasStaticPage.test(path) || needsApi.test(path) || path === "/not-found") continue;
+    if (builtPages.has(path) || needsApi.test(path) || path === "/not-found") continue;
     if ((await serve(path)).status !== 200) unknown.push(path);
   }
   expect(unknown).toEqual([]);
