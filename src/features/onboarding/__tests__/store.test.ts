@@ -1,19 +1,28 @@
 import * as fc from "fast-check";
 import { beforeEach, describe, expect, it } from "vitest";
 import { createOnboardingStore, ONBOARDING_STEPS } from "@/features/onboarding/store";
-import { DRINKING_VALUES, MOVE_IN_TIMELINE_VALUES, SMOKING_VALUES } from "@/lib/data";
 import { ONBOARDING_DRAFT_STORAGE_KEY } from "@/lib/schemas";
 
 beforeEach(() => localStorage.clear());
 
 // The old answers no longer validate, so an unmigrated draft leaves the person stuck on its step.
 describe("a draft from the first version", () => {
-  const habits = ["neither", "smoke_outside", "drink_occasionally", "both_fine"];
-  const timelines = ["immediate", "this_month", "next_month", "flexible"];
+  const habits = [
+    ["neither", "never", "never"],
+    ["smoke_outside", "regularly", "never"],
+    ["drink_occasionally", "never", "occasionally"],
+    ["both_fine", "regularly", "occasionally"]
+  ];
+  const timelines = [
+    ["immediate", "immediately"],
+    ["this_month", "within_1_month"],
+    ["next_month", "within_2_months"],
+    ["flexible", "flexible"]
+  ];
 
-  it.each(habits.flatMap((habit) => timelines.map((timeline) => [habit, timeline])))(
-    "keeps its answers in current values: %s, %s",
-    (habit, timeline) => {
+  it.each(habits.flatMap((habit) => timelines.map((timeline) => [...habit, ...timeline])))(
+    "keeps its answers in current values: %s is %s and %s, %s is %s",
+    (habit, smoking, drinking, timeline, moveIn) => {
       const draft = { mode: "seeker", lifestyle: { smoking_drinking: habit }, budget_timeline: { move_in_timeline: timeline } };
       localStorage.setItem(ONBOARDING_DRAFT_STORAGE_KEY, JSON.stringify({ state: { currentStep: 8, draft }, version: 1 }));
 
@@ -22,9 +31,8 @@ describe("a draft from the first version", () => {
       expect(currentStep).toBe(8);
       expect(kept.mode).toBe("seeker");
       expect(kept.lifestyle).not.toHaveProperty("smoking_drinking");
-      expect(SMOKING_VALUES).toContain(kept.lifestyle?.smoking);
-      expect(DRINKING_VALUES).toContain(kept.lifestyle?.drinking);
-      expect(MOVE_IN_TIMELINE_VALUES).toContain(kept.budget_timeline?.move_in_timeline);
+      expect(kept.lifestyle).toMatchObject({ smoking, drinking });
+      expect(kept.budget_timeline?.move_in_timeline).toBe(moveIn);
     }
   );
 });
