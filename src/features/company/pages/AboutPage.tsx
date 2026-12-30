@@ -33,7 +33,7 @@ export function AboutPage() {
         breadcrumb={[{ name: "About", item: `${SITE_URL}/about` }]}
       />
 
-      <PaperScene className="h-[460px] md:h-[540px]" edgeClassName="bg-paper">
+      <PaperScene className="h-[460px] md:h-[max(540px,calc(290px+24.5vw))]" edgeClassName="bg-paper">
         <div className="page-container pt-12 md:pt-20">
           <h1 className="max-w-[24ch] text-h1 text-ink sm:text-hero-display">Finding a home starts with finding your people.</h1>
           <p className="mt-5 max-w-[46ch] text-body-lg text-ink-2">

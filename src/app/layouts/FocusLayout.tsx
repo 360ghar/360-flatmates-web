@@ -31,7 +31,7 @@ export function FocusLayout() {
           <Outlet />
         </PageChromeContext.Provider>
       </main>
-      <PaperScene className="h-[180px] shrink-0 md:h-[220px]" torn={false} />
+      <PaperScene className="h-[max(180px,22.5vw)] shrink-0" torn={false} strip />
     </div>
   );
 }

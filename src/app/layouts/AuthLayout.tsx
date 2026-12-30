@@ -11,7 +11,7 @@ export function AuthLayout() {
   const midSignup = useLocation().pathname === "/add-phone";
   return (
     <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-sky px-[var(--gutter)] py-12 pb-[calc(48px+env(safe-area-inset-bottom))] pt-[calc(72px+env(safe-area-inset-top))]">
-      <PaperScene className="!absolute inset-x-0 bottom-0 h-[42vh] min-h-[260px]" torn={false} />
+      <PaperScene className="!absolute inset-x-0 bottom-0 h-[max(42vh,36vw)] min-h-[260px]" torn={false} />
 
       {midSignup ? null : (
       <div className="absolute left-[var(--gutter)] top-[calc(16px+env(safe-area-inset-top))] z-[var(--z-raised)]">

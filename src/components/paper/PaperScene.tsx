@@ -41,6 +41,8 @@ const HERO_LAYERS: ReadonlyArray<SceneLayer> = [
   { name: "tree", fill: "var(--color-scene-tree)", travel: 4 }
 ];
 
+const SKY: ReadonlySet<PaperArtName> = new Set(["sun", "moon", "stars", "cloudA", "cloudB"]);
+
 /* Night: the moon replaces the sun and stars come out. Colours come from the
    dark scene tokens, so a night scene sits inside a data-theme="dark" subtree. */
 const NIGHT_LAYERS: ReadonlyArray<SceneLayer> = [
@@ -62,6 +64,7 @@ function HeroLayer({
   fill,
   travel,
   only,
+  hidden,
   progress,
   still,
   direction
@@ -70,6 +73,7 @@ function HeroLayer({
   fill: string;
   travel: number;
   only?: "day" | "night";
+  hidden: boolean;
   progress: MotionValue<number>;
   still: boolean;
   direction: "exit" | "enter";
@@ -89,7 +93,8 @@ function HeroLayer({
       className={cn(
         "absolute inset-x-0 bottom-0 h-[min(85%,max(30vw,300px))] w-full will-change-transform",
         only === "day" && "scene-day-only",
-        only === "night" && "scene-night-only"
+        only === "night" && "scene-night-only",
+        hidden && "sm:!hidden"
       )}
       style={{ y }}
     >
@@ -111,7 +116,8 @@ export function PaperScene({
   children,
   edgeClassName = "bg-paper",
   torn = true,
-  time = "auto"
+  time = "auto",
+  strip = false
 }: {
   className?: string;
   children?: ReactNode;
@@ -121,6 +127,8 @@ export function PaperScene({
   torn?: boolean;
   /** auto: day in the light theme, night in the dark one. night: always night (inside a dark-theme subtree). */
   time?: "auto" | "day" | "night";
+  /** A band too low for the sky: from sm the sun, moon, stars and clouds, which its top would cut, are left out. */
+  strip?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion() ?? false;
@@ -138,7 +146,7 @@ export function PaperScene({
       data-testid="paper-scene"
     >
       {layers.map((layer) => (
-        <HeroLayer key={layer.name} {...layer} progress={scrollYProgress} still={reduceMotion} direction={direction} />
+        <HeroLayer key={layer.name} {...layer} hidden={strip && SKY.has(layer.name)} progress={scrollYProgress} still={reduceMotion} direction={direction} />
       ))}
       {children ? <div className="relative z-10 h-full">{children}</div> : null}
       {torn ? <div
