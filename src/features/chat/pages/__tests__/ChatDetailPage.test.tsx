@@ -8,8 +8,13 @@ vi.mock("@/lib/api", async (original) => ({
   ...(await original<typeof import("@/lib/api")>()),
   apiClient: { request }
 }));
-vi.mock("@/features/chat/components/ChatThread", () => ({ ChatThread: () => null }));
+vi.mock("@/features/chat/components/ChatThread", () => ({
+  ChatThread: ({ onScheduleVisit }: Pick<ChatThreadProps, "onScheduleVisit">) => (
+    <button onClick={() => onScheduleVisit?.({ scheduledDate: "2099-01-02", specialRequirements: "" })}>book</button>
+  )
+}));
 
+import type { ChatThreadProps } from "@/features/chat/components/ChatThread";
 import { ChatDetailPage } from "@/features/chat/pages/ChatDetailPage";
 
 const markedRead = () =>
@@ -17,7 +22,7 @@ const markedRead = () =>
 
 beforeEach(() => {
   request.mockReset().mockImplementation(async ({ path }: { path: string }) =>
-    path.endsWith("/messages") ? { items: [], has_more: false, next_cursor: null } : { id: 1, full_name: "Ravi", peer: { id: 7, full_name: "Aditi" } }
+    path.endsWith("/messages") ? { items: [], has_more: false, next_cursor: null } : { id: 1, full_name: "Ravi", peer: { id: 7, full_name: "Aditi" }, context_property: { id: 101 } }
   );
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
@@ -46,4 +51,13 @@ it("marks the open chat again when the tab comes back", async () => {
     document.dispatchEvent(new Event("visibilitychange"));
     expect(markedRead().length).toBeGreaterThan(1);
   });
+});
+
+// The backend refuses a counterparty on any other visit_context with a 400.
+it("books a visit from the chat as a flatmate meet with the peer", async () => {
+  fireEvent.click(await screen.findByText("book"));
+
+  await waitFor(() => expect(request).toHaveBeenCalledWith(expect.objectContaining({ method: "POST", path: "/visits" })));
+  const { body } = request.mock.calls.map(([call]) => call).find((call) => call.path === "/visits");
+  expect(body).toMatchObject({ property_id: 101, conversation_id: 1, counterparty_user_id: 7, visit_context: "flatmate_meet" });
 });

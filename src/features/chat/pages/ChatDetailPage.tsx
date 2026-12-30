@@ -175,7 +175,7 @@ export function ChatDetailPage() {
       conversation_id: conversationId,
       counterparty_user_id: conv.peer.id,
       special_requirements: data.specialRequirements || undefined,
-      visit_context: "property_tour"
+      visit_context: "flatmate_meet"
     }, {
       onSuccess: () => {
         uiStore.getState().pushToast({

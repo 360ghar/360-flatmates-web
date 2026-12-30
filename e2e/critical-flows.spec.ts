@@ -67,9 +67,11 @@ test("chat supports visit scheduling and live draft send", async ({ page }) => {
   await expect(page.getByRole("heading", { name: /aarav mehta/i })).toBeVisible();
   await page.getByRole("button", { name: "Schedule a visit" }).click();
   await expect(page.getByRole("dialog", { name: "Schedule a Visit" })).toBeVisible();
-  await page.getByLabel("Date").fill("2026-07-10");
+  // Relative to today: the form refuses a past day.
+  await page.getByLabel("Date").fill(new Date(Date.now() + 3 * 86_400_000).toISOString().slice(0, 10));
   await page.getByRole("button", { name: "Schedule", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "Schedule a Visit" })).toBeHidden();
+  await expect(page.getByText("Visit scheduled", { exact: true })).toBeVisible();
 
   await page.getByPlaceholder("Type a message...").fill("Can I visit this weekend?");
   await page.getByRole("button", { name: "Send message" }).click();

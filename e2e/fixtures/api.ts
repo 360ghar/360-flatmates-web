@@ -225,7 +225,14 @@ export async function installApiMocks(page: Page) {
       if (path === "/flatmates/swipes") return json(route, { did_match: true, match_id: 501, conversation_id: conversation.id }, 201);
       if (path.includes("/messages")) return json(route, { ...(posted ?? {}), id: 999, conversation_id: conversation.id, sender_id: 1, message_type: "text", created_at: now }, 201);
       if (path.endsWith("/mark-read") || (method === "DELETE" && !path.includes("/visits"))) return route.fulfill({ status: 204 });
-      if (path.includes("/visits")) return json(route, visit, path.endsWith("/visits") ? 201 : 200);
+      if (path === "/visits") {
+        // As the backend: a counterparty is only for a flatmate meet, and a meet needs one.
+        if ((posted?.visit_context === "flatmate_meet") !== (posted?.counterparty_user_id != null)) {
+          return json(route, { error: { code: "BAD_REQUEST", message: "counterparty_user_id does not fit visit_context" } }, 400);
+        }
+        return json(route, { ...visit, ...posted }, 201);
+      }
+      if (path.includes("/visits")) return json(route, visit);
       if (path.includes("/properties")) return json(route, property, method === "POST" ? 201 : 200);
       return json(route, {});
     }
