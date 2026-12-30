@@ -92,9 +92,11 @@ function ProviderInternals({
     return () => setInactiveUserHandler(null);
   }, []);
 
+  // Bootstrap starts together with the stage request: nearly every signed-in user is
+  // past the gate, and the first page then waits for one round trip less.
   const { data: realtimeConfig } = useQuery({
     ...bootstrapOptions,
-    enabled: isAuthenticated && stage === "active",
+    enabled: isAuthenticated && !midAuthFlow && (!stage || stage === "active"),
     select: (data) => data.realtime ?? null
   });
 

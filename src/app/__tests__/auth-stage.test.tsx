@@ -124,6 +124,18 @@ describe("auth stage", () => {
     expect(await screen.findByText("home page")).toBeInTheDocument();
   });
 
+  it("starts bootstrap without waiting for the stage, but not in the middle of a sign-in", async () => {
+    const bootstrapCalls = () => request.mock.calls.filter(([call]) => call.path === "/flatmates/bootstrap").length;
+    getAuthState.mockReturnValue(new Promise(() => {}));
+    authStore.getState().setMidAuthFlow(true);
+    renderApp("/login");
+    await act(async () => {});
+    expect(bootstrapCalls()).toBe(0);
+
+    await finishLogin();
+    expect(bootstrapCalls()).toBe(1);
+  });
+
   it("asks for the stage again once the password is set", async () => {
     getAuthState.mockResolvedValue(stage("password_setup"));
     renderApp("/login?flow=set-password");
