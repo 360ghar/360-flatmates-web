@@ -30,7 +30,7 @@ export function ChatComposer({
   onSubmit: () => void;
 }) {
   return (
-    <footer ref={footerRef} className="paper-grain bg-paper-1 p-3 shadow-[0_-1px_0_var(--color-edge)]">
+    <footer ref={footerRef} data-chat-composer className="paper-grain bg-paper-1 p-3 shadow-[0_-1px_0_var(--color-edge)]">
       <div className="flex items-center gap-2">
         <div className="relative" ref={emojiPickerRef}>
           <Button

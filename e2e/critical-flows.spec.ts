@@ -74,7 +74,8 @@ test("chat supports visit scheduling and live draft send", async ({ page }) => {
   await expect(page.getByText("Visit scheduled", { exact: true })).toBeVisible();
 
   await page.getByPlaceholder("Type a message...").fill("Can I visit this weekend?");
-  await page.getByRole("button", { name: "Send message" }).click();
+  // Shorter than the toast stays: it must not cover Send.
+  await page.getByRole("button", { name: "Send message" }).click({ timeout: 3000 });
   await expect(page.getByText("Can I visit this weekend?").last()).toBeVisible();
 });
 

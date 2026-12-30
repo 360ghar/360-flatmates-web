@@ -190,7 +190,7 @@ Compact scene (320 x 200) for empty states: `miniSun`, `miniHillsFar`, `miniHill
 | Input | `paper-2`, `cut-md`, `e1`, 48 high. Focus: 2 px `clay` stroke. Error: 2 px `danger` + message below. |
 | Chip | `paper-2` + `e1`; selected = `clay-soft` fill + `ink` label. |
 | Bottom sheet | `paper-2`, torn top edge, `e3`. |
-| Toast | `paper-3`, scallop left edge, `e3`. Error toast: `danger` icon + text. |
+| Toast | `paper-3`, scallop left edge, `e3`. Error toast: `danger` icon + text. Sits above the tab bar, and above the message box in a chat. |
 | Nav (mobile) | Paper tab strip on `paper-1`. Active tab rises one layer (`paper-2` + `e2`) with `clay` icon and label. |
 | Nav (desktop) | Sidebar on `paper-1`; active item = `paper-2` + `e2`. |
 | Skeleton | Bones in `paper-1` on `paper-2`. Slow tone pulse (no shimmer highlight). Same layout as the loaded view. |

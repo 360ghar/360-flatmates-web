@@ -173,6 +173,9 @@
   --public-header-h: 72px;
   --topbar-h: 64px;
   --bottom-nav-h: 80px;
+  /* Toasts sit above the tab bar, and above the message box while a chat is open. */
+  --chat-composer-h: 72px;
+  --toast-bottom: calc(var(--bottom-nav-h) + 12px + env(safe-area-inset-bottom));
   /* Paper grain: fractal noise at ~5 % alpha, painted behind content. */
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .14 0 0 0 0 .12 0 0 0 0 .1 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --torn-depth: 10px;
@@ -183,9 +186,18 @@
   --map-grid-bg-size: 180px 180px, auto;
 }
 
+:root:has([data-chat-composer]) {
+  --toast-bottom: calc(var(--bottom-nav-h) + var(--chat-composer-h) + 12px + env(safe-area-inset-bottom));
+}
+
 @media (min-width: 768px) {
   :root {
     --gutter: 24px;
+    --toast-bottom: 24px;
+  }
+  :root:has([data-chat-composer]) {
+    /* 32px: the page's own space below the chat. */
+    --toast-bottom: calc(32px + var(--chat-composer-h) + 12px);
   }
 }
 

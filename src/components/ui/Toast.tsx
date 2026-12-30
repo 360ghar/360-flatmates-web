@@ -53,15 +53,15 @@ export function Toast({ type = "info", title, description, onDismiss, className,
   );
 }
 
-/** Mount once. Bottom on phones sits above the tab bar. */
+/** Mount once. `--toast-bottom` (globals.css) clears the tab bar and the chat's message box. */
 export function Toaster() {
   return (
     <SonnerToaster
       position="bottom-right"
       gap={12}
       visibleToasts={3}
-      offset={24}
-      mobileOffset={{ bottom: "calc(var(--bottom-nav-h) + 12px + env(safe-area-inset-bottom))", left: "16px", right: "16px" }}
+      offset={{ bottom: "var(--toast-bottom)", right: "24px" }}
+      mobileOffset={{ bottom: "var(--toast-bottom)", left: "16px", right: "16px" }}
       toastOptions={{ unstyled: true }}
       containerAriaLabel="Notifications"
     />
