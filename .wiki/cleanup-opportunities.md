@@ -63,7 +63,7 @@ The codebase has actively pruned deprecated paths, which is healthy. Two removal
 
 A grep for `TODO`, `FIXME`, and `HACK` across `src/` returns **zero matches**, which is unusual for a 38,328-line codebase and either indicates unusual discipline or that follow-ups are tracked outside the code. The pragmatic reading for a single-contributor repo is the latter. There is no deferred-work backlog embedded in the source to pick up.
 
-Spot checks for obviously unused exports did not surface any clear candidates. The exported hooks and utilities that look niche (for example `useCountUp`, `useScrollProgress`) are consumed by landing and public surfaces, and removing them would require confirming the call graph first. The codebase appears lean: the cleanup value is in splitting the complexity hotspots above, not in deleting dead code.
+Spot checks for obviously unused exports did not surface any clear candidates. The exported hooks and utilities that look niche (for example `useCountUp`) are consumed by landing and public surfaces, and removing them would require confirming the call graph first. The codebase appears lean: the cleanup value is in splitting the complexity hotspots above, not in deleting dead code.
 
 ## Key source files
 
