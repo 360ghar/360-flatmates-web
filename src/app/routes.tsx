@@ -51,7 +51,7 @@ const adaptiveRoutes: RouteObject[] = [
   { path: "discover", ...h({ title: "Browse rooms", navTab: "/explore" }), lazy: () => import("@/features/listings/pages/DiscoverPage").then((m) => ({ Component: m.DiscoverPage })) },
   { path: "discover/:id", ...h({ title: "Listing", navTab: "/explore", back: "/discover" }), lazy: () => import("@/features/listings/pages/ListingDetailPage").then((m) => ({ Component: m.ListingDetailPage })) },
   { path: "search", ...h({ title: "Search", navTab: "/explore" }), lazy: () => import("@/features/listings/pages/SearchPage").then((m) => ({ Component: m.SearchPage })) },
-  { path: "search/semantic", ...h({ title: "Describe your home", navTab: "/explore", back: "/search" }), lazy: () => import("@/features/listings/pages/SemanticSearchPage").then((m) => ({ Component: m.SemanticSearchPage })) }
+  { path: "search/semantic", ...h({ title: "Describe your ideal home", navTab: "/explore", back: "/search" }), lazy: () => import("@/features/listings/pages/SemanticSearchPage").then((m) => ({ Component: m.SemanticSearchPage })) }
 ];
 
 const authRoutes: RouteObject[] = [

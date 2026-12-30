@@ -57,7 +57,7 @@ export function AppLayout() {
         sidebarWidth={sidebarWidth}
         onSidebarWidthChange={setSidebarWidth}
       >
-        <PageChromeContext.Provider value={{ back: handle.back, titleInTopBar: Boolean(handle.back), shell: true }}>
+        <PageChromeContext.Provider value={{ back: handle.back, topBarTitle: handle.back ? handle.title : undefined, shell: true }}>
           <PWAInstallBanner className="mx-auto mb-5 max-w-[var(--page-max)]" />
           <Outlet />
         </PageChromeContext.Provider>

@@ -51,7 +51,7 @@ export default function ListingDetailClient() {
   const [reportReason, setReportReason] = useState<ChatReportReason>("spam");
   const [reportNotes, setReportNotes] = useState("");
   // Inside the app shell the phone tab bar sits under the sticky contact bar.
-  const { shell: hasAppBottomNav, titleInTopBar } = useContext(PageChromeContext);
+  const { shell: hasAppBottomNav, topBarTitle } = useContext(PageChromeContext);
   const goBack = useBack(hasAppBottomNav ? "/explore" : "/discover");
 
   const ownerId = property?.owner_id;
@@ -180,7 +180,7 @@ export default function ListingDetailClient() {
         size="compact"
         onClick={goBack}
         leadingIcon={<ArrowLeft aria-hidden="true" className="h-4 w-4" />}
-        className={cn("-ml-4 mb-4", titleInTopBar && "max-md:hidden")}
+        className={cn("-ml-4 mb-4", topBarTitle && "max-md:hidden")}
       >
         Back
       </Button>

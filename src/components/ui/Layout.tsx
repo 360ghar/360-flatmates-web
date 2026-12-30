@@ -8,12 +8,13 @@ import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 
 /**
  * What the surrounding shell already shows for this page. The app shell sets
- * it from the route handle: on phones a secondary page's title and Back live
- * in the top bar, so the page header does not repeat them there.
+ * it from the route handle: on phones a secondary page's Back and route title
+ * live in the top bar, so the page header does not repeat them there.
  */
 export interface PageChrome {
   back?: string;
-  titleInTopBar?: boolean;
+  /** The route title the phone top bar shows beside Back; unset on tab pages. */
+  topBarTitle?: string;
   /** Inside the app shell, which already owns the gutters and page width. */
   shell?: boolean;
 }
@@ -71,14 +72,14 @@ export function PageHeader({ title, description, actions, media, back, className
           size="icon"
           variant="icon"
           onClick={goBack}
-          className={cn("-ml-2.5 mt-0.5", chrome.titleInTopBar && "max-md:hidden")}
+          className={cn("-ml-2.5 mt-0.5", chrome.topBarTitle && "max-md:hidden")}
         >
           <ArrowLeft aria-hidden="true" className="h-5 w-5" />
         </Button>
       ) : null}
       {media ? <div className="shrink-0">{media}</div> : null}
       <div className={cn("min-w-0 flex-1", media ? "basis-40 self-center" : "basis-64")}>
-        <h1 className={cn("text-h1 text-ink", chrome.titleInTopBar && "max-md:sr-only")}>{title}</h1>
+        <h1 className={cn("text-h1 text-ink", title === chrome.topBarTitle && "max-md:sr-only")}>{title}</h1>
         {description ? <p className="mt-2 max-w-[62ch] text-body-lg text-ink-2">{description}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}

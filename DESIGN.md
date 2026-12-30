@@ -218,8 +218,9 @@ at one stroke weight (1.75 px web) with no container tile behind them.
   profile), `default` 960 (lists, detail pages), `wide` 1200 (home, dashboards, grids). The shell
   owns the gutters (16 / 24 / 32).
 - `PageHeader` holds the one `h1`, an optional line of description, optional actions and an
-  optional picture (an avatar). Its title matches the route title. On phones a secondary page's
-  title and Back move to the top bar; the top-bar title is not a heading.
+  optional picture (an avatar). On phones a secondary page's route title and Back sit in the top
+  bar, which is not a heading. The `h1` hides there only when it says the same; a person's name or
+  a listing's title stays on the page.
 - Public pages open with `PageBand`: a `paper-1` band with a torn bottom edge, the `h1` held to two
   lines, one line of intro, and a small scene from 1024 px.
 - Focused tasks (post a listing, onboarding, role, location) use the focus layout: logo, Close, one
