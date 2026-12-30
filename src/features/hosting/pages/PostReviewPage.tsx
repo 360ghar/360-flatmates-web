@@ -1,5 +1,5 @@
 import { useLocation, useNavigate, useParams } from "react-router";
-import { PaperMiniScene } from "@/components/paper/PaperScene";
+import { PaperMiniScene } from "@/components/paper/PaperMiniScene";
 import { Button } from "@/components/ui/Button";
 import { StepProgress } from "@/components/ui/StepProgress";
 

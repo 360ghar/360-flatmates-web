@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { EmptyState, ErrorState } from "../StateViews";
 import { PaperScene } from "@/components/paper/PaperScene";
 
@@ -31,5 +31,21 @@ describe("paper state views", () => {
     expect(scene.querySelectorAll(".scene-day-only")).toHaveLength(2);
     // Content is never hidden behind an entrance animation.
     layers.forEach((layer) => expect((layer as SVGElement).style.opacity).not.toBe("0"));
+  });
+
+  // The scene is 200 px high in a window of 768 px.
+  it.each([
+    ["auto", 0, 0],
+    ["auto", -50, 0.25],
+    ["auto", -900, 1],
+    ["night", 768, 0],
+    ["night", 668, 0.5],
+    ["night", 100, 1]
+  ] as const)("PaperScene (%s) at %i px from the top is %f of its way", async (time, top, progress) => {
+    render(<PaperScene time={time} />);
+    const scene = screen.getByTestId("paper-scene");
+    scene.getBoundingClientRect = () => ({ top, height: 200 }) as DOMRect;
+    fireEvent.scroll(window);
+    await waitFor(() => expect(scene.style.getPropertyValue("--scene-progress")).toBe(String(progress)));
   });
 });

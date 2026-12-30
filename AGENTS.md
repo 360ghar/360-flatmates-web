@@ -64,7 +64,7 @@ npm run generate:static-html # Generate static HTML pages for crawlers (runs aft
 - **Class merging**: `cn()` is `clsx` + `tailwind-merge` with the custom type roles and radii registered (`component-utils.ts`). Add a new `text-*` role there too.
 - **Map tiles**: OpenStreetMap by default; set `VITE_MAP_TILE_URL` (and `VITE_MAP_TILE_ATTRIBUTION`) for production traffic.
 - **Scene art** is generated: `npm run generate:paper-art` (writes `src/components/paper/art.ts` AND the mobile repo's `paper_art.dart`). Never edit `art.ts` by hand.
-- **Motion**: content is visible by default — no entrance animation starts at opacity 0. `MotionConfig reducedMotion="user"` wraps the app.
+- **Motion**: content is visible by default — no entrance animation starts at opacity 0. Prefer CSS. Where framer-motion is needed (swipe deck, landing cards), use `m.*` inside `<MotionConfig reducedMotion="user">` and `<LazyMotion>` in that feature, never in the app root or a layout: only the pages that animate download it.
 - **Errors in UI**: show `userMessage(err)` from `src/lib/api/errors.ts` (or `mapSupabaseAuthError` for auth), never raw `err.message`.
 - **Components**: PascalCase files co-located with tests (`Button.tsx` + `Button.test.tsx` or `__tests__/Button.test.tsx`)
 - **Hooks**: camelCase prefixed with `use` (`useCompatibility.ts`)

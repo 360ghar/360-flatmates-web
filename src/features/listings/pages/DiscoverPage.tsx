@@ -14,7 +14,7 @@ import { uiStore } from "@/lib/stores/ui-store";
 import type { ListingCardData } from "@/features/listings/components/ListingCard";
 import { ListingGrid } from "@/features/listings/components/ListingGrid";
 import { LoadMoreRooms } from "@/features/listings/components/LoadMoreRooms";
-import { PaperMiniScene } from "@/components/paper/PaperScene";
+import { PaperMiniScene } from "@/components/paper/PaperMiniScene";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { SelectField, type SelectOption } from "@/components/ui/Input";

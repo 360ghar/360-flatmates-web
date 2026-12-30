@@ -23,7 +23,7 @@ There are no `overrides`: every version comes from a normal range and the lock f
 | **zod** | `^4.6.6` | Runtime validation for forms, the env layer (`src/lib/env.ts`), and API response shapes. |
 | **leaflet** | `^1.9.4` | The map engine behind the explore map view. |
 | **react-leaflet** | `^5.0.0` | React bindings for Leaflet (map container, markers, clusters). |
-| **framer-motion** | `^12.38.0` | Animation: swipe deck gestures, page transitions, segmented control spring, modal and drawer motion. Mocked in tests via `src/__mocks__/framer-motion.tsx`. |
+| **framer-motion** | `^12.38.0` | Animation: the swipe deck and its match overlay, and the example cards on the landing page. Only those pages download it. Mocked in tests via `src/__mocks__/framer-motion.tsx`. |
 | **react-helmet-async** | `^3.0.0` | Per-route `<title>`, meta, and OpenGraph tags for SEO. |
 | **lucide-react** | `^0.555.0` | The default icon set for UI (see DESIGN.md section 10). |
 

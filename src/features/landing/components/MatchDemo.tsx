@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
-import { animate, motion, useMotionValue, useTransform } from "framer-motion";
+import { LazyMotion, MotionConfig, animate, domAnimation, m, useMotionValue, useTransform } from "framer-motion";
 import { calculateCompatibility } from "@/lib/compatibility";
 import type { CompatibilityProfile } from "@/lib/compatibility";
 import type { Cleanliness, GuestsPolicy, SleepSchedule } from "@/lib/data";
@@ -63,7 +63,7 @@ function Score({ value }: { value: number }) {
     <div className="paper-grain relative grid size-[120px] place-items-center rounded-full bg-paper-3 shadow-md">
       <ProgressRing value={value} size="xl" showValue={false} label="Example compatibility score" className="absolute size-[96px]" />
       <span className="relative flex items-baseline text-ink" aria-hidden="true">
-        <motion.span className="text-h1 tabular-nums">{rounded}</motion.span>
+        <m.span className="text-h1 tabular-nums">{rounded}</m.span>
         <span className="ml-0.5 text-h3">%</span>
       </span>
     </div>
@@ -85,81 +85,85 @@ export function MatchDemo() {
   const answersKey = `${sleep}-${clean}-${guests}`;
 
   return (
-    <section aria-labelledby="match-heading" className="page-container grid gap-12 py-[72px] md:py-24 lg:grid-cols-12 lg:items-center lg:gap-10">
-      <div className="lg:col-span-5">
-        <h2 id="match-heading" className="text-display max-w-[14ch] text-ink">
-          How do you live?
-        </h2>
-        <p className="mt-4 max-w-[46ch] text-body-lg text-ink-2">
-          Answer three questions. The score comes from the same engine the app uses to rank people for you.
-        </p>
+    <LazyMotion features={domAnimation}>
+      <section aria-labelledby="match-heading" className="page-container grid gap-12 py-[72px] md:py-24 lg:grid-cols-12 lg:items-center lg:gap-10">
+        <div className="lg:col-span-5">
+          <h2 id="match-heading" className="text-display max-w-[14ch] text-ink">
+            How do you live?
+          </h2>
+          <p className="mt-4 max-w-[46ch] text-body-lg text-ink-2">
+            Answer three questions. The score comes from the same engine the app uses to rank people for you.
+          </p>
 
-        <div className="mt-8 flex flex-col gap-6">
-          <fieldset>
-            <legend className="mb-2.5 text-label-lg text-ink">When do you sleep?</legend>
-            <ChoiceChips label="When do you sleep?" options={SLEEP} value={sleep} onValueChange={setSleep} />
-          </fieldset>
-          <fieldset>
-            <legend className="mb-2.5 text-label-lg text-ink">How tidy is your space?</legend>
-            <ChoiceChips label="How tidy is your space?" options={CLEAN} value={clean} onValueChange={setClean} />
-          </fieldset>
-          <fieldset>
-            <legend className="mb-2.5 text-label-lg text-ink">How often do friends stay over?</legend>
-            <ChoiceChips label="How often do friends stay over?" options={GUESTS} value={guests} onValueChange={setGuests} />
-          </fieldset>
-        </div>
-
-        <Link to="/discover" className={cn(buttonClasses("primary"), "mt-10")}>
-          Start matching
-        </Link>
-      </div>
-
-      {/* Two profile sheets on the table, the score pinned across both. */}
-      <figure className="relative mx-auto w-full max-w-[560px] lg:col-span-7 lg:max-w-none lg:pl-8">
-        <figcaption className="sr-only">
-          Example: your answers compared with a flatmate in Koramangala. Score {score} percent.
-        </figcaption>
-        <div className="relative pb-6 pt-2 sm:pl-10">
-          <motion.div
-            key={`them-${answersKey}`}
-            initial={{ rotate: 2.6 }}
-            animate={{ rotate: 1.6 }}
-            transition={{ type: "spring", stiffness: 180, damping: 16 }}
-            className="paper-grain relative rounded-hand bg-surface p-6 pb-10 shadow-sm sm:ml-16 sm:p-7 sm:pb-16"
-          >
-            <p className="text-caption text-ink-3">Example flatmate</p>
-            <p className="mt-1 text-h2 text-ink">Koramangala, 27</p>
-            <p className="mt-1 text-body-md text-ink-2">Product designer, room from June</p>
-            <p className="mt-4 max-w-[36ch] text-body-md text-ink-2">{FLATMATE_TRAITS.join(", ")}.</p>
-          </motion.div>
-
-          <motion.div
-            key={`you-${answersKey}`}
-            initial={{ rotate: -2.4, y: 4 }}
-            animate={{ rotate: -1.4, y: 0 }}
-            transition={{ type: "spring", stiffness: 180, damping: 16 }}
-            className="paper-grain relative -mt-6 rounded-hand bg-paper-3 p-6 shadow-md sm:-mt-10 sm:mr-16 sm:p-7"
-          >
-            <p className="text-caption text-ink-3">You</p>
-            <ul className="mt-3 flex flex-col gap-3" aria-label="How your answers compare">
-              {rows.map((row) => {
-                const v = verdict(row.score);
-                return (
-                  <li key={row.name} className="flex items-center justify-between gap-4">
-                    <span className="text-body-md text-ink">{ROW_LABEL[row.name]}</span>
-                    <span className={cn("text-label-md", v.tone)}>{v.label}</span>
-                  </li>
-                );
-              })}
-            </ul>
-            <p className="mt-5 text-caption text-ink-3">Food, smoking, drinking and work count too. Here they already match.</p>
-          </motion.div>
-
-          <div className="absolute -top-4 right-2 sm:right-6 lg:-right-2">
-            <Score value={score} />
+          <div className="mt-8 flex flex-col gap-6">
+            <fieldset>
+              <legend className="mb-2.5 text-label-lg text-ink">When do you sleep?</legend>
+              <ChoiceChips label="When do you sleep?" options={SLEEP} value={sleep} onValueChange={setSleep} />
+            </fieldset>
+            <fieldset>
+              <legend className="mb-2.5 text-label-lg text-ink">How tidy is your space?</legend>
+              <ChoiceChips label="How tidy is your space?" options={CLEAN} value={clean} onValueChange={setClean} />
+            </fieldset>
+            <fieldset>
+              <legend className="mb-2.5 text-label-lg text-ink">How often do friends stay over?</legend>
+              <ChoiceChips label="How often do friends stay over?" options={GUESTS} value={guests} onValueChange={setGuests} />
+            </fieldset>
           </div>
+
+          <Link to="/discover" className={cn(buttonClasses("primary"), "mt-10")}>
+            Start matching
+          </Link>
         </div>
-      </figure>
-    </section>
+
+        {/* Two profile sheets on the table, the score pinned across both. */}
+        <figure className="relative mx-auto w-full max-w-[560px] lg:col-span-7 lg:max-w-none lg:pl-8">
+          <figcaption className="sr-only">
+            Example: your answers compared with a flatmate in Koramangala. Score {score} percent.
+          </figcaption>
+          <div className="relative pb-6 pt-2 sm:pl-10">
+            <MotionConfig reducedMotion="user">
+              <m.div
+                key={`them-${answersKey}`}
+                initial={{ rotate: 2.6 }}
+                animate={{ rotate: 1.6 }}
+                transition={{ type: "spring", stiffness: 180, damping: 16 }}
+                className="paper-grain relative rounded-hand bg-surface p-6 pb-10 shadow-sm sm:ml-16 sm:p-7 sm:pb-16"
+              >
+                <p className="text-caption text-ink-3">Example flatmate</p>
+                <p className="mt-1 text-h2 text-ink">Koramangala, 27</p>
+                <p className="mt-1 text-body-md text-ink-2">Product designer, room from June</p>
+                <p className="mt-4 max-w-[36ch] text-body-md text-ink-2">{FLATMATE_TRAITS.join(", ")}.</p>
+              </m.div>
+
+              <m.div
+                key={`you-${answersKey}`}
+                initial={{ rotate: -2.4, y: 4 }}
+                animate={{ rotate: -1.4, y: 0 }}
+                transition={{ type: "spring", stiffness: 180, damping: 16 }}
+                className="paper-grain relative -mt-6 rounded-hand bg-paper-3 p-6 shadow-md sm:-mt-10 sm:mr-16 sm:p-7"
+              >
+                <p className="text-caption text-ink-3">You</p>
+                <ul className="mt-3 flex flex-col gap-3" aria-label="How your answers compare">
+                  {rows.map((row) => {
+                    const v = verdict(row.score);
+                    return (
+                      <li key={row.name} className="flex items-center justify-between gap-4">
+                        <span className="text-body-md text-ink">{ROW_LABEL[row.name]}</span>
+                        <span className={cn("text-label-md", v.tone)}>{v.label}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <p className="mt-5 text-caption text-ink-3">Food, smoking, drinking and work count too. Here they already match.</p>
+              </m.div>
+            </MotionConfig>
+
+            <div className="absolute -top-4 right-2 sm:right-6 lg:-right-2">
+              <Score value={score} />
+            </div>
+          </div>
+        </figure>
+      </section>
+    </LazyMotion>
   );
 }

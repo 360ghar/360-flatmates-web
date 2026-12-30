@@ -15,7 +15,7 @@ import { type ListingCardData } from "./ListingCard";
 import { SearchResultsSkeleton } from "@/features/listings/components/SearchResultsSkeleton";
 import { PageBand, PageContainer } from "@/components/ui/Layout";
 import { InlineError } from "@/components/ui/StateViews";
-import { PaperMiniScene } from "@/components/paper/PaperScene";
+import { PaperMiniScene } from "@/components/paper/PaperMiniScene";
 
 export default function SemanticSearchClient() {
   // A saved search opens this page with its text and amenities in the URL.

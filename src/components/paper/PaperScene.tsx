@@ -1,29 +1,7 @@
-import { useId, useRef, type ReactNode } from "react";
-import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 import { cn } from "@/components/ui/component-utils";
+import { ArtPath, PaperShadowFilter } from "./PaperMiniScene";
 import { paperArt, type PaperArtName } from "./art";
-
-/** Shared drop shadow for one cut-paper layer: tight, down-right (DESIGN.md §4). */
-function PaperShadowFilter({ id }: { id: string }) {
-  return (
-    <filter id={id} x="-5%" y="-5%" width="110%" height="115%">
-      <feDropShadow dx="1" dy="2" stdDeviation="0.75" style={{ floodColor: "var(--scene-shadow)" }} />
-    </filter>
-  );
-}
-
-function ArtPath({ name, fill, filter, className }: { name: PaperArtName; fill: string; filter?: string; className?: string }) {
-  const shape = paperArt[name];
-  return (
-    <path
-      className={className}
-      d={shape.d}
-      fill={fill}
-      fillRule={shape.evenOdd ? "evenodd" : "nonzero"}
-      filter={filter ? `url(#${filter})` : undefined}
-    />
-  );
-}
 
 /* Back-to-front layers of the hero scene with their parallax travel (px) as
    the scene scrolls out. Far layers travel further, so they read as distant. */
@@ -65,8 +43,6 @@ function HeroLayer({
   travel,
   only,
   hidden,
-  progress,
-  still,
   direction
 }: {
   name: PaperArtName;
@@ -74,35 +50,34 @@ function HeroLayer({
   travel: number;
   only?: "day" | "night";
   hidden: boolean;
-  progress: MotionValue<number>;
-  still: boolean;
   direction: "exit" | "enter";
 }) {
   // "exit": layers drift apart as the scene scrolls away (hero).
   // "enter": they settle into place as the scene scrolls in (page end).
-  const y = useTransform(progress, [0, 1], still ? [0, 0] : direction === "exit" ? [0, travel] : [travel * 0.6, 0]);
+  const y =
+    direction === "exit" ? `calc(var(--scene-progress) * ${travel}px)` : `calc((1 - var(--scene-progress)) * ${travel * 0.6}px)`;
   const filterId = useId().replace(/:/g, "");
   const shape = paperArt[name];
   return (
-    <motion.svg
+    <svg
       aria-hidden="true"
       viewBox={`0 0 ${shape.w} ${shape.h}`}
       preserveAspectRatio="xMidYMax slice"
       // Bottom-anchored band at the art's own aspect (0.3) on wide screens;
       // never shorter than the container allows on phones, where it crops in.
       className={cn(
-        "absolute inset-x-0 bottom-0 h-[min(85%,max(30vw,300px))] w-full will-change-transform",
+        "absolute inset-x-0 bottom-0 h-[min(85%,max(30vw,300px))] w-full will-change-transform motion-reduce:!transform-none",
         only === "day" && "scene-day-only",
         only === "night" && "scene-night-only",
         hidden && "sm:!hidden"
       )}
-      style={{ y }}
+      style={{ transform: `translateY(${y})` }}
     >
       <defs>
         <PaperShadowFilter id={filterId} />
       </defs>
       <ArtPath name={name} fill={fill} filter={name === "townWindows" || name === "stars" ? undefined : filterId} />
-    </motion.svg>
+    </svg>
   );
 }
 
@@ -131,22 +106,43 @@ export function PaperScene({
   strip?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const reduceMotion = useReducedMotion() ?? false;
   const direction = time === "night" ? "enter" : "exit";
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: direction === "exit" ? ["start start", "end start"] : ["start end", "end end"]
-  });
+
+  // --scene-progress goes from 0 to 1 while the scene leaves through the top of
+  // the window (exit) or comes in from its bottom (enter).
+  useEffect(() => {
+    let frame = 0;
+    const measure = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const scene = ref.current;
+        if (!scene) return;
+        const { top, height } = scene.getBoundingClientRect();
+        const passed = direction === "exit" ? -top : window.innerHeight - top;
+        const progress = height > 0 ? Math.min(1, Math.max(0, passed / height)) : 0;
+        scene.style.setProperty("--scene-progress", String(progress));
+      });
+    };
+    window.addEventListener("scroll", measure, { passive: true });
+    window.addEventListener("resize", measure);
+    measure();
+    return () => {
+      window.removeEventListener("scroll", measure);
+      window.removeEventListener("resize", measure);
+      cancelAnimationFrame(frame);
+    };
+  }, [direction]);
+
   const layers = time === "night" ? NIGHT_LAYERS : time === "day" ? HERO_LAYERS : AUTO_LAYERS;
 
   return (
     <div
       ref={ref}
-      className={cn("relative isolate overflow-hidden bg-sky", className)}
+      className={cn("relative isolate overflow-hidden bg-sky [--scene-progress:0]", className)}
       data-testid="paper-scene"
     >
       {layers.map((layer) => (
-        <HeroLayer key={layer.name} {...layer} hidden={strip && SKY.has(layer.name)} progress={scrollYProgress} still={reduceMotion} direction={direction} />
+        <HeroLayer key={layer.name} {...layer} hidden={strip && SKY.has(layer.name)} direction={direction} />
       ))}
       {children ? <div className="relative z-10 h-full">{children}</div> : null}
       {torn ? <div
@@ -154,51 +150,5 @@ export function PaperScene({
         className={cn("paper-edge-torn-top paper-grain absolute inset-x-0 bottom-0 z-10 h-[calc(var(--torn-depth)+2px)]", edgeClassName)}
       /> : null}
     </div>
-  );
-}
-
-export type PaperProp = "house" | "chat" | "heart" | "magnifier" | "bell" | "rainCloud";
-
-const PROP_FILL: Record<PaperProp, string> = {
-  house: "var(--color-clay)",
-  chat: "var(--color-pine)",
-  heart: "var(--color-clay)",
-  magnifier: "var(--color-pine)",
-  bell: "var(--color-marigold)",
-  rainCloud: "var(--color-ink-3)"
-};
-
-/**
- * Compact scene for empty, error and offline states: small hills, the sun
- * and one prop standing on the near hill. Decorative (aria-hidden).
- */
-export function PaperMiniScene({ prop, className }: { prop: PaperProp; className?: string }) {
-  const filterId = useId().replace(/:/g, "");
-  const showSun = prop !== "rainCloud";
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 320 200"
-      className={cn("h-auto w-full max-w-[260px]", className)}
-      data-testid="paper-mini-scene"
-      data-prop={prop}
-    >
-      <defs>
-        <PaperShadowFilter id={filterId} />
-        <clipPath id={`${filterId}-clip`}>
-          <rect width="320" height="200" rx="18" />
-        </clipPath>
-      </defs>
-      <g clipPath={`url(#${filterId}-clip)`}>
-        <rect width="320" height="200" fill="var(--color-sky)" />
-        {showSun ? <ArtPath className="scene-day-only" name="miniSun" fill="var(--color-scene-sun)" filter={filterId} /> : null}
-        <ArtPath name="miniHillsFar" fill="var(--color-scene-hill-far)" filter={filterId} />
-        <ArtPath name="miniHillsNear" fill="var(--color-scene-hill-near)" filter={filterId} />
-      </g>
-      {/* The prop is 160 x 160; scaled to 96 and centred on the near hill. */}
-      <g transform="translate(112 58) scale(0.6)">
-        <ArtPath name={prop} fill={PROP_FILL[prop]} filter={filterId} />
-      </g>
-    </svg>
   );
 }

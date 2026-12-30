@@ -1,6 +1,6 @@
 import { CalendarCheck, MapPin } from "lucide-react";
 import { Stamp } from "@/components/paper/Stamp";
-import { PaperMiniScene } from "@/components/paper/PaperScene";
+import { PaperMiniScene } from "@/components/paper/PaperMiniScene";
 import { ChatMessageBubble, type ChatMessageData } from "@/features/chat/components/ChatMessageBubble";
 
 const MESSAGES: ChatMessageData[] = [

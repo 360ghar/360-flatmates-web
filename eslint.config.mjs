@@ -3,6 +3,12 @@ import reactHooks from "eslint-plugin-react-hooks";
 import react from "eslint-plugin-react";
 import jsxA11y from "eslint-plugin-jsx-a11y";
 
+const fullMotion = {
+  name: "framer-motion",
+  importNames: ["motion"],
+  message: 'It brings the whole library. Use m.* inside <MotionConfig reducedMotion="user"> and <LazyMotion>, or CSS.'
+};
+
 const eslintConfig = tseslint.config(
   ...tseslint.configs.recommended,
   { files: ["src/**/*.tsx"], ...jsxA11y.flatConfigs.recommended },
@@ -46,6 +52,7 @@ const eslintConfig = tseslint.config(
     ignores: ["**/__tests__/**", "**/*.test.*"],
     rules: {
       "no-restricted-imports": ["error", {
+        paths: [fullMotion],
         patterns: [{ group: ["@/features/**", "@/app/**"], message: "Shared code must not depend on a feature or the app layer." }]
       }]
     }
@@ -55,6 +62,7 @@ const eslintConfig = tseslint.config(
     ignores: ["**/__tests__/**", "**/*.test.*"],
     rules: {
       "no-restricted-imports": ["error", {
+        paths: [fullMotion],
         patterns: [
           { group: ["@/app/**"], message: "Features must not depend on the app layer." },
           { group: ["@/features/*/pages/**"], message: "Only the router imports pages; share a component instead." }

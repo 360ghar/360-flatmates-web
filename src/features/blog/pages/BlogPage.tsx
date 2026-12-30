@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { SeoHelmet, SITE_URL, buildCollectionPageSchema } from "@/lib/seo";
 import { useBlogCategories, useInfiniteBlogPosts } from "@/features/blog/hooks/useBlog";
 import { BlogPostCard } from "@/features/blog/components/BlogPostCard";
-import { PaperMiniScene } from "@/components/paper/PaperScene";
+import { PaperMiniScene } from "@/components/paper/PaperMiniScene";
 import { Button } from "@/components/ui/Button";
 import { ChoiceChips } from "@/components/ui/ChoiceChips";
 import { PageBand } from "@/components/ui/Layout";

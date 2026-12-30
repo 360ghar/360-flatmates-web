@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
-import { LazyMotion, domAnimation } from "framer-motion";
+import { LazyMotion, MotionConfig, domAnimation } from "framer-motion";
 import { useSwipeDeck, useSwipeAction } from "@/features/swipe/hooks/useSwipes";
 import { useBootstrap } from "@/hooks/queries/useBootstrap";
 import { uiStore } from "@/lib/stores/ui-store";
@@ -114,35 +114,37 @@ export function SwipePage() {
   }
 
   return (
-    <LazyMotion features={domAnimation}>
-      <div className="flex justify-center">
-        {swipeProfiles.length === 0 && (isFetching || swipeAction.isPending) ? (
-          <SwipeCardSkeleton />
-        ) : (
-          <SwipeDeck
-            profiles={swipeProfiles}
-            onPass={(profileId) => handleSwipeAction("pass", profileId)}
-            onLike={(profileId) => handleSwipeAction("like", profileId)}
-            onSuperLike={(profileId) => handleSwipeAction("super_like", profileId)}
-            onEmptyAction={() => navigate("/explore")}
-            isAnimating={animating}
+    <MotionConfig reducedMotion="user">
+      <LazyMotion features={domAnimation}>
+        <div className="flex justify-center">
+          {swipeProfiles.length === 0 && (isFetching || swipeAction.isPending) ? (
+            <SwipeCardSkeleton />
+          ) : (
+            <SwipeDeck
+              profiles={swipeProfiles}
+              onPass={(profileId) => handleSwipeAction("pass", profileId)}
+              onLike={(profileId) => handleSwipeAction("like", profileId)}
+              onSuperLike={(profileId) => handleSwipeAction("super_like", profileId)}
+              onEmptyAction={() => navigate("/explore")}
+              isAnimating={animating}
+            />
+          )}
+        </div>
+
+        {/* Match celebration overlay */}
+        {activeMatch && (
+          <MatchCelebration
+            key={activeMatch.profile.id}
+            profile={activeMatch.profile}
+            onDismiss={dismissMatch}
+            onChat={() => {
+              dismissMatch();
+              // Open the new match's conversation directly (W22).
+              navigate(activeMatch.conversationId ? `/chats/${activeMatch.conversationId}` : "/chats");
+            }}
           />
         )}
-      </div>
-
-      {/* Match celebration overlay */}
-      {activeMatch && (
-        <MatchCelebration
-          key={activeMatch.profile.id}
-          profile={activeMatch.profile}
-          onDismiss={dismissMatch}
-          onChat={() => {
-            dismissMatch();
-            // Open the new match's conversation directly (W22).
-            navigate(activeMatch.conversationId ? `/chats/${activeMatch.conversationId}` : "/chats");
-          }}
-        />
-      )}
-    </LazyMotion>
+      </LazyMotion>
+    </MotionConfig>
   );
 }

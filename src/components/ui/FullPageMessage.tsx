@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { PaperMiniScene, type PaperProp } from "@/components/paper/PaperScene";
+import { PaperMiniScene, type PaperProp } from "@/components/paper/PaperMiniScene";
 import { cn } from "./component-utils";
 
 export interface FullPageMessageProps {

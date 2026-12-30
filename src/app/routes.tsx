@@ -4,13 +4,16 @@ import { PageSpinner } from "@/components/ui/Spinner";
 import type { RouteHandle } from "@/hooks/useRouteHandle";
 import { BEST_PAGES } from "@/features/places/lib/best-pages";
 import { AdminGuard, AuthGuard, AuthRedirectGuard, GateGuard } from "./guards";
-import { AdaptiveLayout } from "./layouts/AdaptiveLayout";
-import { AdminLayout } from "./layouts/AdminLayout";
-import { AppLayout } from "./layouts/AppLayout";
-import { AuthLayout } from "./layouts/AuthLayout";
-import { FocusLayout } from "./layouts/FocusLayout";
-import { PublicLayout } from "./layouts/PublicLayout";
 import { RootLayout, RouteError } from "./RootLayout";
+
+/* Layouts load beside their page, so a visitor never downloads the app shell
+   (or its animations) and a signed-in user never downloads the public chrome. */
+const adaptiveLayout = () => import("./layouts/AdaptiveLayout").then((m) => ({ Component: m.AdaptiveLayout }));
+const adminLayout = () => import("./layouts/AdminLayout").then((m) => ({ Component: m.AdminLayout }));
+const appLayout = () => import("./layouts/AppLayout").then((m) => ({ Component: m.AppLayout }));
+const authLayout = () => import("./layouts/AuthLayout").then((m) => ({ Component: m.AuthLayout }));
+const focusLayout = () => import("./layouts/FocusLayout").then((m) => ({ Component: m.FocusLayout }));
+const publicLayout = () => import("./layouts/PublicLayout").then((m) => ({ Component: m.PublicLayout }));
 
 const h = (handle: RouteHandle) => ({ handle });
 
@@ -125,18 +128,18 @@ export const routes: RouteObject[] = [
     errorElement: <RouteError />,
     hydrateFallbackElement: <PageSpinner />,
     children: [
-      { element: <AdaptiveLayout />, children: [boundary(adaptiveRoutes)] },
-      { element: <AuthRedirectGuard />, children: [{ element: <AuthLayout />, children: [boundary(authRoutes)] }] },
+      { lazy: adaptiveLayout, children: [boundary(adaptiveRoutes)] },
+      { element: <AuthRedirectGuard />, children: [{ lazy: authLayout, children: [boundary(authRoutes)] }] },
       {
         element: <AuthGuard />,
         children: [
           // Post-Google add-phone step.
-          { element: <AuthLayout />, children: [boundary([{ path: "add-phone", lazy: () => import("@/features/auth/pages/AddPhonePage").then((m) => ({ Component: m.AddPhonePage })) }])] },
+          { lazy: authLayout, children: [boundary([{ path: "add-phone", lazy: () => import("@/features/auth/pages/AddPhonePage").then((m) => ({ Component: m.AddPhonePage })) }])] },
           {
             element: <GateGuard />,
             children: [
-              { element: <AppLayout />, children: [boundary(appRoutes)] },
-              { element: <FocusLayout />, children: [boundary(focusRoutes)] }
+              { lazy: appLayout, children: [boundary(appRoutes)] },
+              { lazy: focusLayout, children: [boundary(focusRoutes)] }
             ]
           }
         ]
@@ -144,11 +147,11 @@ export const routes: RouteObject[] = [
       {
         element: <AuthGuard />,
         children: [
-          { element: <AdminGuard />, children: [{ path: "admin", element: <AdminLayout />, children: [boundary(adminRoutes)] }] }
+          { element: <AdminGuard />, children: [{ path: "admin", lazy: adminLayout, children: [boundary(adminRoutes)] }] }
         ]
       },
       // Last, so its "*" catch-all only takes what no other branch matched.
-      { element: <PublicLayout />, children: [boundary(publicRoutes)] }
+      { lazy: publicLayout, children: [boundary(publicRoutes)] }
     ]
   }
 ];

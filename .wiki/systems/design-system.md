@@ -86,7 +86,7 @@ Theme is applied via `[data-theme="dark"]` on `<html>`, set before paint by an i
 
 ## Motion tokens and choreography
 
-Durations `fast` 120 ms, `base` 200 ms, `slow` 320 ms, `layer-stagger` 40 ms; curve `paper-out` ([DESIGN.md](../../DESIGN.md) section 7). Content is always visible: entrances only translate (never start at opacity 0). Buttons press down (`paper-press`), cards lift 1 px on hover (`paper-lift`), scene layers move with scroll (`PaperScene`). `<MotionConfig reducedMotion="user">` and a global `prefers-reduced-motion` block turn all of it off.
+Durations `fast` 120 ms, `base` 200 ms, `slow` 320 ms, `layer-stagger` 40 ms; curve `paper-out` ([DESIGN.md](../../DESIGN.md) section 7). Content is always visible: entrances only translate (never start at opacity 0). Buttons press down (`paper-press`), cards lift 1 px on hover (`paper-lift`), scene layers move with scroll (`PaperScene`). `<MotionConfig reducedMotion="user">` around each animated part and a global `prefers-reduced-motion` block turn all of it off.
 
 Shared helpers in `src/components/ui/component-utils.ts`:
 
@@ -111,7 +111,7 @@ Pages compose these instead of re-implementing chrome or state handling. All liv
 | `PhoneInput` | `src/components/ui/PhoneInput.tsx` | formatted phone field on shared field chrome |
 | `PasswordInput` | `src/components/ui/PasswordInput.tsx` | show and hide password with an accessible toggle |
 | `Toggle` | `src/components/ui/Toggle.tsx` | switch, `role="switch"`, `aria-checked`, 200ms knob slide |
-| `SegmentedControl` | `src/components/ui/SegmentedControl.tsx` | tabbed selector, roving arrow-key focus, sliding `layoutId` pill |
+| `SegmentedControl` | `src/components/ui/SegmentedControl.tsx` | tabbed selector, roving arrow-key focus, raised sheet that slides with a CSS transition |
 | `StepProgress` | `src/components/ui/StepProgress.tsx` | multi-step indicator, accent fills for completed steps |
 | `Modal`, `Drawer`, `BottomSheet` | `src/components/ui/Modal.tsx` | overlays at `--z-modal` on `surface-elevated`; focus trap with restore on close; Escape and overlay-click close |
 | `Toast`, `ToastViewport` | `src/components/ui/Toast.tsx` | transient notifications at `--z-toast`, `aria-live` polite or assertive by type |

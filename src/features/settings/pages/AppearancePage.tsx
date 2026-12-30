@@ -1,7 +1,7 @@
 import { useStore } from "zustand";
 import { Check } from "lucide-react";
 import { RadioGroup } from "radix-ui";
-import { PaperMiniScene } from "@/components/paper/PaperScene";
+import { PaperMiniScene } from "@/components/paper/PaperMiniScene";
 import { Page, PageHeader } from "@/components/ui/Layout";
 import { cn, focusRing } from "@/components/ui/component-utils";
 import { uiStore, type ThemePreference, THEME_OPTIONS } from "@/lib/stores/ui-store";

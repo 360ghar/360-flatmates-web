@@ -18,7 +18,7 @@ import { type ListingCardData } from "@/features/listings/components/ListingCard
 import { Button } from "@/components/ui/Button";
 import { PageBand, PageContainer } from "@/components/ui/Layout";
 import { useAuth } from "@/hooks/useAuth";
-import { PaperMiniScene } from "@/components/paper/PaperScene";
+import { PaperMiniScene } from "@/components/paper/PaperMiniScene";
 import { BottomSheet } from "@/components/ui/Modal";
 import { SearchQuickFilterBar } from "@/features/listings/components/SearchQuickFilterBar";
 import { RecentSearchesRow } from "@/features/listings/components/RecentSearchesRow";
