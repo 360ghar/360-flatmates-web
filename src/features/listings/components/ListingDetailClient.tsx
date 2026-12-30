@@ -311,12 +311,13 @@ export default function ListingDetailClient() {
             </div>
 
             {/* Phone contact bar: tucked under the torn edge of the tab bar in the app, at the bottom in public.
-                Sticky, so it ends with the listing and never covers the site footer. */}
+                Sticky, so it ends with the listing and never covers the site footer. In the app the negative margin
+                takes back the page's bottom padding (shell and page container), so the bar stays put at the end. */}
             <div
               className={cn(
                 "paper-grain sticky bleed-x z-[var(--z-sticky)] bg-paper-1 py-3 shadow-[0_-1px_0_var(--color-edge),0_-3px_6px_-4px_rgb(35_32_28/0.14)] lg:hidden",
                 hasAppBottomNav
-                  ? "bottom-[calc(var(--bottom-nav-h)-var(--torn-depth)+env(safe-area-inset-bottom))] max-md:pb-[calc(0.75rem+var(--torn-depth))] md:bottom-0"
+                  ? "bottom-[calc(var(--bottom-nav-h)-var(--torn-depth)+env(safe-area-inset-bottom))] -mb-[calc(3rem+var(--torn-depth))] max-md:pb-[calc(0.75rem+var(--torn-depth))] md:bottom-0 md:-mb-16"
                   : "bottom-0 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
               )}
             >

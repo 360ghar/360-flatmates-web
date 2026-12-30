@@ -57,3 +57,14 @@ for (const width of [320, 360, 375]) {
     }
   });
 }
+
+test("the contact bar stays tucked under the tab bar at the end of the listing", async ({ page }) => {
+  await page.goto("/listing/101");
+  const contact = page.getByRole("button", { name: "Contact owner" }).last();
+  await expect(contact).toBeInViewport({ ratio: 1 });
+  const top = (await contact.boundingBox())!.y;
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect.poll(() => page.evaluate(() => window.scrollY + window.innerHeight - document.documentElement.scrollHeight)).toBeGreaterThanOrEqual(-1);
+  // 2 px: the page may still be settling from its entrance when `top` is read.
+  expect(Math.abs((await contact.boundingBox())!.y - top)).toBeLessThan(2);
+});
