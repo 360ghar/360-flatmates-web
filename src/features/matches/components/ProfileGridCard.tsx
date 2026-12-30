@@ -65,7 +65,7 @@ export function ProfileGridCard({ profile, ctaLabel = "Match", onMatch, onOpen, 
           )}
         </h3>
         <p className="mt-0.5 flex min-w-0 items-center gap-1 text-caption text-ink-3">
-          {ageLabel ? <span className="tabular-nums">{ageLabel}</span> : null}
+          {ageLabel ? <span className="shrink-0 tabular-nums">{ageLabel}</span> : null}
           {ageLabel && profile.location ? <span aria-hidden="true">·</span> : null}
           {profile.location ? (
             <>
