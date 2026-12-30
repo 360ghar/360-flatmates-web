@@ -310,12 +310,12 @@ export default function ListingDetailClient() {
               />
             </div>
 
-            {/* Phone contact bar: above the tab bar in the app, at the bottom in public. */}
+            {/* Phone contact bar: tucked under the torn edge of the tab bar in the app, at the bottom in public. */}
             <div
               className={cn(
                 "paper-grain fixed inset-x-0 z-[var(--z-sticky)] bg-paper-1 px-[var(--gutter)] py-3 shadow-[0_-1px_0_var(--color-edge),0_-3px_6px_-4px_rgb(35_32_28/0.14)] lg:hidden",
                 hasAppBottomNav
-                  ? "bottom-[calc(var(--bottom-nav-h)+env(safe-area-inset-bottom))] md:bottom-0"
+                  ? "bottom-[calc(var(--bottom-nav-h)-var(--torn-depth)+env(safe-area-inset-bottom))] max-md:pb-[calc(0.75rem+var(--torn-depth))] md:bottom-0"
                   : "bottom-0 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
               )}
             >
