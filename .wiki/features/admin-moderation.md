@@ -77,14 +77,12 @@ The report status values, defined in `src/lib/data/domain.ts`:
 | Title and Price | Title, full location, rent via `PriceText`, deposit, sharing type badge |
 | Description | The full `description` text, whitespace preserved |
 | Property Details | Type, purpose, bedrooms, bathrooms, area, available-from date, gender preference |
-| Features | All `features` as neutral badges |
+| Features | All `features` as one line of text |
 | Owner | Avatar, full name, phone |
 | Moderation Status | Status badge (approved -> confirmed, rejected -> rejected, else pending) |
-| AI Flags | All `tags` as warning badges with a flag icon |
+| Tags | The owner's own `tags` as one line of text. They are not a check result |
 
 The page has a sticky bottom action bar with Reject and Approve buttons. Approve calls `useAdminModerate` with `{ action: "approve" }` and navigates back to the queue on success. Reject opens a modal requiring a reason, then calls `useAdminModerate` with `{ action: "reject", reason }`. Both toast the outcome and return to the queue.
-
-The AI Flags section surfaces the backend's pre-screen tags (from `property.tags`). These are the same flags referenced on the post-review screen the room poster sees after publishing (see [Listing management](listing-management.md)).
 
 ## Moderation state machine
 
