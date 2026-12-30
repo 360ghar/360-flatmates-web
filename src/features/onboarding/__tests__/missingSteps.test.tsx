@@ -60,4 +60,4 @@ it("names every missing step on the last one, and each name opens its step", () 
     expect(ONBOARDING_STEPS[onboardingStore.getState().currentStep]).toBe(missing[pick][1]);
     expect(links()).toEqual([]);
   }
-});
+}, 30_000); // 2 s alone, more than the default 5 s when the machine is busy
