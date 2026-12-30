@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { cn } from "@/components/ui/component-utils";
-import { paperArt, type PaperArtName } from "./art";
+import { paperArt, type PaperShape } from "./art";
 
 /** Shared drop shadow for one cut-paper layer: tight, down-right (DESIGN.md §4). */
 export function PaperShadowFilter({ id }: { id: string }) {
@@ -11,8 +11,7 @@ export function PaperShadowFilter({ id }: { id: string }) {
   );
 }
 
-export function ArtPath({ name, fill, filter, className }: { name: PaperArtName; fill: string; filter?: string; className?: string }) {
-  const shape = paperArt[name];
+export function ArtPath({ shape, fill, filter, className }: { shape: PaperShape; fill: string; filter?: string; className?: string }) {
   return (
     <path
       className={className}
@@ -58,13 +57,13 @@ export function PaperMiniScene({ prop, className }: { prop: PaperProp; className
       </defs>
       <g clipPath={`url(#${filterId}-clip)`}>
         <rect width="320" height="200" fill="var(--color-sky)" />
-        {showSun ? <ArtPath className="scene-day-only" name="miniSun" fill="var(--color-scene-sun)" filter={filterId} /> : null}
-        <ArtPath name="miniHillsFar" fill="var(--color-scene-hill-far)" filter={filterId} />
-        <ArtPath name="miniHillsNear" fill="var(--color-scene-hill-near)" filter={filterId} />
+        {showSun ? <ArtPath className="scene-day-only" shape={paperArt.miniSun} fill="var(--color-scene-sun)" filter={filterId} /> : null}
+        <ArtPath shape={paperArt.miniHillsFar} fill="var(--color-scene-hill-far)" filter={filterId} />
+        <ArtPath shape={paperArt.miniHillsNear} fill="var(--color-scene-hill-near)" filter={filterId} />
       </g>
       {/* The prop is 160 x 160; scaled to 96 and centred on the near hill. */}
       <g transform="translate(112 58) scale(0.6)">
-        <ArtPath name={prop} fill={PROP_FILL[prop]} filter={filterId} />
+        <ArtPath shape={paperArt[prop]} fill={PROP_FILL[prop]} filter={filterId} />
       </g>
     </svg>
   );

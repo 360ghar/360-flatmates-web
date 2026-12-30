@@ -1,10 +1,10 @@
 import { useId } from "react";
 import { cn } from "@/components/ui/component-utils";
-import { paperArt, type PaperArtName } from "./art";
+import { sceneArt, type SceneArtName } from "./scene-art";
 
 export type CityArtName = "bangalore" | "gurugram";
 
-const CITY_LAYERS: Record<CityArtName, ReadonlyArray<{ name: PaperArtName; fill: string; shadow?: boolean }>> = {
+const CITY_LAYERS: Record<CityArtName, ReadonlyArray<{ name: SceneArtName; fill: string; shadow?: boolean }>> = {
   gurugram: [
     { name: "cardSun", fill: "var(--color-scene-sun)", shadow: true },
     { name: "cardHillsFar", fill: "var(--color-scene-hill-far)", shadow: true },
@@ -36,7 +36,7 @@ export function CityArt({ city, className }: { city: CityArtName; className?: st
       </defs>
       <rect width="480" height="200" fill="var(--color-sky)" />
       {CITY_LAYERS[city].map(({ name, fill, shadow }) => {
-        const shape = paperArt[name];
+        const shape = sceneArt[name];
         return (
           <path
             key={name}

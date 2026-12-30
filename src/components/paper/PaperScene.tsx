@@ -1,11 +1,11 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { cn } from "@/components/ui/component-utils";
 import { ArtPath, PaperShadowFilter } from "./PaperMiniScene";
-import { paperArt, type PaperArtName } from "./art";
+import { sceneArt, type SceneArtName } from "./scene-art";
 
 /* Back-to-front layers of the hero scene with their parallax travel (px) as
    the scene scrolls out. Far layers travel further, so they read as distant. */
-type SceneLayer = { name: PaperArtName; fill: string; travel: number; only?: "day" | "night" };
+type SceneLayer = { name: SceneArtName; fill: string; travel: number; only?: "day" | "night" };
 
 const HERO_LAYERS: ReadonlyArray<SceneLayer> = [
   { name: "sun", fill: "var(--color-scene-sun)", travel: 70 },
@@ -19,7 +19,7 @@ const HERO_LAYERS: ReadonlyArray<SceneLayer> = [
   { name: "tree", fill: "var(--color-scene-tree)", travel: 4 }
 ];
 
-const SKY: ReadonlySet<PaperArtName> = new Set(["sun", "moon", "stars", "cloudA", "cloudB"]);
+const SKY: ReadonlySet<SceneArtName> = new Set(["sun", "moon", "stars", "cloudA", "cloudB"]);
 
 /* Night: the moon replaces the sun and stars come out. Colours come from the
    dark scene tokens, so a night scene sits inside a data-theme="dark" subtree. */
@@ -45,7 +45,7 @@ function HeroLayer({
   hidden,
   direction
 }: {
-  name: PaperArtName;
+  name: SceneArtName;
   fill: string;
   travel: number;
   only?: "day" | "night";
@@ -57,7 +57,7 @@ function HeroLayer({
   const y =
     direction === "exit" ? `calc(var(--scene-progress) * ${travel}px)` : `calc((1 - var(--scene-progress)) * ${travel * 0.6}px)`;
   const filterId = useId().replace(/:/g, "");
-  const shape = paperArt[name];
+  const shape = sceneArt[name];
   return (
     <svg
       aria-hidden="true"
@@ -76,7 +76,7 @@ function HeroLayer({
       <defs>
         <PaperShadowFilter id={filterId} />
       </defs>
-      <ArtPath name={name} fill={fill} filter={name === "townWindows" || name === "stars" ? undefined : filterId} />
+      <ArtPath shape={shape} fill={fill} filter={name === "townWindows" || name === "stars" ? undefined : filterId} />
     </svg>
   );
 }

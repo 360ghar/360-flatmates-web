@@ -14,7 +14,7 @@ src/
   components/
     ui/         # Design-system primitives (Button, Card, Page/PageHeader, Modal, ChoiceChips, ChoiceCards,
                 # SegmentedControl, FactList, StateViews, Skeleton, Toast, ...)
-    paper/      # Scene art: PaperScene, PaperMiniScene, CityArt, Stamp, NavIcons, generated art.ts
+    paper/      # Scene art: PaperScene, PaperMiniScene, CityArt, Stamp, NavIcons, generated art.ts and scene-art.ts
   hooks/        # Shared hooks (useAuth, useRouteHandle, useDirtyFormGuard, ...) + shared queries/
   lib/          # API client and types, Supabase, SEO, stores (ui, search), schemas, compatibility engine, utils
 openapi/         # Backend OpenAPI snapshot (openapi.json)
@@ -63,8 +63,8 @@ npm run generate:static-html # Generate static HTML pages for crawlers (runs aft
 - **Page frame**: every app page is `<Page width="narrow|default|wide">` + `<PageHeader>` (`src/components/ui/Layout.tsx`); the title and Back come from the route `handle` (`useRouteHandle`). Public pages open with `<PageBand>`. Pick-one controls are radio groups: `ChoiceChips`/`ChoiceField`, `ChoiceCards`, `SegmentedControl`. Status is tonal text (`Badge`), facts are a `FactList`; no pill chips for metadata.
 - **Class merging**: `cn()` is `clsx` + `tailwind-merge` with the custom type roles and radii registered (`component-utils.ts`). Add a new `text-*` role there too.
 - **Map tiles**: OpenStreetMap by default; set `VITE_MAP_TILE_URL` (and `VITE_MAP_TILE_ATTRIBUTION`) for production traffic.
-- **Scene art** is generated: `npm run generate:paper-art` (writes `src/components/paper/art.ts` AND the mobile repo's `paper_art.dart`). Never edit `art.ts` by hand.
-- **Motion**: content is visible by default — no entrance animation starts at opacity 0. Prefer CSS. Where framer-motion is needed (swipe deck, landing cards), use `m.*` inside `<MotionConfig reducedMotion="user">` and `<LazyMotion>` in that feature, never in the app root or a layout: only the pages that animate download it.
+- **Scene art** is generated: `npm run generate:paper-art` (writes `src/components/paper/art.ts` and `scene-art.ts` AND the mobile repo's `paper_art.dart`). Never edit them by hand.
+- **Motion**: content is visible by default — no entrance animation starts at opacity 0. Prefer CSS. Where framer-motion is needed (swipe deck, landing cards), use `m.*` inside `<MotionConfig reducedMotion="user">` and `<LazyMotion>` in that feature, never in the app root or a layout: only the pages that animate download it. `scripts/check-bundle.mjs` (part of `npm run build`) limits the JavaScript every page downloads.
 - **Errors in UI**: show `userMessage(err)` from `src/lib/api/errors.ts` (or `mapSupabaseAuthError` for auth), never raw `err.message`.
 - **Components**: PascalCase files co-located with tests (`Button.tsx` + `Button.test.tsx` or `__tests__/Button.test.tsx`)
 - **Hooks**: camelCase prefixed with `use` (`useCompatibility.ts`)

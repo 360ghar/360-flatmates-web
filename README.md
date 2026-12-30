@@ -45,7 +45,7 @@ npm run dev             # http://localhost:5173
 src/
   app/          data router, layouts, providers, guards, prefetch
   features/     one folder per domain: pages/, components/, hooks/, lib/, store.ts
-  components/   ui/ (primitives), paper/ (scene art, generated art.ts)
+  components/   ui/ (primitives), paper/ (scene art, generated art.ts and scene-art.ts)
   hooks/        shared hooks; queries/ holds the shared TanStack Query hooks
   lib/          API client, auth, stores (zustand), schemas, SEO, compatibility engine
   styles/       globals.css (Tailwind v4 @theme tokens, dark mode, paper utilities)

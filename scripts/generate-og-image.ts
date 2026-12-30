@@ -2,7 +2,7 @@
  * Generate the 1200x630 social preview (og-image.webp) and the 512 logo
  * (logo.webp) for 360 Flatmates, in the Paper Diorama style (DESIGN.md).
  *
- * The scene is drawn from the generated cut-paper art (src/components/paper/art.ts).
+ * The scene is drawn from the generated cut-paper art (src/components/paper/scene-art.ts).
  * Chrome (Playwright) renders the page so Gambarino matches the live site;
  * librsvg and Pango ignore embedded or file fonts on some platforms.
  *
@@ -13,7 +13,7 @@ import { resolve } from "path";
 import { readFileSync } from "fs";
 import { chromium } from "@playwright/test";
 import sharp from "sharp";
-import { paperArt, type PaperArtName } from "../src/components/paper/art";
+import { sceneArt, type SceneArtName } from "../src/components/paper/scene-art";
 
 // Light-theme tokens (DESIGN.md §1, §6).
 const C = {
@@ -37,8 +37,8 @@ const shadow = `<filter id="paper" x="-5%" y="-5%" width="110%" height="115%">
   <feDropShadow dx="1" dy="2" stdDeviation="0.75" flood-color="${C.ink}" flood-opacity="0.22"/>
 </filter>`;
 
-function layer(name: PaperArtName, fill: string, withShadow = true): string {
-  const shape = paperArt[name];
+function layer(name: SceneArtName, fill: string, withShadow = true): string {
+  const shape = sceneArt[name];
   return `<path d="${shape.d}" fill="${fill}" fill-rule="${shape.evenOdd ? "evenodd" : "nonzero"}"${withShadow ? ' filter="url(#paper)"' : ""}/>`;
 }
 
