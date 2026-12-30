@@ -39,6 +39,8 @@ export function mapSupabaseAuthError(
         ? 'Invalid code. Check and try again.'
         : 'Invalid email/phone or password.';
     case 'user_not_found':
+    // "Signups not allowed for otp": a code was asked for an account that does not exist.
+    case 'otp_disabled':
       return 'No account found for this email/phone.';
     case 'email_exists':
     case 'user_already_exists':
@@ -57,8 +59,6 @@ export function mapSupabaseAuthError(
       return "We couldn't send an SMS. Please try again or use email.";
     case 'otp_expired':
       return 'The verification code has expired. Request a new one.';
-    case 'otp_disabled':
-      return 'The verification code is invalid. Check and try again.';
     case 'weak_password':
       return 'Password is too weak. Try a longer password.';
     case 'same_password':

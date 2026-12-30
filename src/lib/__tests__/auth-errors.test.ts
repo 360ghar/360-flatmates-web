@@ -26,6 +26,12 @@ it("says that a new password must differ from the current one", () => {
   for (const context of contexts) expect(mapSupabaseAuthError(error, context)).toMatch(/different from your current/);
 });
 
+// Supabase sends otp_disabled when a code is asked for an account that does not exist.
+it("does not call a code wrong when no code was sent", () => {
+  const error = { code: "otp_disabled", status: 422, message: "Signups not allowed for otp" };
+  for (const context of contexts) expect(mapSupabaseAuthError(error, context)).toMatch(/^No account found/);
+});
+
 it("never shows the text of the server or the browser", async () => {
   await fc.assert(
     fc.property(
