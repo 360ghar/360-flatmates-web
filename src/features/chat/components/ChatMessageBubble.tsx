@@ -1,4 +1,4 @@
-import type { HTMLAttributes } from "react";
+import { memo, type HTMLAttributes } from "react";
 import { AlertCircle, Check, CheckCheck } from "lucide-react";
 import { Avatar } from "@/components/ui/Avatar";
 import { cn, focusRing } from "@/components/ui/component-utils";
@@ -22,7 +22,8 @@ export interface ChatMessageBubbleProps extends HTMLAttributes<HTMLDivElement> {
   onRetry?: (messageId: string) => void;
 }
 
-export function ChatMessageBubble({
+/** memo: typing re-renders the thread on every key, and a thread can hold hundreds of bubbles. */
+export const ChatMessageBubble = memo(function ChatMessageBubble({
   message,
   showAvatar = true,
   onRetry,
@@ -77,5 +78,5 @@ export function ChatMessageBubble({
       </div>
     </div>
   );
-}
+});
 
