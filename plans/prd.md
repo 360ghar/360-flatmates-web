@@ -222,7 +222,7 @@ Draft persisted to localStorage (survives tab close). Key: `360-flatmates-onboar
 1. `/admin/moderation/listings`: Pending listing queue, auto-pauses expired listings
 2. `/admin/moderation/reports`: Open reports queue
 3. Actions: Approve/Reject/Request Edit for listings; Dismiss/Warn/Suspend/Escalate for reports
-4. AI pre-screen: `POST /flatmates/moderation/prescreen/{id}` checks photos, required fields, pricing anomalies, spam
+4. AI pre-screen: the server checks photos, required fields, pricing anomalies and spam when a listing is saved
 5. First approval auto-applies 24hr launch boost
 
 ---
@@ -728,12 +728,12 @@ Client-side handling: TanStack Query retry with exponential backoff on 429. UI s
 | Matches | `GET /flatmates/matches`, `PUT /flatmates/matches/{id}/unmatch` | Required |
 | Conversations | `GET /flatmates/conversations`, `GET /flatmates/conversations/{id}`, `GET/POST /flatmates/conversations/{id}/messages`, `POST /flatmates/conversations/{id}/mark-read`, `POST /flatmates/conversations/{id}/qna` | Required |
 | Visits | `POST /visits`, `GET /visits`, `GET /visits/upcoming`, `GET /visits/past`, `GET/PUT /visits/{id}`, `POST /visits/{id}/reschedule`, `POST /visits/{id}/cancel`, `POST /visits/{id}/complete` | Required |
-| Listings | `POST /properties`, `GET /properties`, `GET /properties/semantic-search`, `GET /properties/recommendations`, `GET /properties/me`, `GET/PUT/DELETE /properties/{id}` | Mixed |
+| Listings | `POST /properties`, `GET /properties`, `GET /properties/recommendations`, `GET /properties/me`, `GET/PUT/DELETE /properties/{id}` | Mixed |
 | Notifications | `GET/PUT /flatmates/notifications`, `PUT /flatmates/notifications/{id}`, `POST /notifications/devices/register`, `POST /notifications/devices/unregister` | Required |
 | Blocks & Reports | `GET/POST /flatmates/blocks`, `DELETE /flatmates/blocks/{id}`, `POST /flatmates/reports` | Required |
 | Interactions | `POST /flatmates/profile-views`, `POST /flatmates/listings/{id}/society-tags/votes` | Required |
 | Realtime config | `/flatmates/bootstrap` payload `realtime` | Required |
-| Admin Moderation | `GET /flatmates/moderation/listings`, `PUT /flatmates/moderation/listings/{id}`, `GET /flatmates/moderation/reports`, `PUT /flatmates/moderation/reports/{id}`, `POST /flatmates/moderation/prescreen/{id}` | Required + Admin |
+| Admin Moderation | `GET /flatmates/moderation/listings`, `PUT /flatmates/moderation/listings/{id}`, `GET /flatmates/moderation/reports`, `PUT /flatmates/moderation/reports/{id}` | Required + Admin |
 | Web Discovery | `GET /flatmates/web/search`, `GET/POST /flatmates/web/saved-searches`, `GET/PUT/DELETE /flatmates/web/saved-searches/{id}`, `POST /flatmates/web/saved-searches/{id}/run`, `GET/POST /flatmates/web/alerts`, `PUT/DELETE /flatmates/web/alerts/{id}`, `GET /flatmates/web/map`, `GET /flatmates/web/stats`, `GET /flatmates/web/listings/{id}/share-card`, `GET /flatmates/web/listings/{id}/analytics`, `GET /flatmates/web/dashboard`, `GET /flatmates/web/compatibility/{user_id}` | Mixed |
 
 ### 13.6 Public Endpoints (No Auth Required)
@@ -741,7 +741,6 @@ Client-side handling: TanStack Query retry with exponential backoff on 429. UI s
 These are critical for SEO and the public discovery surface:
 
 - `GET /properties` -- Browse listings (with `property_type=flatmate`)
-- `GET /properties/semantic-search` -- Semantic vector search
 - `GET /properties/{id}` -- Listing detail (non-live listings visible to owner/admin only)
 - `GET /flatmates/web/search` -- Web-optimized search with 25+ filters
 - `GET /flatmates/web/map` -- Server-clustered map data

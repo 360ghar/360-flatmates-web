@@ -8,7 +8,6 @@ export type AdminListingCursorPage = Schemas["CursorPage_FlatmateListingAdmin_"]
 /** Body of `PUT /flatmates/moderation/listings/{id}`. */
 export type ListingModerationPayload = WriteBody<Schemas["ListingModerationAction"], "reason">;
 export type ListingModerationResult = Schemas["ListingModerationResult"];
-export type ListingPrescreenResult = Schemas["ListingPrescreenResult"];
 
 /** One row of the report queue (`GET /flatmates/moderation/reports`). */
 export type ReportAdmin = Schemas["FlatmateReportAdmin"];
