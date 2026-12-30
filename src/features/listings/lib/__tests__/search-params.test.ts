@@ -3,7 +3,7 @@ import { createLoader } from "nuqs/server";
 import { expect, it } from "vitest";
 import { MONEY_MAX } from "@/lib/api/property-fields";
 import { FURNISHING_LEVEL_VALUES, KITCHEN_TYPE_VALUES } from "@/lib/data";
-import { filtersFromSearchParams, savedSearchName, savedSearchPath, searchPageParams } from "../search-params";
+import { filtersFromSearchParams, filtersSummary, savedSearchName, savedSearchPath, searchPageParams } from "../search-params";
 
 const cities = [
   { id: 1, name: "Gurugram", is_active: true },
@@ -80,4 +80,20 @@ it("names a saved search after its main filters", () => {
   );
   expect(savedSearchName({ bedrooms_min: 4 })).toBe("4+ BHK");
   expect(savedSearchName({ q: "balcony" })).toBe("Rooms, balcony");
+});
+
+it("sums up a saved search with what sets it apart first", () => {
+  expect(
+    filtersSummary({
+      property_type: ["flatmate"],
+      purpose: "rent",
+      amenities: ["wifi"],
+      gender_preference: "female",
+      sharing_type: "private_room",
+      price_max: 25000,
+      locality: "Koramangala",
+      city: "Bangalore"
+    })
+  ).toBe("Koramangala, Bangalore · Up to ₹25,000 · Private room · Female only · Wifi");
+  expect(filtersSummary({ property_type: ["flatmate"], purpose: "rent" })).toBe("");
 });

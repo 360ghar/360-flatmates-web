@@ -12,18 +12,15 @@ export function AlertCardSkeleton({ count = 1, className }: { count?: number; cl
   );
 }
 
-/** Alert list card (name, meta lines, actions — no filter chips) */
+/** Alert list card (name, filter line, status, actions) */
 function AlertCardBones() {
   return (
     <div className="rounded-hand bg-surface p-4 shadow-sm">
       <div className="flex items-center justify-between gap-4">
         <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <div className="flex items-center gap-2">
-            <div className={cn("h-4 w-28 rounded-sm", shimmer)} />
-            <div className={cn("h-5 w-14 rounded-full", shimmer)} />
-          </div>
-          <div className={cn("h-3 w-24 rounded-sm", shimmer)} />
-          <div className={cn("h-3 w-20 rounded-sm", shimmer)} />
+          <div className={cn("h-5 w-28 rounded-sm", shimmer)} />
+          <div className={cn("h-4 w-40 max-w-full rounded-sm", shimmer)} />
+          <div className={cn("h-3 w-14 rounded-sm", shimmer)} />
         </div>
         <div className="flex shrink-0 gap-2">
           <div className={cn("h-9 w-9 rounded-cut-md", shimmer)} />
@@ -33,5 +30,3 @@ function AlertCardBones() {
     </div>
   );
 }
-
-/** Alert row */

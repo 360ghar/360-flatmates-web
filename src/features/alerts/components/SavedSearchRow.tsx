@@ -1,29 +1,10 @@
 import { Trash2, Search, Pencil, Copy, Bell, Check, X } from "lucide-react";
+import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
-import { Chip } from "@/components/ui/Chip";
 import { Input } from "@/components/ui/Input";
-import { humanizeSnakeCase, toTitleCase } from "@/lib/utils/format";
+import { filtersSummary } from "@/features/listings/lib/search-params";
 import type { SearchFilters, SavedSearch } from "@/lib/api/types";
-
-/** Render a single filter value as a human-readable chip. */
-function formatFilterValue(key: string, value: unknown): string {
-  const humanKey = toTitleCase(humanizeSnakeCase(key));
-  if (Array.isArray(value)) {
-    if (value.length === 0) return humanKey;
-    const items = value.map((v) => toTitleCase(humanizeSnakeCase(String(v)))).join(", ");
-    return `${humanKey}: ${items}`;
-  }
-  if (typeof value === "number") {
-    return `${humanKey}: ${value}`;
-  }
-  if (typeof value === "boolean") {
-    return `${humanKey}: ${value ? "yes" : "no"}`;
-  }
-  const str = String(value ?? "").trim();
-  if (!str) return humanKey;
-  return `${humanKey}: ${str}`;
-}
 
 export function SavedSearchRow({
   search,
@@ -62,15 +43,7 @@ export function SavedSearchRow({
   deletePending: boolean;
   deleteIsThisRow: boolean;
 }) {
-  const activeFilters = Object.entries(search.filters).reduce<string[]>(
-    (acc, [key, value]) => {
-      if (value === undefined || value === null || value === "") return acc;
-      if (Array.isArray(value) && value.length === 0) return acc;
-      acc.push(formatFilterValue(key, value));
-      return acc;
-    },
-    []
-  );
+  const summary = filtersSummary(search.filters);
 
   return (
     <Card
@@ -78,43 +51,28 @@ export function SavedSearchRow({
       className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between"
     >
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2">
-          {isRenaming ? (
-            <Input
-              aria-label={`Rename saved search ${search.name}`}
-              value={renameValue}
-              autoFocus
-              onChange={(e) => onRenameValueChange(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  onCommitRename();
-                } else if (e.key === "Escape") {
-                  e.preventDefault();
-                  onCancelRename();
-                }
-              }}
-              className="max-w-xs"
-            />
-          ) : (
-            <>
-              <h2 className="text-body-md font-semibold text-ink truncate">{search.name}</h2>
-              {search.alert_enabled && (
-                <Chip variant="info" selected>Alert On</Chip>
-              )}
-            </>
-          )}
-        </div>
-        {activeFilters.length > 0 && (
-          <div className="mt-1 flex flex-wrap gap-1">
-            {activeFilters.slice(0, 3).map((filter) => (
-              <Chip key={filter} variant="info">{filter}</Chip>
-            ))}
-            {activeFilters.length > 3 && (
-              <Chip variant="info">+{activeFilters.length - 3}</Chip>
-            )}
-          </div>
+        {isRenaming ? (
+          <Input
+            aria-label={`Rename saved search ${search.name}`}
+            value={renameValue}
+            autoFocus
+            onChange={(e) => onRenameValueChange(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                onCommitRename();
+              } else if (e.key === "Escape") {
+                e.preventDefault();
+                onCancelRename();
+              }
+            }}
+            className="max-w-xs"
+          />
+        ) : (
+          <h2 className="text-body-lg font-semibold text-ink">{search.name}</h2>
         )}
+        {summary ? <p className="mt-1 text-body-md text-ink-2">{summary}</p> : null}
+        {search.alert_enabled ? <Badge tone="success" className="mt-1">Alert on</Badge> : null}
         {search.new_results_count !== undefined && search.new_results_count > 0 && (
           <p className="text-caption text-accent mt-1">
             {search.new_results_count} new results
@@ -122,7 +80,7 @@ export function SavedSearchRow({
         )}
       </div>
       <div
-        className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto"
+        className="flex w-full shrink-0 items-center justify-end gap-1 sm:w-auto"
         role="group"
         aria-label={`Actions for ${search.name}`}
       >
@@ -151,13 +109,14 @@ export function SavedSearchRow({
         ) : (
           <>
             <Button
-              variant="icon"
-              size="icon"
+              size="compact"
+              className="max-sm:mr-auto"
+              leadingIcon={<Search aria-hidden="true" className="h-4 w-4" />}
               aria-label={`Run search: ${search.name}`}
               disabled={rerunDisabled}
               onClick={() => onRerun(search.filters)}
             >
-              <Search aria-hidden="true" className="h-4 w-4" />
+              Run search
             </Button>
             <Button
               variant="icon"

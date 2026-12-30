@@ -35,7 +35,7 @@ export function ChoiceChips<T extends string>({ options, value, onValueChange, l
           key={option.value}
           value={option.value}
           disabled={option.disabled}
-          className={chipClasses(option.value === value, "choice")}
+          className={chipClasses(option.value === value)}
         >
           {option.icon ? <span className="flex h-4 w-4 items-center justify-center">{option.icon}</span> : null}
           <span className="truncate">{option.label}</span>

@@ -21,7 +21,7 @@ import type { CatalogCity, SearchFilters } from "@/lib/api/types";
 import { MONEY_MAX } from "@/lib/api/property-fields";
 import { readEnumList } from "@/lib/api/schema";
 import { FURNISHING_LEVEL_VALUES, KITCHEN_TYPE_VALUES } from "@/lib/data";
-import { formatCurrencyINR } from "@/lib/utils/format";
+import { formatBudgetRange, formatCurrencyINR, formatLocation, formatSharingType, humanizeSnakeCase } from "@/lib/utils/format";
 
 // ── Search page params ─────────────────────────────────────────
 // URL: /search?q=Delhi&city=1&bedrooms=2&amenities=WiFi,Parking&priceMin=3000&priceMax=15000
@@ -131,10 +131,29 @@ export function savedSearchPath(filters: SearchFilters, cities: CatalogCity[]): 
   });
 }
 
+function roomsLabel({ bedrooms_min: min, bedrooms_max: max }: SearchFilters): string {
+  return min === undefined ? "" : `${min}${max === undefined ? "+" : ""} BHK`;
+}
+
+/** A saved search in one line, what sets it apart first. Leaves out what every search here shares, such as the rent purpose. */
+export function filtersSummary(filters: SearchFilters): string {
+  const { price_min: priceMin, price_max: priceMax, gender_preference: gender } = filters;
+  const words = [...(filters.furnishing ?? []), ...(filters.kitchen_type ?? []), ...(filters.amenities ?? [])];
+  return [
+    filters.q,
+    formatLocation(filters.locality, filters.city),
+    (priceMin !== undefined || priceMax !== undefined) && formatBudgetRange(priceMin, priceMax),
+    roomsLabel(filters),
+    formatSharingType(filters.sharing_type),
+    gender && gender !== "any" && `${gender} only`,
+    ...words.map(humanizeSnakeCase)
+  ].filter(Boolean).map((part) => String(part).replace(/^./, (c) => c.toUpperCase())).join(" · ");
+}
+
 /** A first name for a saved search. The user can rename it. */
 export function savedSearchName(filters: SearchFilters): string {
-  const { q, city, bedrooms_min: min, bedrooms_max: max, price_max: priceMax } = filters;
-  const rooms = min === undefined ? "Rooms" : `${min}${max === undefined ? "+" : ""} BHK`;
+  const { q, city, price_max: priceMax } = filters;
+  const rooms = roomsLabel(filters) || "Rooms";
   return [
     city ? `${rooms} in ${city}` : rooms,
     q,

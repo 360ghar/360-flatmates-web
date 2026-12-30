@@ -1,7 +1,8 @@
 import { Bell, BellOff, Pencil, Trash2 } from "lucide-react";
+import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
-import { Chip } from "@/components/ui/Chip";
+import { filtersSummary } from "@/features/listings/lib/search-params";
 import type { SearchAlert } from "@/lib/api/types";
 
 export function AlertRow({
@@ -21,19 +22,16 @@ export function AlertRow({
   deletePending: boolean;
   deleteIsThisRow: boolean;
 }) {
+  const summary = filtersSummary(alert.filters);
+
   return (
     <Card as="li" className="flex items-center justify-between gap-4 p-4">
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2">
-          <h2 className="text-body-md font-semibold text-ink truncate">{alert.name}</h2>
-          {alert.enabled ? (
-            <Chip variant="info" selected>Active</Chip>
-          ) : (
-            <Chip variant="info">Paused</Chip>
-          )}
-        </div>
+        <h2 className="text-body-lg font-semibold text-ink">{alert.name}</h2>
+        {summary ? <p className="mt-1 text-body-md text-ink-2">{summary}</p> : null}
+        <Badge tone={alert.enabled ? "success" : "neutral"} className="mt-1">{alert.enabled ? "Active" : "Paused"}</Badge>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1">
         <Button
           variant="icon"
           size="icon"
