@@ -82,7 +82,7 @@ Each dimension's allowed values and labels are listed in `LIFESTYLE_DIMENSIONS` 
 
 ## Scoring approach
 
-Each dimension has a dedicated scorer of type `DimensionScorer<TValue>`, a function `(userValue, peerValue) => number` returning 0 to 100. All scorers return `0` if either value is missing (so an incomplete profile never scores artificially high). The scorers fall into two families.
+Each dimension has a dedicated scorer of type `DimensionScorer<TValue>`, a function `(userValue, peerValue) => number` returning 0 to 100. All scorers return `0` if either value is missing (the overall score leaves that question out). The scorers fall into two families.
 
 ### Ordered-distance scorers
 
