@@ -43,8 +43,7 @@ export function BestPage({ page }: { page: BestPageData }) {
                 <tr className="bg-paper-1">
                   <th scope="col" className="p-4 text-label-lg text-ink-3">No.</th>
                   <th scope="col" className="p-4 text-label-lg text-ink-3">Product</th>
-                  <th scope="col" className="p-4 text-label-lg text-ink-3">Facts</th>
-                  <th scope="col" className="p-4 text-label-lg text-ink-3">Sources</th>
+                  <th scope="col" className="p-4 text-label-lg text-ink-3">Facts and sources</th>
                 </tr>
               </thead>
               <tbody>
@@ -52,10 +51,10 @@ export function BestPage({ page }: { page: BestPageData }) {
                   <tr key={product.name} className="align-top">
                     <td className="p-4 text-body-lg text-ink-3">{index + 1}</td>
                     <th scope="row" className="p-4 text-body-lg font-semibold text-ink">{product.name}</th>
-                    <td className="p-4 text-body-lg text-ink-2">{product.details}</td>
-                    <td className="p-4">
+                    <td className="p-4 text-body-lg text-ink-2">
+                      <p className="mb-2">{product.details}</p>
                       {sourceLabels(product.sources).map((label, i) => (
-                        <a key={product.sources[i]} href={product.sources[i]} className="block text-body-sm text-clay underline-offset-4 hover:underline">
+                        <a key={product.sources[i]} href={product.sources[i]} className="block break-words text-body-sm text-clay underline-offset-4 hover:underline">
                           {label}
                         </a>
                       ))}
