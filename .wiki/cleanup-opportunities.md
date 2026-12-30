@@ -38,7 +38,7 @@ All dependency versions are read from `package.json` and are current for mid-202
 | `zustand` | 5.0 | Current. Used via the vanilla `createStore()` pattern (see [design decisions](background/design-decisions.md)). |
 | `zod` | 4.6 | Current. Schema validation. |
 | `react-router` | 7.18 | Current. |
-| `@supabase/supabase-js` | 2.84 | Current. |
+| `@supabase/auth-js`, `@supabase/realtime-js` | 2.106 | Current. |
 | `framer-motion` | 12.38 | Current. |
 | `react-helmet-async` | 3.0 | Current. Used by the prerenderer to flush per-route meta. |
 | `leaflet` / `react-leaflet` | 1.9 / 5.0 | Current. |

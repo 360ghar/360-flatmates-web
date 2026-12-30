@@ -16,7 +16,8 @@ There are no `overrides`: every version comes from a normal range and the lock f
 | **@tanstack/react-query** | `^5.90.12` | Server state and caching. Every API call goes through hooks in `src/hooks/queries/`. |
 | **zustand** | `^5.0.9` | Client-only UI state. All stores use the vanilla `createStore()` pattern so they can be consumed outside React. |
 | **nuqs** | `^2.8.1` | URL query-string state. Syncs filters and search state to the URL. |
-| **@supabase/supabase-js** | `^2.84.0` | Auth (phone OTP, password, Google, Apple) and the session the API client reads its bearer token from. |
+| **@supabase/auth-js** | `^2.106.0` | Auth (phone OTP, password, Google, Apple) and the session the API client reads its bearer token from. Used without `supabase-js`, which would add its database, storage and functions clients to every page. |
+| **@supabase/realtime-js** | `^2.106.0` | The private Broadcast channel of a signed-in user (`src/lib/supabase/realtime.ts`), downloaded only then. |
 | **react-hook-form** | `^7.68.0` | Form state and submission for onboarding, profile edit, listing builder, and auth forms. |
 | **@hookform/resolvers** | `^5.2.2` | Bridges Zod schemas into react-hook-form's resolver. |
 | **zod** | `^4.6.6` | Runtime validation for forms, the env layer (`src/lib/env.ts`), and API response shapes. |

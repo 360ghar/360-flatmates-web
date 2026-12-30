@@ -608,7 +608,7 @@ On-demand revalidation: when a listing is approved, updated, or paused, the real
 
 ### 12.1 Supabase Auth Integration
 
-The web app uses `@supabase/supabase-js` for authentication:
+The web app uses `@supabase/auth-js` for authentication:
 
 - **Phone OTP**: `supabase.auth.signInWithOtp({ phone })` -> 6-digit SMS -> `supabase.auth.verifyOtp({ phone, token, type: 'sms' })`
 - **Password**: `supabase.auth.signInWithPassword({ phone, password })`

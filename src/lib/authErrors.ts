@@ -1,4 +1,4 @@
-import type { AuthError } from '@supabase/supabase-js';
+import type { AuthError } from '@supabase/auth-js';
 
 export type AuthErrorContext = 'login' | 'otp' | 'forgot_password';
 

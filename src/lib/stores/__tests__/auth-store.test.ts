@@ -21,7 +21,7 @@ describe("authStore", () => {
     const mockSession = {
       access_token: "test",
       user: { id: "u1", email: "test@test.com" },
-    } as unknown as import("@supabase/supabase-js").Session;
+    } as unknown as import("@supabase/auth-js").Session;
 
     authStore.getState().setSession(mockSession);
 

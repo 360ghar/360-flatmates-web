@@ -1,5 +1,5 @@
 import { createStore } from "zustand/vanilla";
-import type { Session, User } from "@supabase/supabase-js";
+import type { Session, User } from "@supabase/auth-js";
 
 export interface AuthStoreState {
   /** Supabase user object (null when signed out or still loading) */

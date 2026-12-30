@@ -1,4 +1,4 @@
-import { AuthClient } from "@supabase/supabase-js";
+import { AuthClient } from "@supabase/auth-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AuthSessionStorage, signOutWithLocalCleanup } from "../session-storage";
 

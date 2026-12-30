@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { matchRoutes, MemoryRouter, Routes, Route } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { User } from "@supabase/supabase-js";
+import type { User } from "@supabase/auth-js";
 
 import { authStore } from "@/lib/stores/auth-store";
 

@@ -18,7 +18,7 @@ import { setLastAuthMethod, type AuthMethod } from "@/lib/lastAuthMethod";
 import { unregisterDevice } from "@/lib/push/fcm";
 import { readPushToken } from "@/lib/push/token";
 import { debug } from "@/lib/debug";
-import { isAuthRetryableFetchError, type Session, type User } from "@supabase/supabase-js";
+import { isAuthRetryableFetchError, type Session, type User } from "@supabase/auth-js";
 import {
   AuthMessageError,
   mapSupabaseAuthError,

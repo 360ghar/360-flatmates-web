@@ -24,7 +24,8 @@
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
-    "@supabase/supabase-js": "^2.84.0",
+    "@supabase/auth-js": "^2.106.0",
+    "@supabase/realtime-js": "^2.106.0",
     "@tanstack/react-query": "^5.90.12",
     "clsx": "^2.1.1",
     "dompurify": "^3.5.0",

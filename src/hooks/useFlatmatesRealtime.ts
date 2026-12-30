@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import type { RealtimeChannel, RealtimeClient } from "@supabase/realtime-js";
 import type { FlatmatesRealtimeConfig } from "@/lib/api/types";
-import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { flatmatesRealtimeEventSchema } from "@/lib/schemas/profile";
 import { uiStore } from "@/lib/stores/ui-store";
 
@@ -59,13 +59,13 @@ export function useFlatmatesRealtime({
       return;
     }
 
-    const supabase = getSupabaseBrowserClient();
     const channelName = realtime.channel;
     const privateChannel = realtime.private ?? true;
     let cancelled = false;
     let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
     let reconnectDelayMs = 1_000;
-    let channel: ReturnType<typeof supabase.channel> | null = null;
+    let client: RealtimeClient | null = null;
+    let channel: RealtimeChannel | null = null;
     let reconnectingAfterOutage = false;
 
     function clearReconnectTimer() {
@@ -76,10 +76,10 @@ export function useFlatmatesRealtime({
     }
 
     function removeCurrentChannel() {
-      if (!channel) return channelRemovalPromises.get(channelName) ?? Promise.resolve();
+      if (!client || !channel) return channelRemovalPromises.get(channelName) ?? Promise.resolve();
       const current = channel;
       channel = null;
-      return trackChannelRemoval(channelName, supabase.removeChannel(current));
+      return trackChannelRemoval(channelName, client.removeChannel(current));
     }
 
     function invalidateAfterOutage() {
@@ -155,7 +155,9 @@ export function useFlatmatesRealtime({
       );
 
       try {
-        await supabase.realtime.setAuth(accessToken);
+        // Loaded here, not with the app: visitors never need it.
+        client = (await import("@/lib/supabase/realtime")).getRealtimeClient();
+        await client.setAuth(accessToken);
       } catch {
         if (!cancelled) {
           uiStore.getState().setRealtimeState("error");
@@ -166,7 +168,7 @@ export function useFlatmatesRealtime({
 
       if (cancelled) return;
 
-      const nextChannel = supabase.channel(channelName, {
+      const nextChannel = client.channel(channelName, {
         config: { private: privateChannel },
       });
       channel = nextChannel;

@@ -27,9 +27,9 @@ const mockSetAuth = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
 const mockChannelFactory = vi.fn(() => mockChannel);
 const mockRemoveChannel = vi.fn<() => Promise<unknown>>().mockResolvedValue("ok");
 
-vi.mock("@/lib/supabase/client", () => ({
-  getSupabaseBrowserClient: () => ({
-    realtime: { setAuth: mockSetAuth },
+vi.mock("@/lib/supabase/realtime", () => ({
+  getRealtimeClient: () => ({
+    setAuth: mockSetAuth,
     channel: mockChannelFactory,
     removeChannel: mockRemoveChannel
   })

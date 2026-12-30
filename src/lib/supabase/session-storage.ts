@@ -1,4 +1,4 @@
-import { navigatorLock, processLock, type SupabaseClient } from "@supabase/supabase-js";
+import { navigatorLock, processLock, type GoTrueClient } from "@supabase/auth-js";
 import { authSessionLifecycle } from "@/lib/auth/session-lifecycle";
 
 type StorageBackend = Pick<Storage, "getItem" | "setItem" | "removeItem">;
@@ -53,7 +53,7 @@ export class AuthSessionStorage {
 }
 
 export async function signOutWithLocalCleanup(
-  auth: Pick<SupabaseClient["auth"], "signOut" | "stopAutoRefresh" | "startAutoRefresh">,
+  auth: Pick<GoTrueClient, "signOut" | "stopAutoRefresh" | "startAutoRefresh">,
   storage: AuthSessionStorage
 ): Promise<unknown> {
   authSessionLifecycle.beginSignOut();
