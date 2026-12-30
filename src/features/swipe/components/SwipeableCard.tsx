@@ -216,7 +216,7 @@ export function SwipeableCard({
   );
 }
 
-/** Simple photo carousel for swipe hero (non-interactive dots + tap zones). */
+/** Simple photo carousel for swipe hero (photo count + tap zones). */
 function ProfilePhotoCarousel({
   profile,
   className
@@ -257,17 +257,6 @@ function ProfilePhotoCarousel({
               setIndex((i) => (i + 1) % photos.length);
             }}
           />
-          <div className="absolute bottom-20 left-0 right-0 z-[1] flex justify-center gap-1.5 pointer-events-none">
-            {photos.map((_, i) => (
-              <span
-                key={i}
-                className={cn(
-                  "h-1.5 w-1.5 rounded-full",
-                  i === safeIndex ? "bg-white" : "bg-white/40"
-                )}
-              />
-            ))}
-          </div>
           <span className="absolute top-3 left-1/2 -translate-x-1/2 z-[1] tabular rounded-cut-sm bg-scrim/55 px-2 py-0.5 text-caption font-semibold text-white">
             {safeIndex + 1}/{photos.length}
           </span>
