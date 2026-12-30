@@ -23,6 +23,21 @@ export const ONBOARDING_STEPS = [
 
 export type OnboardingStepKey = (typeof ONBOARDING_STEPS)[number];
 
+export const ONBOARDING_STEP_LABELS: Record<OnboardingStepKey, string> = {
+  splash: "Welcome",
+  mode: "How you use 360",
+  location: "Where you live",
+  basic_info: "About you",
+  profile_photo: "Photo",
+  phase_transition: "Your preferences",
+  lifestyle: "Lifestyle",
+  smoking_drinking: "Smoking and drinking",
+  guests: "Guests",
+  work_style: "Work",
+  budget_timeline: "Budget and move-in",
+  preferences: "Flatmate preferences"
+};
+
 export interface OnboardingStoreState {
   currentStep: number;
   draft: OnboardingDraft;

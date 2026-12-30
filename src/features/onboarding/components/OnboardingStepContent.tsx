@@ -2,7 +2,7 @@ import { userMessage } from "@/lib/api/errors";
 import { useNavigate } from "react-router";
 import { useStore } from "zustand";
 import { useMyProfile, useCreateProfile, useUpdateProfile } from "@/hooks/queries/useProfiles";
-import { onboardingStore, ONBOARDING_STEPS, type OnboardingStepKey } from "@/features/onboarding/store";
+import { onboardingStore, ONBOARDING_STEP_LABELS, ONBOARDING_STEPS, type OnboardingStepKey } from "@/features/onboarding/store";
 import { searchStore } from "@/lib/stores/search-store";
 import { uiStore } from "@/lib/stores/ui-store";
 import {
@@ -205,7 +205,11 @@ export function OnboardingStepContent({ stepKey }: OnboardingStepContentProps) {
   // we always show the right affordance for what the user sees.
   const isLastStep = stepKey === ONBOARDING_STEPS[ONBOARDING_STEPS.length - 1];
   const isSplashStep = stepKey === "splash";
-  const canContinue = validateVisibleStep(stepKey, draft).success;
+  // A direct link can skip steps, so the last one can be reached with answers missing.
+  const missingSteps = isLastStep
+    ? ONBOARDING_STEPS.filter((key) => !validateVisibleStep(key, draft).success)
+    : [];
+  const canContinue = validateVisibleStep(stepKey, draft).success && missingSteps.length === 0;
 
   return (
     <div className="flex flex-col gap-5">
@@ -257,6 +261,21 @@ export function OnboardingStepContent({ stepKey }: OnboardingStepContentProps) {
 
       {stepKey === "preferences" && (
         <OnboardingPreferencesStep preferences={draft.preferences} patchDraft={patchDraft} />
+      )}
+
+      {missingSteps.length > 0 && (
+        <div role="alert" className="rounded-hand bg-warning-soft px-4 py-3 text-body-sm text-warning-ink">
+          <p>Finish these steps first:</p>
+          <ul className="-mx-4 flex flex-wrap">
+            {missingSteps.map((key) => (
+              <li key={key}>
+                <Button size="compact" variant="tertiary" onClick={() => setStep(ONBOARDING_STEPS.indexOf(key))}>
+                  {ONBOARDING_STEP_LABELS[key]}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
 
       {/* Navigation buttons */}

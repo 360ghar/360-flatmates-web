@@ -2,24 +2,9 @@ import { useEffect, useRef } from "react";
 import { useNavigate, useParams } from "react-router";
 import { useStore } from "zustand";
 import { useMyProfile } from "@/hooks/queries/useProfiles";
-import { onboardingStore, ONBOARDING_STEPS, type OnboardingStepKey } from "@/features/onboarding/store";
+import { onboardingStore, ONBOARDING_STEP_LABELS, ONBOARDING_STEPS, type OnboardingStepKey } from "@/features/onboarding/store";
 import { StepProgress } from "@/components/ui/StepProgress";
 import { OnboardingStepContent } from "@/features/onboarding/components/OnboardingStepContent";
-
-const STEP_LABELS: Record<OnboardingStepKey, string> = {
-  splash: "Welcome",
-  mode: "How you use 360",
-  location: "Where you live",
-  basic_info: "About you",
-  profile_photo: "Photo",
-  phase_transition: "Your preferences",
-  lifestyle: "Lifestyle",
-  smoking_drinking: "Smoking and drinking",
-  guests: "Guests",
-  work_style: "Work",
-  budget_timeline: "Budget and move-in",
-  preferences: "Flatmate preferences"
-};
 
 /**
  * The onboarding wizard. `/onboarding/:step` is a deep link that seeds the
@@ -58,7 +43,7 @@ export function OnboardingPage() {
         aria-label="Onboarding progress"
         totalSteps={ONBOARDING_STEPS.length}
         currentStep={currentStep}
-        labels={ONBOARDING_STEPS.map((key) => STEP_LABELS[key])}
+        labels={ONBOARDING_STEPS.map((key) => ONBOARDING_STEP_LABELS[key])}
       />
       <div ref={contentRef} tabIndex={-1} className="mt-6 outline-none">
         <OnboardingStepContent stepKey={stepKey} />

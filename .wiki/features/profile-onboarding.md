@@ -67,6 +67,8 @@ Both pages redirect to `/home` once `profile.onboarding_completed` is true. This
 - **lifestyle**, **smoking_drinking**, **guests** and **work_style** ask the seven compatibility questions as pick-one choices. These are the values that feed the compatibility engine (see [Compatibility matching](compatibility-matching/index.md)).
 - **budget_timeline** collects min and max budget plus a move-in timeline enum.
 
+A direct link can skip steps. The last step then names every step with a missing answer, each name opens that step, and "Complete Setup" stays off until none is left.
+
 On the last step (`preferences`), the "Complete Setup" button assembles a single payload from the draft (mode, basic info, location, profile image, lifestyle, budget and timeline, gender preference) plus `onboarding_completed: true`, then calls `updateProfile` (if a profile already exists) or `createProfile` (if it does not). On success it seeds the search filters from the draft (city, locality, budget range), clears the draft and navigates to `/home`. The save already put the `active` stage in the cache, so `GateGuard` does not bounce the user back.
 
 ## Location page
