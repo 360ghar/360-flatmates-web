@@ -481,8 +481,10 @@
    Content is always visible: entrance motion moves layers that are already
    painted at opacity 1. Nothing here starts at opacity 0. */
 
+/* `backwards`, not `both`: a kept transform would tie a page's fixed bars to
+   the page column instead of the screen. */
 @utility page-fade {
-  animation: paper-rise 320ms var(--ease-paper-out) both;
+  animation: paper-rise 320ms var(--ease-paper-out) backwards;
 }
 
 @utility card-appear {

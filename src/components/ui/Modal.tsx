@@ -35,8 +35,8 @@ export function Modal({
   }
 
   // Portal to document.body so the dialog's fixed/top-layer positioning is
-  // viewport-relative even when ancestors apply transform/filter (e.g. the
-  // .page-fade animation fill mode).
+  // viewport-relative even when ancestors apply transform/filter (e.g.
+  // while .page-fade runs).
   return createPortal(
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- backdrop click; Escape closes from the keyboard
     <dialog
