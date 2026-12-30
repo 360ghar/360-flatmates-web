@@ -17,7 +17,7 @@ interface FlatmatesRealtimeConfig {
 }
 ```
 
-`src/app/providers.tsx` reads this config with the shared `bootstrapOptions` query after the user is authenticated and the backend auth stage is `active`. Missing config means no realtime connection is opened; normal query stale-time behavior still applies.
+`src/app/providers.tsx` reads this config with the shared `bootstrapOptions` query. For a signed-in user it starts together with the auth stage request. It does not run during a multi-step sign-in or password reset, or when the stage turns out not to be `active`. The channel opens only when the stage is `active`. Missing config means no realtime connection is opened; normal query stale-time behavior still applies.
 
 ## The six event types
 
@@ -26,26 +26,26 @@ The backend Broadcast event set is intentionally small:
 | Event type | Invalidates | Used by |
 | --- | --- | --- |
 | `new_match` | `["swipes", "deck"]`, `["matches"]`, `["incoming-likes"]`, `["conversations"]` | Likes, matches, chat list |
-| `new_message` | `["conversations"]`, plus `["conversations", id]` and `["conversations", id, "messages"]` when `conversation_id` is present | [Messaging](messaging.md) |
-| `conversation_updated` | `["conversations"]`, plus `["conversations", id]` when present | [Messaging](messaging.md) |
-| `visit_updated` | `["visits"]`, plus `["visits", id]` when present | [Visits](visits.md) |
-| `listing_status_changed` | `["properties"]`, `["search", "web"]`, `["map"]`, `["dashboard"]`, plus listing detail keys when `property_id` is present | Listing surfaces |
+| `new_message` | `["conversations"]`, which also covers each conversation and its messages | [Messaging](messaging.md) |
+| `conversation_updated` | `["conversations"]`, as above | [Messaging](messaging.md) |
+| `visit_updated` | `["visits"]`, which also covers each visit | [Visits](visits.md) |
+| `listing_status_changed` | `["properties"]`, which also covers each listing, `["search", "web"]`, `["map"]` | Listing surfaces |
 | `new_notification` | `["notifications"]` | Notification bell |
 
-The hook ignores unknown configured events and falls back to the known set if the backend sends an empty list. Legacy backend stream aliases such as `message`, `notification`, `visit_update`, `property_update`, `profile_update`, `system`, and `ping` are not part of the web runtime.
+The hook subscribes to the events that the config names; `src/lib/schemas/profile.ts` drops names that the app does not know. An empty list means no events. Legacy backend stream aliases such as `message`, `notification`, `visit_update`, `property_update`, `profile_update`, `system`, and `ping` are not part of the web runtime.
 
 ## React binding
 
 `src/hooks/useFlatmatesRealtime.ts` is the single production binding. It:
 
-1. Gets the Supabase browser client from `src/lib/supabase/client.ts`.
-2. Calls `supabase.realtime.setAuth(accessToken)` before opening the channel.
-3. Opens `supabase.channel(realtime.channel, { config: { private: realtime.private ?? true } })`.
+1. Loads `src/lib/supabase/realtime.ts` on demand and gets the shared Realtime client from `getRealtimeClient()`. The sign-in client in `src/lib/supabase/client.ts` has only `auth`.
+2. Calls `client.setAuth(accessToken)` before opening the channel.
+3. Opens `client.channel(realtime.channel, { config: { private: realtime.private ?? true } })`.
 4. Registers `channel.on("broadcast", { event }, handler)` for the configured backend events.
 5. Normalizes Supabase Broadcast wrapper payloads and direct backend payloads.
 6. Invalidates TanStack Query keys by event type.
 7. Mirrors lifecycle state into `uiStore.realtimeState`.
-8. Calls `supabase.removeChannel(channel)` on cleanup, token change, config change, or reconnect.
+8. Calls `client.removeChannel(channel)` on cleanup, token change, config change, or reconnect.
 
 The chat page reads `uiStore.realtimeState` to show that messages may be delayed.
 
@@ -61,7 +61,7 @@ sequenceDiagram
     participant Q as QueryClient
     participant U as uiStore
     P->>H: enabled + accessToken + bootstrap.realtime
-    H->>S: realtime.setAuth(accessToken)
+    H->>S: setAuth(accessToken)
     H->>S: channel("flatmates:user:123", private=true)
     H->>U: state=connecting
     S-->>H: SUBSCRIBED
@@ -99,6 +99,7 @@ This page summarizes the real-time transport. For the product rationale behind l
 | File | Purpose |
 | --- | --- |
 | `src/hooks/useFlatmatesRealtime.ts` | Supabase private Broadcast subscription, event normalization, reconnect, query invalidation |
+| `src/lib/supabase/realtime.ts` | The one Realtime client of the app, downloaded only for a signed-in user |
 | `src/app/providers.tsx` | Fetches bootstrap realtime config and starts the Broadcast hook |
 | `src/lib/stores/ui-store.ts` | Holds the generic `realtimeState` UI field |
 | `src/lib/api/user.types.ts` | `FlatmatesRealtimeConfig` and `FlatmatesBootstrap.realtime` types |

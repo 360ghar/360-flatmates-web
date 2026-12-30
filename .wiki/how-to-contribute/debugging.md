@@ -59,7 +59,7 @@ Use `toAppError(unknown)` to normalize a thrown value into an `AppError` before 
 
 **Symptom:** Real-time updates (notifications, chat, visit status) stop arriving, or the connection indicator stays on `disconnected` or `reconnecting`.
 
-**Cause:** `src/hooks/useFlatmatesRealtime.ts` connects only when the user is authenticated, the backend auth stage is `active`, the Supabase access token is present, and `/flatmates/bootstrap` returns a realtime config with a channel. It calls `supabase.realtime.setAuth(token)`, subscribes to the private Broadcast channel, and reconnects with exponential backoff on `CHANNEL_ERROR`, `TIMED_OUT`, or `CLOSED`.
+**Cause:** `src/hooks/useFlatmatesRealtime.ts` connects only when the user is authenticated, the backend auth stage is `active`, the Supabase access token is present, and `/flatmates/bootstrap` returns a realtime config with a channel. It calls `setAuth(token)` on the Realtime client (`src/lib/supabase/realtime.ts`), subscribes to the private Broadcast channel, and reconnects with exponential backoff on `CHANNEL_ERROR`, `TIMED_OUT`, or `CLOSED`.
 
 **Fix, in order:**
 
@@ -67,7 +67,7 @@ Use `toAppError(unknown)` to normalize a thrown value into an `AppError` before 
 2. Confirm `GET /flatmates/bootstrap` returns a `realtime` object with `provider: "supabase"`, a non-empty `channel`, `private: true`, and the expected event names.
 3. Confirm Supabase Realtime Authorization allows the authenticated user to receive the configured private channel.
 4. Watch the `uiStore.realtimeState` transitions. Repeated `reconnecting` usually means Supabase rejected the channel auth or the Realtime socket is unavailable.
-5. In tests, mock the Supabase client as shown in [testing](testing.md); a real Realtime socket should not be opened in jsdom.
+5. In tests, mock the Realtime client as shown in [testing](testing.md); a real Realtime socket should not be opened in jsdom.
 
 For the production wiring, see [real-time](../features/real-time.md).
 

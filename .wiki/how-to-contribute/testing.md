@@ -71,7 +71,7 @@ Then drive `mockRequest.mockResolvedValue(...)` or `mockRejectedValue(...)`. Thi
 
 **Mocking Supabase auth.** The auth hooks read from `authStore`, not directly from Supabase, so most tests do not need a Supabase mock. When a test does need to control auth state, set `authStore` directly via `authStore.setState({ user, session, loading })`. The `_resetAuthForTests()` export in `src/hooks/useAuth.ts` resets the singleton initializer and the store between tests.
 
-**Testing realtime.** Mock the Supabase browser client, capture the channel's Broadcast callbacks, and drive the subscription lifecycle manually. The canonical pattern is in `src/hooks/__tests__/useFlatmatesRealtime.test.tsx`:
+**Testing realtime.** Mock the Realtime client, capture the channel's Broadcast callbacks, and drive the subscription lifecycle manually. The canonical pattern is in `src/hooks/__tests__/useFlatmatesRealtime.test.tsx`:
 
 ```tsx
 const broadcastHandlers = new Map<string, (payload: unknown) => void>();
@@ -86,9 +86,9 @@ const mockChannel = {
   }),
 };
 
-vi.mock("@/lib/supabase/client", () => ({
-  getSupabaseBrowserClient: () => ({
-    realtime: { setAuth: mockSetAuth },
+vi.mock("@/lib/supabase/realtime", () => ({
+  getRealtimeClient: () => ({
+    setAuth: mockSetAuth,
     channel: mockChannelFactory,
     removeChannel: mockRemoveChannel,
   }),

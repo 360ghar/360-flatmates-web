@@ -12,7 +12,7 @@ This is a warning sign for AI-assisted workflows. The agent in question left no 
 
 The Flatmates realtime layer used to maintain a custom backend stream and a frontend primary-tab election. That stack was removed when the backend and mobile app standardized on Supabase private Broadcast.
 
-The current web client gets a small realtime config from `/flatmates/bootstrap`, calls `supabase.realtime.setAuth(session.access_token)`, subscribes to `flatmates:user:{id}`, and treats each Broadcast payload as a TanStack Query invalidation hint.
+The current web client gets a small realtime config from `/flatmates/bootstrap`, calls `setAuth(session.access_token)` on the Realtime client, subscribes to `flatmates:user:{id}`, and treats each Broadcast payload as a TanStack Query invalidation hint.
 
 The interesting part is what disappeared: no backend stream endpoint, no token in a stream URL, no custom heartbeat parser, and no frontend multi-tab primary election. See [real-time updates](features/real-time.md) for the current architecture.
 

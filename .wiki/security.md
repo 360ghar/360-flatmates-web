@@ -54,7 +54,7 @@ The `QueryClient` retry policy in `providers.tsx` reads `appError.type === "auth
 
 ## Realtime authorization
 
-The Flatmates realtime channel uses Supabase private Broadcast. `src/app/providers.tsx` fetches the backend-owned `FlatmatesBootstrap.realtime` config, and `src/hooks/useFlatmatesRealtime.ts` calls `supabase.realtime.setAuth(session.access_token)` before subscribing to the configured private channel.
+The Flatmates realtime channel uses Supabase private Broadcast. `src/app/providers.tsx` fetches the backend-owned `FlatmatesBootstrap.realtime` config, and `src/hooks/useFlatmatesRealtime.ts` calls `setAuth(session.access_token)` on the Realtime client (`src/lib/supabase/realtime.ts`) before subscribing to the configured private channel.
 
 The access token is passed to the Supabase Realtime client as auth state, not embedded in a backend stream URL. The channel name comes from the backend (`flatmates:user:{id}`), and Supabase Realtime Authorization/RLS is responsible for allowing only the owning authenticated user to receive private broadcasts on that channel. The frontend treats Broadcast payloads as invalidation hints only; it refetches authoritative data through the normal REST API before rendering changed records.
 

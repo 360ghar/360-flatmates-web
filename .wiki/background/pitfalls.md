@@ -42,7 +42,7 @@ The same `auth: false` appears in `useMapView.ts`, `useShareCard.ts`, `useSearch
 
 **Cause.** The backend owns the Supabase Broadcast channel and event list through `GET /flatmates/bootstrap`. If the frontend schema drops `bootstrap.realtime`, rejects a valid backend event list, or subscribes before the `useAuthStage` stage is `active`, the realtime hook has no usable channel even though the user is signed in.
 
-**Fix.** Keep `FlatmatesBootstrap.realtime` in sync across `src/lib/api/user.types.ts`, `src/lib/schemas/profile.ts`, `openapi/openapi.json`, and `e2e/fixtures/api.ts`. The provider must pass the current Supabase access token into `useFlatmatesRealtime`, which calls `supabase.realtime.setAuth(token)` before opening the private Broadcast channel.
+**Fix.** Keep `FlatmatesBootstrap.realtime` in sync across `src/lib/api/user.types.ts`, `src/lib/schemas/profile.ts`, `openapi/openapi.json`, and `e2e/fixtures/api.ts`. The provider must pass the current Supabase access token into `useFlatmatesRealtime`, which calls `setAuth(token)` on the Realtime client before opening the private Broadcast channel.
 
 The no-SSE contract test (`tests/contracts/no-sse.contract.test.ts`) guards against accidentally reintroducing the removed backend stream endpoint. See [real-time](../features/real-time.md).
 
