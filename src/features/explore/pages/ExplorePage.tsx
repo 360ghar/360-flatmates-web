@@ -3,6 +3,7 @@ import React, { Suspense, useCallback, useEffect, useMemo, useState } from "reac
 import { useNavigate } from "react-router";
 import { useStore } from "zustand";
 import { useMapView } from "@/features/explore/hooks/useMapView";
+import { useBootstrap } from "@/hooks/queries/useBootstrap";
 import { useMyProfile } from "@/hooks/queries/useProfiles";
 import { useProperty } from "@/features/listings/hooks/useProperties";
 import { mapStore } from "@/features/explore/store";
@@ -21,9 +22,8 @@ import type { MapBounds } from "@/features/explore/store";
 import { useExploreFilters } from "@/features/explore/hooks/useExploreFilters";
 
 // Lazy import: Leaflet requires `window` and cannot render on the server.
-const MapView = React.lazy(
-  () => import("@/features/explore/components/MapView").then((mod) => ({ default: mod.MapView }))
-);
+const loadMapView = () => import("@/features/explore/components/MapView").then((mod) => ({ default: mod.MapView }));
+const MapView = React.lazy(loadMapView);
 
 const MapViewFallback = () => (
   <div className="flex h-full items-center justify-center bg-surface-soft">
@@ -63,7 +63,9 @@ export function ExplorePage() {
   // tracks whether the viewport has been seeded so we don't keep fighting the
   // user's manual pan/zoom on every render. Only the first resolved profile
   // triggers a seed.
-  const { data: profile } = useMyProfile();
+  const { data: bootstrap, isLoading: bootstrapLoading } = useBootstrap();
+  const { data: myProfile } = useMyProfile();
+  const profile = myProfile ?? bootstrap?.profile;
   const hasSeededCenter = useStore(mapStore, (s) => s.hasSeededCenter);
   const markCenterSeeded = useStore(mapStore, (s) => s.markCenterSeeded);
   useEffect(() => {
@@ -74,6 +76,16 @@ export function ExplorePage() {
     setMapZoom(center.defaultZoom);
     markCenterSeeded();
   }, [profile?.city, hasSeededCenter, setMapCenter, setMapZoom, markCenterSeeded]);
+
+  // Ask for rooms once the centre is known: before that it is the default city, and
+  // the answer for it is thrown away. Without a city the default centre stays.
+  const centerKnown = hasSeededCenter || (!profile?.city && (Boolean(profile) || !bootstrapLoading));
+
+  // The map code is large. Start it with the page, not after the rooms arrive.
+  useEffect(() => {
+    // A failed download shows up where <MapView> renders.
+    loadMapView().catch(() => undefined);
+  }, []);
 
   // Derive [lat, lng] tuple for MapView
   const centerTuple: [number, number] = [mapCenter.lat, mapCenter.lng];
@@ -124,7 +136,7 @@ export function ExplorePage() {
     isFetching,
     error,
     refetch,
-  } = useMapView(mapFilters);
+  } = useMapView(mapFilters, { enabled: centerKnown });
 
   const activeFilters = useMemo(
     () =>
@@ -206,7 +218,7 @@ export function ExplorePage() {
     />
   );
 
-  if (isLoading) {
+  if (isLoading || !centerKnown) {
     return (
       <div className={MAP_FRAME}>
         <MapExploreSkeleton className="h-full w-full" />

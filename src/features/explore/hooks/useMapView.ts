@@ -47,7 +47,7 @@ export function clampLat(lat: number): number {
   return Math.min(90, Math.max(-90, lat));
 }
 
-export function mapViewOptions(filters: MapViewFilters) {
+export function mapViewOptions(filters: MapViewFilters, extra?: { enabled?: boolean }) {
   return queryOptions({
     queryKey: ["map", filters],
     // Pass the per-query AbortSignal so stale viewport fetches (rapid pan/zoom)
@@ -95,13 +95,14 @@ export function mapViewOptions(filters: MapViewFilters) {
     staleTime: 30_000,
     enabled:
       filters.lat !== undefined &&
-      filters.lng !== undefined,
+      filters.lng !== undefined &&
+      (extra?.enabled ?? true),
   });
 }
 
-export function useMapView(filters: MapViewFilters) {
+export function useMapView(filters: MapViewFilters, extra?: { enabled?: boolean }) {
   return useQuery({
-    ...mapViewOptions(filters),
+    ...mapViewOptions(filters, extra),
     // Keep the previous viewport's pins on screen while a new one loads so the
     // map doesn't flash blank on every pan/zoom (smooth refetch).
     placeholderData: keepPreviousData
