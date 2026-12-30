@@ -64,55 +64,47 @@ export function DiscoverPage() {
 
   useRemoveLegacyPage();
 
-  /**
-   * Request browser geolocation and persist coords into the URL.
-   * @param toastOnError - true for explicit chip clicks; false for silent first-load.
-   */
-  const requestNearbyLocation = useCallback(
-    (toastOnError: boolean) => {
-      latestFilterRef.current = "Nearby";
-      if (!("geolocation" in navigator)) {
-        if (toastOnError) {
-          uiStore.getState().pushToast({
-            type: "error",
-            title: "Geolocation not supported",
-            description: "Your browser cannot provide a location for Nearby search.",
-          });
-        }
-        return;
-      }
+  /** Ask the browser for a position and keep it in the URL. No position: Nearby goes off, with a message. */
+  const requestNearbyLocation = useCallback(() => {
+    latestFilterRef.current = "Nearby";
 
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          if (latestFilterRef.current !== "Nearby") return;
-          setParams({
-            filter: "Nearby",
-            latitude: Number(pos.coords.latitude.toFixed(4)),
-            longitude: Number(pos.coords.longitude.toFixed(4)),
-          });
-        },
-        () => {
-          if (latestFilterRef.current !== "Nearby") return;
-          if (toastOnError) {
-            uiStore.getState().pushToast({
-              type: "error",
-              title: "Location access denied",
-              description: "Please enable location to see nearby listings.",
-            });
-          }
-        },
-        { enableHighAccuracy: false, timeout: GEO_TIMEOUT_MS, maximumAge: 60_000 }
-      );
-    },
-    [setParams]
-  );
+    function onNoPosition() {
+      if (latestFilterRef.current !== "Nearby") return;
+      latestFilterRef.current = null;
+      // Another chip can still be on: it stays.
+      setParams((prev) => (prev.filter === "Nearby" ? { filter: "", latitude: null, longitude: null } : {}));
+      uiStore.getState().pushToast({
+        type: "info",
+        title: "Could not get your location",
+        description: "Allow location access or pick a city to see rooms near you.",
+      });
+    }
+
+    if (!("geolocation" in navigator)) {
+      onNoPosition();
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        if (latestFilterRef.current !== "Nearby") return;
+        setParams({
+          filter: "Nearby",
+          latitude: Number(pos.coords.latitude.toFixed(4)),
+          longitude: Number(pos.coords.longitude.toFixed(4)),
+        });
+      },
+      onNoPosition,
+      { enableHighAccuracy: false, timeout: GEO_TIMEOUT_MS, maximumAge: 60_000 }
+    );
+  }, [setParams]);
 
   // Default filter is "Nearby" — request coords on first load when missing so
   // we never search with radius alone (backend needs lat/lng for spatial query).
   useEffect(() => {
     if (params.filter !== "Nearby") return;
     if (params.latitude != null && params.longitude != null) return;
-    requestNearbyLocation(false);
+    requestNearbyLocation();
   }, [params.filter, params.latitude, params.longitude, requestNearbyLocation]);
 
   // A position that comes after the page is left must not change the address of the next page.
@@ -186,8 +178,7 @@ export function DiscoverPage() {
         params.longitude == null);
 
     if (needsLocation) {
-      // Explicit chip click: surface permission/timeout errors via toast.
-      requestNearbyLocation(true);
+      requestNearbyLocation();
       return;
     }
 

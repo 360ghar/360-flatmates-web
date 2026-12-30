@@ -53,7 +53,7 @@ The tree shows the runtime routes. Not every node has a static file. The build s
 `DiscoverPage` (`src/features/listings/pages/DiscoverPage.tsx`) is the unauthenticated counterpart to the authenticated search. It uses `nuqs` (`discoverPageParams` from `src/features/listings/lib/search-params.ts`) for URL state, so the URL `/discover?city=2&filter=Nearby&page=1` is shareable and deep-linkable. The page renders:
 
 - An editorial header with an ambient accent glow and a city selector.
-- A horizontal scroll of seven quick-filter chips (Nearby, 1BHK, 2BHK, Furnished, Budget+, Vegetarian friendly, Pet friendly). Each maps to a `Partial<SearchFilters>` in `QUICK_FILTER_MAP`.
+- A horizontal scroll of seven quick-filter chips (Nearby, 1BHK, 2BHK, Furnished, Budget+, Vegetarian friendly, Pet friendly). Each maps to a `Partial<SearchFilters>` in `QUICK_FILTER_MAP`. Nearby needs a position: when the browser gives none (refused, timed out or not supported) the chip goes off, a short message says so and all rooms are listed.
 - A responsive `ListingCard` grid fed by `useWebSearch`, with skeletons, error retry, and an empty state.
 
 The key UX difference from authenticated search: contact actions hit the auth wall. A card opens the public listing page; there `ListingDetailClient` checks `useAuth().user` and, if there is no user, redirects to `/login?redirect=/listing/:id` so the user lands back on the listing after signing in. The page emits a `CollectionPage` JSON-LD schema so search engines understand it as a browsable set of listings.
