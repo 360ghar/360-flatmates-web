@@ -32,12 +32,12 @@ All dependency versions are read from `package.json` and are current for mid-202
 | Dependency | Version | Notes |
 | --- | --- | --- |
 | `react` / `react-dom` | 19.2 | Current. React 19 is the active major. |
-| `vite` | 8.0 | Current. The build target (`es2022`) and manual chunking live in `vite.config.ts`. |
+| `vite` | 8.1 | Current. The build target (`es2022`) and manual chunking live in `vite.config.ts`. |
 | `tailwindcss` / `@tailwindcss/postcss` | 4.3 | Current. Tailwind v4 with `@theme` token generation. |
 | `@tanstack/react-query` | 5.90 | Current. Server-state layer. |
 | `zustand` | 5.0 | Current. Used via the vanilla `createStore()` pattern (see [design decisions](background/design-decisions.md)). |
-| `zod` | 4.2 | Current. Schema validation. |
-| `react-router` | 7.15 | Current. |
+| `zod` | 4.6 | Current. Schema validation. |
+| `react-router` | 7.18 | Current. |
 | `@supabase/supabase-js` | 2.84 | Current. |
 | `framer-motion` | 12.38 | Current. |
 | `react-helmet-async` | 3.0 | Current. Used by the prerenderer to flush per-route meta. |
@@ -48,11 +48,11 @@ All dependency versions are read from `package.json` and are current for mid-202
 | `@playwright/test` | 1.60 | Current. Also the prerenderer's browser driver. |
 | `vitest` | 4.1 | Current. |
 | `typescript` | 5.9 | Current. |
-| `eslint` / `typescript-eslint` | 9.39 / 8.59 | Current. |
-| `sharp` | 0.34 | Current. PWA and OG image generation. |
+| `eslint` / `typescript-eslint` | 9.39 / 8.73 | Current. |
+| `sharp` | 0.35 | Current. PWA and OG image generation. |
 | `jsdom` | 27.2 | Current. |
 
-The only pinned override is `ws` at `8.18.3`, a transitive dependency pinned early on (commit 3bffa7e, 2026-05-18) to fix a Netlify build failure. It is still in the `overrides` block and worth a periodic check to see whether the upstream that forced the pin has moved on. No dependency in the list is unusually old or carries a known issue that affects this codebase.
+There are no `overrides`. The old `ws` pin went away when `wrangler` 4.171 started to ask for a fixed `ws`. `npm audit` still reports `glob` 11 and its `minimatch`, below `workbox-build`: no `workbox-build` release accepts a fixed `glob`, and it only lists our own `dist` during the build.
 
 ## Dead ends
 
@@ -74,7 +74,7 @@ Spot checks for obviously unused exports did not surface any clear candidates. T
 | `src/features/hosting/pages/PostPage.tsx` | Listing builder, candidate for hook plus per-step extraction |
 | `src/features/auth/pages/LoginPage.tsx` | Auth UI, candidate for per-method component extraction |
 | `src/components/ui/Skeleton.tsx` | 585 lines of layout variants, low logic complexity |
-| `vite.config.ts` | Build target, manual chunking, and the `ws` override context |
+| `vite.config.ts` | Build target and manual chunking |
 
 ## Related pages
 

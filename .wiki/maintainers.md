@@ -18,7 +18,7 @@ The `.github/CODEOWNERS` file assigns `@saksham1991999` as the default owner for
 
 ## Bus factor
 
-The bus factor here is **1**. All institutional knowledge, from the rationale behind the `ws` override to the gate-state guard logic, lives with one person. The wiki exists in large part to spread that knowledge beyond a single head, but it is documentation, not a second contributor.
+The bus factor here is **1**. All institutional knowledge, including the gate-state guard logic, lives with one person. The wiki exists in large part to spread that knowledge beyond a single head, but it is documentation, not a second contributor.
 
 The recommended next step is to onboard a second contributor on at least one subsystem (auth or the compatibility engine are the highest-leverage places to start, since they are the most load-bearing and the hardest to recover from memory). Until then, every change has exactly one reviewer's worth of context behind it.
 
