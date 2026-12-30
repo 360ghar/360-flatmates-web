@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect } from "react";
 import { Page, PageHeader } from "@/components/ui/Layout";
-import { useSearchParams } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import { Plus } from "lucide-react";
 import { useSearchAlerts, useCreateSearchAlert, useUpdateSearchAlert, useDeleteSearchAlert } from "@/features/listings/hooks/useSearch";
 import { uiStore } from "@/lib/stores/ui-store";
@@ -11,86 +11,35 @@ import { AlertCardSkeleton } from "@/features/alerts/components/AlertCardSkeleto
 import type { SearchAlertCreate, SearchFilters } from "@/lib/api/types";
 import { AlertRow } from "@/features/alerts/components/AlertRow";
 import { AlertFormModal, type AlertFormState } from "@/features/alerts/components/AlertFormModal";
-
-const EMPTY_FORM: AlertFormState = {
-  name: "",
-  city: "",
-  locality: "",
-  priceMin: "",
-  priceMax: "",
-};
-
-function buildFilters(form: AlertFormState): SearchFilters {
-  const filters: SearchFilters = {};
-  const city = form.city.trim();
-  const locality = form.locality.trim();
-  if (city) filters.city = city;
-  if (locality) filters.locality = locality;
-  const min = form.priceMin.trim();
-  const max = form.priceMax.trim();
-  if (min) filters.price_min = Number(min);
-  if (max) filters.price_max = Number(max);
-  return filters;
-}
-
-function formFromFilters(name: string, filters: SearchFilters): AlertFormState {
-  return {
-    name,
-    city: filters.city ?? "",
-    locality: filters.locality ?? "",
-    priceMin: filters.price_min !== undefined ? String(filters.price_min) : "",
-    priceMax: filters.price_max !== undefined ? String(filters.price_max) : "",
-  };
-}
+import { buildFilters, EMPTY_FORM, formFromFilters } from "@/features/alerts/lib/alert-form";
 
 export function AlertsPage() {
   const { data: alerts, isLoading, error, refetch } = useSearchAlerts();
   const createAlert = useCreateSearchAlert();
   const updateAlert = useUpdateSearchAlert();
   const deleteAlert = useDeleteSearchAlert();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const [showCreateModal, setShowCreateModal] = useState(false);
-  const [createForm, setCreateForm] = useState<AlertFormState>(EMPTY_FORM);
+  const navigate = useNavigate();
+  // A saved search hands its filters over in the history entry: the page opens with the create form filled in.
+  const seedFilters = (useLocation().state as { seedFilters?: SearchFilters } | null)?.seedFilters;
+  const [showCreateModal, setShowCreateModal] = useState(seedFilters !== undefined);
+  const [createForm, setCreateForm] = useState<AlertFormState>(() => formFromFilters("", seedFilters ?? {}));
+  // The filters the open form started from: it shows only some of them, and must keep the rest.
+  const [baseFilters, setBaseFilters] = useState<SearchFilters>(seedFilters ?? {});
   const [editingId, setEditingId] = useState<number | null>(null);
 
   // Confirmation modal for delete
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
   const confirmTarget = alerts?.find((a) => a.id === confirmDeleteId) ?? null;
 
-  // Auto-open the create modal when a saved search hands off its filters
-  // (e.g. ?seedCity=Gurugram&seedLocality=DLF+Phase+1&seedPriceMax=20000).
-  // The flag is cleared as soon as we've consumed it so a refresh does not
-  // re-open the modal. The setState calls here are legitimate: the URL is
-  // an external system that drives the modal state, and we only run once
-  // per "seedOpen=1" appearance.
+  // Used once: a reload keeps the history entry and must not open the form again.
   useEffect(() => {
-    if (searchParams.get("seedOpen") !== "1") return;
-    const seedFilters: SearchFilters = {};
-    const city = searchParams.get("seedCity");
-    const locality = searchParams.get("seedLocality");
-    const priceMin = searchParams.get("seedPriceMin");
-    const priceMax = searchParams.get("seedPriceMax");
-    if (city) seedFilters.city = city;
-    if (locality) seedFilters.locality = locality;
-    if (priceMin) seedFilters.price_min = Number(priceMin);
-    if (priceMax) seedFilters.price_max = Number(priceMax);
-    /* eslint-disable react-hooks/set-state-in-effect -- see comment above. */
-    setEditingId(null);
-    setCreateForm(formFromFilters("", seedFilters));
-    setShowCreateModal(true);
-    /* eslint-enable react-hooks/set-state-in-effect */
-    const next = new URLSearchParams(searchParams);
-    next.delete("seedOpen");
-    next.delete("seedCity");
-    next.delete("seedLocality");
-    next.delete("seedPriceMin");
-    next.delete("seedPriceMax");
-    setSearchParams(next, { replace: true });
-  }, [searchParams, setSearchParams]);
+    if (seedFilters) navigate("/alerts", { replace: true, state: null });
+  }, [seedFilters, navigate]);
 
   const openCreate = useCallback(() => {
     setEditingId(null);
     setCreateForm(EMPTY_FORM);
+    setBaseFilters({});
     setShowCreateModal(true);
   }, []);
 
@@ -102,6 +51,7 @@ export function AlertsPage() {
   const handleEdit = useCallback((alert: NonNullable<typeof alerts>[number]) => {
     setEditingId(alert.id);
     setCreateForm(formFromFilters(alert.name, alert.filters));
+    setBaseFilters(alert.filters);
     setShowCreateModal(true);
   }, []);
 
@@ -110,7 +60,7 @@ export function AlertsPage() {
 
     const payload: SearchAlertCreate = {
       name: createForm.name.trim(),
-      filters: buildFilters(createForm),
+      filters: buildFilters(createForm, baseFilters),
     };
 
     if (editingId !== null) {
@@ -149,7 +99,7 @@ export function AlertsPage() {
         },
       });
     }
-  }, [createForm, createAlert, updateAlert, editingId, closeCreate]);
+  }, [createForm, baseFilters, createAlert, updateAlert, editingId, closeCreate]);
 
   const isSaving = createAlert.isPending || updateAlert.isPending;
   const canSave = createForm.name.trim().length > 0;

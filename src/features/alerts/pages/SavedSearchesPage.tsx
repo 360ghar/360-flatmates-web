@@ -106,17 +106,7 @@ export function SavedSearchesPage() {
 
   const handleSaveAsAlert = useCallback(
     (filters: SearchFilters) => {
-      const params = new URLSearchParams();
-      params.set("seedOpen", "1");
-      if (filters.city) params.set("seedCity", filters.city);
-      if (filters.locality) params.set("seedLocality", filters.locality);
-      if (filters.price_min !== undefined) {
-        params.set("seedPriceMin", String(filters.price_min));
-      }
-      if (filters.price_max !== undefined) {
-        params.set("seedPriceMax", String(filters.price_max));
-      }
-      navigate(`/alerts?${params.toString()}`);
+      navigate("/alerts", { state: { seedFilters: filters } });
     },
     [navigate]
   );

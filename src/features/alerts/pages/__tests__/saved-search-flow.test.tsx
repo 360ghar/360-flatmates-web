@@ -19,7 +19,7 @@ import { AlertsPage } from "@/features/alerts/pages/AlertsPage";
 import { SavedSearchesPage } from "@/features/alerts/pages/SavedSearchesPage";
 import { SearchPage } from "@/features/listings/pages/SearchPage";
 import { SemanticSearchPage } from "@/features/listings/pages/SemanticSearchPage";
-import { SAVED_SEARCHES_KEY } from "@/lib/storage/saved-searches";
+import { SAVED_SEARCHES_KEY, SEARCH_ALERTS_KEY } from "@/lib/storage/saved-searches";
 import { uiStore } from "@/lib/stores/ui-store";
 
 const catalogs = { items: [{ key: "cities", payload: [{ id: 1, name: "Gurugram", is_active: true }, { id: 2, name: "Pune", is_active: true }] }] };
@@ -140,4 +140,54 @@ it("says that alerts stay in this browser and offers no delivery it cannot make"
   const dialog = within(await screen.findByRole("dialog"));
   expect(dialog.getByText(/in this browser only/i)).toBeInTheDocument();
   expect(dialog.queryByText(/push|email|daily/i)).not.toBeInTheDocument();
+});
+
+const fullFilters = {
+  q: "balcony", city: "Pune", price_min: 8000, price_max: 20000, bedrooms_min: 2, bedrooms_max: 2,
+  amenities: ["WiFi", "Parking"], furnishing: ["semi_furnished"]
+};
+const storedAlerts = () => JSON.parse(window.localStorage.getItem(SEARCH_ALERTS_KEY) ?? "[]") as { name: string; filters: unknown }[];
+
+it("makes an alert from a saved search with every filter", async () => {
+  window.localStorage.setItem(
+    SAVED_SEARCHES_KEY,
+    JSON.stringify([{ id: 1, user_id: 0, name: "Pune rooms", filters: fullFilters, alert_enabled: false }])
+  );
+  const router = open("/saved-searches");
+  fireEvent.click(await screen.findByRole("button", { name: /alert/i }));
+
+  const dialog = within(await screen.findByRole("dialog"));
+  expect(router.state.location.pathname).toBe("/alerts");
+  expect(dialog.getByLabelText("City")).toHaveValue("Pune");
+  fireEvent.change(dialog.getByLabelText("Alert name"), { target: { value: "Pune alert" } });
+  fireEvent.click(dialog.getByRole("button", { name: "Create alert" }));
+
+  await waitFor(() => expect(storedAlerts()).toHaveLength(1));
+  expect(storedAlerts()[0]).toMatchObject({ name: "Pune alert", filters: fullFilters });
+  // A reload keeps the history entry: it must not open the form again.
+  expect(router.state.location.state).toBeNull();
+  // The next alert starts empty.
+  await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  fireEvent.click(screen.getByRole("button", { name: "New alert" }));
+  const next = within(await screen.findByRole("dialog"));
+  fireEvent.change(next.getByLabelText("Alert name"), { target: { value: "Anything" } });
+  fireEvent.click(next.getByRole("button", { name: "Create alert" }));
+  await waitFor(() => expect(storedAlerts()).toHaveLength(2));
+  expect(storedAlerts().find((alert) => alert.name === "Anything")?.filters).toEqual({});
+});
+
+it("keeps the filters the alert form does not show, and clears the ones it does", async () => {
+  window.localStorage.setItem(
+    SEARCH_ALERTS_KEY,
+    JSON.stringify([{ id: 1, user_id: 0, name: "Pune rooms", filters: fullFilters, frequency: "daily", channels: [], enabled: true }])
+  );
+  open("/alerts");
+  fireEvent.click(await screen.findByRole("button", { name: "Edit alert: Pune rooms" }));
+  const dialog = within(await screen.findByRole("dialog"));
+  fireEvent.change(dialog.getByLabelText("City"), { target: { value: "" } });
+  fireEvent.change(dialog.getByLabelText("Max price (₹)"), { target: { value: "18000" } });
+  fireEvent.click(dialog.getByRole("button", { name: "Save changes" }));
+
+  const { city: _city, ...rest } = fullFilters;
+  await waitFor(() => expect(storedAlerts()[0].filters).toEqual({ ...rest, price_max: 18000 }));
 });

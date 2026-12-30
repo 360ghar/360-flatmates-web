@@ -84,7 +84,7 @@ Both features live in this browser's `localStorage` (`src/lib/storage/saved-sear
 
 **Saved searches** are managed by `useSavedSearches`, `useCreateSavedSearch`, `useUpdateSavedSearch` and `useDeleteSavedSearch` in `src/features/listings/hooks/useSearch.ts`. "Save this search" on `/search` and `/search/semantic` shows only to a signed-in user. It calls `useSaveSearch`, which names the search and confirms with a toast, or says so when the browser refuses the write. `SavedSearchesPage` (`src/features/alerts/pages/SavedSearchesPage.tsx`) lists them with their filters as one line of text and lets the user run, rename, duplicate or delete one. Running one opens the path from `savedSearchPath` in `src/features/listings/lib/search-params.ts`, the inverse of `filtersFromSearchParams`, so every filter comes back.
 
-**Search alerts** are managed by `useSearchAlerts`, `useCreateSearchAlert`, `useUpdateSearchAlert`, and `useDeleteSearchAlert`. `AlertsPage` (`src/features/alerts/pages/AlertsPage.tsx`) lets the user create, edit, pause or resume, and delete alerts.
+**Search alerts** are managed by `useSearchAlerts`, `useCreateSearchAlert`, `useUpdateSearchAlert`, and `useDeleteSearchAlert`. `AlertsPage` (`src/features/alerts/pages/AlertsPage.tsx`) lets the user create, edit, pause or resume, and delete alerts. The bell on a saved search opens the form with that search's filters. The form shows city, locality and price; `buildFilters` in `src/features/alerts/lib/alert-form.ts` keeps every other filter of the search or alert.
 
 Both features follow the same mutation pattern: a toast on success or failure, and query-key invalidation so the list reads storage again.
 
