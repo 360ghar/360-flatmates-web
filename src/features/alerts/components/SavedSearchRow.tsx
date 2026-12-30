@@ -80,7 +80,7 @@ export function SavedSearchRow({
         )}
       </div>
       <div
-        className="flex w-full shrink-0 items-center justify-end gap-1 sm:w-auto"
+        className="flex w-full shrink-0 flex-wrap items-center justify-end gap-1 sm:w-auto"
         role="group"
         aria-label={`Actions for ${search.name}`}
       >
@@ -110,7 +110,7 @@ export function SavedSearchRow({
           <>
             <Button
               size="compact"
-              className="max-sm:mr-auto"
+              className="max-[389px]:w-full max-sm:mr-auto"
               leadingIcon={<Search aria-hidden="true" className="h-4 w-4" />}
               aria-label={`Run search: ${search.name}`}
               disabled={rerunDisabled}
