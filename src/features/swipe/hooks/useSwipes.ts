@@ -35,8 +35,8 @@ export function swipeDeckOptions(filters?: SwipeDeckParams) {
   });
 }
 
-export function useSwipeDeck(filters?: SwipeDeckParams) {
-  return useQuery(swipeDeckOptions(filters));
+export function useSwipeDeck(filters?: SwipeDeckParams, extra?: { enabled?: boolean }) {
+  return useQuery({ ...swipeDeckOptions(filters), enabled: extra?.enabled });
 }
 
 

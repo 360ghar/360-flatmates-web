@@ -83,7 +83,7 @@ function toSearchPage(response: PropertyCursorPage): WebSearchResponse {
 }
 
 /** One page of rooms, without the result count (an extra COUNT query). Lists that show it use the infinite query. */
-export function webSearchOptions(filters: SearchFilters) {
+export function webSearchOptions(filters: SearchFilters, extra?: { enabled?: boolean }) {
   return queryOptions({
     queryKey: ["search", "web", filters],
     queryFn: async ({ signal }) =>
@@ -99,14 +99,15 @@ export function webSearchOptions(filters: SearchFilters) {
     // changes do not blank the grid (see CLAUDE.md async-state rules).
     placeholderData: keepPreviousData,
     staleTime: 30_000,
-    enabled: Object.values(filters).some(
-      (value) => value !== undefined && value !== null && value !== ""
-    )
+    enabled:
+      Object.values(filters).some(
+        (value) => value !== undefined && value !== null && value !== ""
+      ) && (extra?.enabled ?? true)
   });
 }
 
-export function useWebSearch(filters: SearchFilters) {
-  return useQuery(webSearchOptions(filters));
+export function useWebSearch(filters: SearchFilters, extra?: { enabled?: boolean }) {
+  return useQuery(webSearchOptions(filters, extra));
 }
 
 export function infiniteWebSearchOptions(

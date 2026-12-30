@@ -59,19 +59,19 @@ export function HomePage() {
   // Bootstrap already carries the profile, so the feed queries start with the
   // right city on the first request instead of refiring when /users/me lands (W23).
   const profile = myProfile ?? bootstrap?.profile;
-  // Fire the queries unconditionally. Previously we gated on `profile?.city`,
-  // which silently produced empty sections for users whose profile hadn't yet
-  // resolved their city. The backend accepts the queries without a city
-  // filter, so we let them run with an empty filter set and rely on the
-  // empty-state messaging when there are no results.
+  // The feeds wait until the city is known or the profile failed to load. An earlier
+  // answer is never shown: the skeleton stays until bootstrap is in, and then the city
+  // starts a new query. A user without a city gets rooms and people from everywhere.
+  const enabled = Boolean(profile) || !bootstrapLoading;
   const newListingsFilters = profile?.city
     ? { property_type: ["flatmate" as const], purpose: "rent" as const, city: profile.city, sort_by: "newest" as const, limit: 8 }
     : { property_type: ["flatmate" as const], purpose: "rent" as const, sort_by: "newest" as const, limit: 8 };
   const { data: newListingsData, isLoading: propertiesLoading, error: propertiesError } = useWebSearch(
-    newListingsFilters
+    newListingsFilters,
+    { enabled }
   );
   const swipeFilters = profile?.city ? { city: profile.city, limit: 8 } : { limit: 8 };
-  const { data: swipeDeckProfiles, isLoading: swipeLoading, error: swipeError } = useSwipeDeck(swipeFilters);
+  const { data: swipeDeckProfiles, isLoading: swipeLoading, error: swipeError } = useSwipeDeck(swipeFilters, { enabled });
 
   const listings = (newListingsData?.results ?? []).filter((r) => r.owner_id !== profile?.id);
   const recommended = swipeDeckProfiles ?? [];
