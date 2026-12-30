@@ -23,7 +23,8 @@ export function conversationToConversationRowProps(
 /** Map API message to ChatMessageData for the ChatMessageBubble component */
 export function messageToChatBubbleProps(
   message: MessageOut,
-  currentUserId: number
+  currentUserId: number,
+  peer?: { name: string; avatarUrl?: string | null }
 ): ChatMessageData {
   const isOwn = message.sender_id === currentUserId;
 
@@ -33,8 +34,8 @@ export function messageToChatBubbleProps(
     text: message.body ?? "",
     timestamp: formatMessageTime(message.created_at),
     status: isOwn ? (message.read_at ? "read" : "sent") : undefined,
-    avatarUrl: undefined, // Avatar comes from conversation peer context
-    senderName: undefined
+    avatarUrl: isOwn ? undefined : peer?.avatarUrl,
+    senderName: isOwn ? undefined : peer?.name
   };
 }
 

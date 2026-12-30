@@ -71,14 +71,15 @@ export function ChatDetailPage() {
   }, [conversationId]);
 
   const myUserId = myProfile?.id ?? 0;
+  const peer = conversation?.peer;
   const messages = useMemo<ChatMessageData[]>(
     () =>
       threadMessages(messagesData?.pages ?? [], unsent).map((msg) => {
-        const base = messageToChatBubbleProps(msg, myUserId);
+        const base = messageToChatBubbleProps(msg, myUserId, peer && { name: peerName(peer), avatarUrl: peer.profile_image_url });
         // A negative id is a message the server has not given an id yet.
         return msg.id < 0 ? { ...base, status: msg.metadata?.__failed ? "failed" : "sending" } : base;
       }),
-    [messagesData, myUserId, unsent]
+    [messagesData, myUserId, unsent, peer]
   );
 
   const sendBody = useCallback(

@@ -31,6 +31,10 @@ describe("messageToChatBubbleProps", () => {
     const result = messageToChatBubbleProps(message, 101);
     expect(result.sender).toBe("them");
     expect(result.status).toBeUndefined();
+    expect(messageToChatBubbleProps(message, 101, { name: "Aarav", avatarUrl: "https://example.com/a.jpg" })).toMatchObject({
+      senderName: "Aarav",
+      avatarUrl: "https://example.com/a.jpg"
+    });
   });
 
   it("sets status to read for own messages with read_at", () => {
