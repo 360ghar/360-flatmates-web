@@ -154,3 +154,16 @@ it("keeps the profile link with a generic label when the owner has no name", () 
   );
   expect(screen.getByRole("button", { name: "See the owner's profile" })).toBeInTheDocument();
 });
+
+it("shows stored feature values as words", () => {
+  render(
+    <PropertyDetailPanel
+      selectedPin={pin}
+      fullProperty={{ ...baseProperty, features: ["wifi", "power_backup"] }}
+      isPropertyLoading={false}
+      onClose={vi.fn()}
+      onNavigate={vi.fn()}
+    />
+  );
+  expect(screen.getByText("WiFi, Power backup")).toBeInTheDocument();
+});

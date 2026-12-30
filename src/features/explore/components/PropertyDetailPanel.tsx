@@ -7,7 +7,7 @@ import { FactList } from "@/components/ui/FactList";
 import { NetworkImage } from "@/components/ui/NetworkImage";
 import { PriceText } from "@/components/ui/PriceText";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { formatCurrencyINR, formatDateOnly, formatSharingType } from "@/lib/utils/format";
+import { formatCurrencyINR, formatDateOnly, formatFeature, formatSharingType } from "@/lib/utils/format";
 
 export interface PropertyDetailPanelProps {
   selectedPin: MapPin;
@@ -95,7 +95,7 @@ export function PropertyDetailPanel({ selectedPin, fullProperty, isPropertyLoadi
           {p.features?.length ? (
             <p className="text-body-md text-ink-2">
               <span className="font-semibold text-ink">Included: </span>
-              {p.features.join(", ")}
+              {p.features.map(formatFeature).join(", ")}
             </p>
           ) : null}
 

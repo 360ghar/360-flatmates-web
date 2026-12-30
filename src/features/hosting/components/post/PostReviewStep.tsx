@@ -1,6 +1,6 @@
 import { NetworkImage } from "@/components/ui/NetworkImage";
 import type { ListingDraftForm } from "@/features/hosting/lib/listing-payload";
-import { formatRent, humanizeSnakeCase } from "@/lib/utils";
+import { formatFeature, formatRent, humanizeSnakeCase } from "@/lib/utils";
 
 export function PostReviewStep({ form }: { form: ListingDraftForm }) {
   const photos = form.image_urls ?? [];
@@ -35,10 +35,10 @@ export function PostReviewStep({ form }: { form: ListingDraftForm }) {
         )}
         <p><span className="font-semibold text-ink">Photos:</span> {photos.length > 0 ? `${photos.length} photo${photos.length > 1 ? "s" : ""}` : "None"}</p>
         {(form.features?.length ?? 0) > 0 && (
-          <p><span className="font-semibold text-ink">Features:</span> {form.features?.join(", ")}</p>
+          <p><span className="font-semibold text-ink">Features:</span> {form.features?.map(formatFeature).join(", ")}</p>
         )}
         {(form.society_amenities?.length ?? 0) > 0 && (
-          <p><span className="font-semibold text-ink">Amenities:</span> {form.society_amenities?.join(", ")}</p>
+          <p><span className="font-semibold text-ink">Amenities:</span> {form.society_amenities?.map(formatFeature).join(", ")}</p>
         )}
       </div>
       {photos.length > 0 && (

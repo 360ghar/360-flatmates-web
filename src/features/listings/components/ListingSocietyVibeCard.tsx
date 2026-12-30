@@ -20,7 +20,7 @@ export function ListingSocietyVibeCard({ property }: { property: Property }) {
         {vibes.length > 0 ? (
           <div>
             <dt className="text-caption text-ink-3">Residents describe it as</dt>
-            <dd className="mt-0.5 text-body-lg text-ink">{vibes.map((tag) => tag.replace(/[-_]/g, " ")).join(", ")}</dd>
+            <dd className="mt-0.5 text-body-lg text-ink">{vibes.map(formatFeature).join(", ")}</dd>
           </div>
         ) : null}
         {amenities.length > 0 ? (

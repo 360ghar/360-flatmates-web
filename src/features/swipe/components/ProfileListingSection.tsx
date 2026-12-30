@@ -1,10 +1,10 @@
 import { FactList } from "@/components/ui/FactList";
-import { formatDateOnly, humanizeSnakeCase } from "@/lib/utils/format";
+import { formatDateOnly, formatFeature, humanizeSnakeCase } from "@/lib/utils/format";
 import type { SwipeProfile } from "@/features/swipe/lib/swipeDeck.types";
 
 export function ProfileListingSection({ profile }: { profile: SwipeProfile }) {
   const listingAmenities = [...(profile.amenities ?? []), ...(profile.features ?? [])].filter(Boolean);
-  const uniqueAmenities = Array.from(new Set(listingAmenities));
+  const uniqueAmenities = Array.from(new Set(listingAmenities.map(formatFeature)));
   const hasListing =
     Boolean(profile.hasListing) ||
     Boolean(profile.propertyTitle) ||
@@ -44,7 +44,7 @@ export function ProfileListingSection({ profile }: { profile: SwipeProfile }) {
       {uniqueAmenities.length > 0 ? (
         <p className="text-body-md text-ink-2">
           <span className="font-semibold text-ink">Included: </span>
-          {uniqueAmenities.slice(0, 12).map(humanizeSnakeCase).join(", ")}
+          {uniqueAmenities.slice(0, 12).join(", ")}
         </p>
       ) : null}
       {profile.videoTourUrl ? (
