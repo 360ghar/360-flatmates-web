@@ -169,7 +169,8 @@ describe("useConversations hooks", () => {
       result.current.mutate({
         conversationId: 5,
         payload: { body: "Hello" },
-        senderId: 101
+        senderId: 101,
+        tempId: -1
       });
 
       await waitFor(() => expect(result.current.isSuccess).toBe(true));
@@ -198,14 +199,15 @@ describe("useConversations hooks", () => {
       result.current.mutate({
         conversationId: 5,
         payload: { body: "Hello" },
-        senderId: 101
+        senderId: 101,
+        tempId: -1
       });
 
       await waitFor(() => expect(mockRequest).toHaveBeenCalled());
       const call = mockRequest.mock.calls[0][0];
       expect(call.method).toBe("POST");
       expect(call.path).toBe("/flatmates/conversations/5/messages");
-      expect(call.body).toEqual({ body: "Hello" });
+      expect(call.body).toEqual({ body: "Hello", metadata: { client_id: -1 } });
     });
   });
 });

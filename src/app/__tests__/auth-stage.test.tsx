@@ -197,7 +197,7 @@ describe("auth stage", () => {
       searchStore.getState().setFilters({ q: MINE });
       searchStore.getState().addRecentSearch(MINE);
       onboardingStore.getState().patchDraft({ location: { city: MINE } } as never);
-      chatStore.getState().addFailedSend({ id: -1, conversation_id: 1, body: MINE } as never);
+      chatStore.getState().putUnsent({ id: -1, conversation_id: 1, body: MINE } as never);
       createSavedSearch({ name: MINE, filters: {} });
       createSearchAlert({ name: MINE, filters: {}, frequency: "daily", channels: [] } as never);
       saveDraft({ form: { title: MINE }, currentStep: 1 });

@@ -31,14 +31,16 @@ Scroll management is deliberate. The component tracks whether the user is pinned
 
 ## Sending a message, optimistically
 
-`useSendMessage` in `src/features/chat/hooks/useConversations.ts` is the send mutation, and it uses TanStack Query's optimistic update contract to make the user's own message appear instantly.
+`useSendMessage` in `src/features/chat/hooks/useConversations.ts` is the send mutation. A message the server has not confirmed lives in `chatStore.unsent`, apart from the fetched pages, so no refetch can hide it. `threadMessages` (`src/features/chat/lib/adapters.ts`) joins the two when the page reads them.
 
-1. **`onMutate`.** The page mints a negative temp id (via `nextTempMessageId`, which decrements from `-1` so it can never collide with a positive backend id). The mutation cancels any in-flight `messages` queries for this conversation, snapshots the current cache, and appends an optimistic `MessageOut` tagged with `metadata: { __optimistic: true }` to every cached page. The bubble adapter then renders that message with `status: "sending"`.
-2. **`onError`.** The optimistic message is intentionally left in cache. The page adds the temp id to a `failedIds` set, so the bubble re-renders as `status: "failed"` with a retry control. Removing it here would make the user's text vanish on a transient network error, which is worse than showing a retry.
-3. **`onSuccess`.** The temp message is swapped in place for the authoritative server message. This matters for the Broadcast echo: when the `new_message` event arrives a moment later, the real id is already in the cache, so the user's own message never double-renders.
-4. **`onSettled`.** When no other send is on its way, it invalidates the `messages` page query (to reconcile ordering and read receipts) and the `conversations` list (to refresh the preview and unread badge). While another send is pending it waits: a refetch then would drop that bubble. A failed bubble lives in `chatStore`, so a refetch does not touch it.
+1. **`onMutate`.** The page mints a negative temp id with `nextTempId`, and the mutation puts the message in `chatStore.unsent`. The bubble renders with `status: "sending"`. The POST carries the temp id as `metadata.client_id`, and the backend stores and returns it.
+2. **`onError`.** The message stays in `chatStore.unsent`, now marked `__failed`. The bubble renders as `status: "failed"` with a retry control.
+3. **`onSuccess`.** The server message goes into the newest cached page and the unsent copy is removed.
+4. **`onSettled`.** It invalidates the `messages` query (to reconcile ordering and read receipts) and the `conversations` list (to refresh the preview and unread badge).
 
-Retrying a failed message reuses the same temp id (passed as `retryTempId`), clears it from the `failedIds` set, and re-runs the mutation. The `onMutate` step drops any prior copy carrying that temp id before appending the fresh optimistic bubble, so there is no duplicate.
+A live update or the fallback check can fetch the stored message before the answer to the POST arrives, or that answer can be lost. `threadMessages` then sees the same `client_id` in the page and leaves the unsent copy out, so the message shows once.
+
+Retrying a failed message reuses the same temp id, so the fresh "sending" copy replaces the failed one.
 
 ## Real-time refresh via Supabase Broadcast
 
@@ -59,11 +61,10 @@ sequenceDiagram
     participant S as Supabase Broadcast
     U->>P: types "Hi" + Enter
     P->>M: mutate(tempId=-1)
-    M->>Q: onMutate: append optimistic msg
-    Q-->>P: bubble renders (sending)
-    M->>B: POST /conversations/{id}/messages
+    M->>P: onMutate: chatStore.unsent, bubble renders (sending)
+    M->>B: POST /conversations/{id}/messages (client_id=-1)
     B-->>M: 200 + server message (id=42)
-    M->>Q: onSuccess: swap tempId for id=42
+    M->>Q: onSuccess: add id=42, drop the unsent copy
     M->>Q: onSettled: invalidate messages + conversations
     B-->>S: Broadcast echo {type:"new_message", id=42}
     S->>Q: invalidate messages page
@@ -73,7 +74,7 @@ sequenceDiagram
 
 ## Local draft and UI state
 
-`chatStore` (`src/features/chat/store.ts`) is the Zustand vanilla store that holds the per-conversation draft text, typing indicators, the active conversation id, and the info-panel toggle. It follows the project's vanilla `createStore()` pattern (no `create()` hook wrapper), so it can be read from React via `useStore(chatStore, selector)` and from non-React code alike. The store is intentionally small and client-only: server state (the messages themselves, the conversation metadata) always lives in TanStack Query, never in this store, per the project's state-management rules. Drafts are keyed by conversation id so switching threads preserves what you were typing, and `setDraftMessage` short-circuits when the value has not changed to avoid redundant renders.
+`chatStore` (`src/features/chat/store.ts`) is the Zustand vanilla store that holds the unsent messages of each conversation: on their way, or failed. It is kept in memory only and cleared on sign-out. Confirmed messages and conversation metadata always live in TanStack Query. The text in the composer is local state of the thread.
 
 ## Creating a conversation
 

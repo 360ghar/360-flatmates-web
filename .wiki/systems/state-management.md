@@ -44,7 +44,7 @@ The one exception is auth: `authStore` does hold the Supabase `Session` and `Use
 | `searchStore` | `src/lib/stores/search-store.ts` | `filters` (defaults in `DEFAULT_SEARCH_FILTERS`), `recentSearches` | Yes (filters, recentSearches) |
 | `mapStore` | `src/features/explore/store.ts` | Map `center`, `zoom`, and `hasSeededCenter` (the map was centred on the user's city once) | No |
 | `onboardingStore` | `src/features/onboarding/store.ts` | `currentStep`, `OnboardingDraft` (validated through `onboardingDraftSchema`) | Yes (currentStep, draft) |
-| `chatStore` | `src/features/chat/store.ts` | `activeConversationId`, per-conversation `draftMessages`, `isTyping` flags, `showInfoPanel` | No |
+| `chatStore` | `src/features/chat/store.ts` | `unsent`: messages per conversation that are on their way or failed | No |
 
 Each store is created through a `createXStore()` factory and exported as a singleton, so tests can build an isolated instance if they need to.
 

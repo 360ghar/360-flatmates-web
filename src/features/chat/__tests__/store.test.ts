@@ -13,21 +13,21 @@ const failed = (id: number, conversation_id = 7): MessageOut => ({
 });
 
 // W7 regression: failed sends survive outside the query cache.
-describe("chatStore failed sends", () => {
+describe("chatStore unsent messages", () => {
   beforeEach(() => chatStore.getState().reset());
 
   it("adds, replaces by temp id, and removes", () => {
-    chatStore.getState().addFailedSend(failed(-1));
-    chatStore.getState().addFailedSend(failed(-1));
-    chatStore.getState().addFailedSend(failed(-2));
-    expect(chatStore.getState().failedSends[7].map((m) => m.id)).toEqual([-1, -2]);
-    chatStore.getState().removeFailedSend(7, -1);
-    expect(chatStore.getState().failedSends[7].map((m) => m.id)).toEqual([-2]);
+    chatStore.getState().putUnsent(failed(-1));
+    chatStore.getState().putUnsent(failed(-1));
+    chatStore.getState().putUnsent(failed(-2));
+    expect(chatStore.getState().unsent[7].map((m) => m.id)).toEqual([-1, -2]);
+    chatStore.getState().removeUnsent(7, -1);
+    expect(chatStore.getState().unsent[7].map((m) => m.id)).toEqual([-2]);
   });
 
   it("reset clears every conversation", () => {
-    chatStore.getState().addFailedSend(failed(-1, 3));
+    chatStore.getState().putUnsent(failed(-1, 3));
     chatStore.getState().reset();
-    expect(chatStore.getState().failedSends).toEqual({});
+    expect(chatStore.getState().unsent).toEqual({});
   });
 });

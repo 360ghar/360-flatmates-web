@@ -90,16 +90,8 @@ interface SendMessageVars {
   payload: MessageCreate;
   /** Caller-supplied sender id so the optimistic bubble renders on the right. */
   senderId: number;
-  /** When retrying a failed message, reuse its temp id instead of minting one. */
-  tempId?: number;
-}
-
-interface SendMessageContext {
+  /** Negative id of the bubble until the server gives a real one (`nextTempId`). A retry reuses it. */
   tempId: number;
-  conversationId: number;
-  previous: Array<
-    [readonly unknown[], InfiniteData<MessageCursorPage> | undefined]
-  >;
 }
 
 /** Locate the single infinite-query cache entry for a conversation's messages. */
@@ -110,95 +102,44 @@ function messagePageKey(conversationId: number) {
 }
 
 // Negative ids mark optimistic messages. Seeded from the clock so an id is
-// never reused after a remount: failed sends outlive the component in
+// never reused after a remount: unsent messages outlive the component in
 // chatStore, and a reused id would overwrite one (W7).
 let tempIdSeq = 0;
-function nextTempId(): number {
+export function nextTempId(): number {
   tempIdSeq = (tempIdSeq + 1) % 1000;
   return -(Date.now() * 1000 + tempIdSeq);
 }
 
-const SEND_MESSAGE_KEY = ["send-message"];
+function unsentMessage({ conversationId, payload, senderId, tempId }: SendMessageVars, failed: boolean): MessageOut {
+  return {
+    id: tempId,
+    conversation_id: conversationId,
+    sender_id: senderId,
+    body: payload.body,
+    attachment_url: payload.attachment_url,
+    message_type: payload.message_type ?? "text",
+    metadata: failed ? { __failed: true } : null,
+    created_at: new Date().toISOString()
+  };
+}
 
 export function useSendMessage() {
   const queryClient = useQueryClient();
 
-  return useMutation<MessageOut, Error, SendMessageVars, SendMessageContext>({
-    mutationKey: SEND_MESSAGE_KEY,
-    mutationFn: ({ conversationId, payload }) =>
+  return useMutation<MessageOut, Error, SendMessageVars>({
+    // The server gives the metadata back, so a fetched page shows which unsent message arrived.
+    mutationFn: ({ conversationId, payload, tempId }) =>
       apiClient.request<MessageOut>({
         method: "POST",
         path: `/flatmates/conversations/${conversationId}/messages`,
-        body: payload
+        body: { ...payload, metadata: { ...payload.metadata, client_id: tempId } }
       }),
 
-    onMutate: async ({ conversationId, payload, senderId, tempId }) => {
-      const filter = messagePageKey(conversationId);
-      await queryClient.cancelQueries(filter);
+    onMutate: (vars) => chatStore.getState().putUnsent(unsentMessage(vars, false)),
 
-      const previous = queryClient.getQueriesData<
-        InfiniteData<MessageCursorPage>
-      >(filter);
-      const id = tempId ?? nextTempId();
-      chatStore.getState().removeFailedSend(conversationId, id);
+    onError: (_err, vars) => chatStore.getState().putUnsent(unsentMessage(vars, true)),
 
-      const optimistic: MessageOut = {
-        id,
-        conversation_id: conversationId,
-        sender_id: senderId,
-        body: payload.body,
-        attachment_url: payload.attachment_url,
-        message_type: payload.message_type ?? "text",
-        metadata: { __optimistic: true },
-        created_at: new Date().toISOString()
-      };
-
-      // Append the optimistic message to the newest page (the first one); drop
-      // any prior failed copy carrying the same temp id (retry path).
-      for (const [key, data] of previous) {
-        if (!data) continue;
-        queryClient.setQueryData<InfiniteData<MessageCursorPage>>(key, {
-          ...data,
-          pages: data.pages.map((page, index) =>
-            index === 0
-              ? { ...page, items: [...page.items.filter((m) => m.id !== id), optimistic] }
-              : page
-          )
-        });
-      }
-
-      return { tempId: id, conversationId, previous };
-    },
-
-    onError: (_err, { conversationId, payload, senderId }, context) => {
-      // Move the bubble out of the query cache into chatStore: a refetch
-      // (realtime event, fallback polling) would otherwise erase the text.
-      if (!context) return;
-      for (const [key, data] of queryClient.getQueriesData<
-        InfiniteData<MessageCursorPage>
-      >(messagePageKey(conversationId))) {
-        if (!data) continue;
-        queryClient.setQueryData<InfiniteData<MessageCursorPage>>(key, {
-          ...data,
-          pages: data.pages.map((page) => ({
-            ...page,
-            items: page.items.filter((m) => m.id !== context.tempId)
-          }))
-        });
-      }
-      chatStore.getState().addFailedSend({
-        id: context.tempId,
-        conversation_id: conversationId,
-        sender_id: senderId,
-        body: payload.body,
-        attachment_url: payload.attachment_url,
-        message_type: payload.message_type ?? "text",
-        metadata: { __optimistic: true, __failed: true },
-        created_at: new Date().toISOString()
-      });
-    },
-
-    onSuccess: (serverMessage, { conversationId }, context) => {
+    onSuccess: (serverMessage, { conversationId, tempId }) => {
       // Audit F6 #3: dedup guard + stable created_at sort. The previous
       // implementation always appended `serverMessage` to the end, which
       // could violate the chronological order if the server's `created_at`
@@ -212,9 +153,7 @@ export function useSendMessage() {
         queryClient.setQueryData<InfiniteData<MessageCursorPage>>(key, {
           ...data,
           pages: data.pages.map((page, index) => {
-            const filtered = page.items.filter(
-              (m) => m.id !== context?.tempId && m.id !== serverMessage.id
-            );
+            const filtered = page.items.filter((m) => m.id !== serverMessage.id);
             // The sent message belongs to the newest page.
             if (index !== 0) return { ...page, items: filtered };
             const merged = [...filtered, serverMessage];
@@ -227,12 +166,10 @@ export function useSendMessage() {
           })
         });
       }
+      chatStore.getState().removeUnsent(conversationId, tempId);
     },
 
-    // The server does not have a message that is still on its way yet, so a refetch
-    // now would drop its bubble: the last send of a series refetches for all.
     onSettled: (_data, _error, { conversationId }) => {
-      if (queryClient.isMutating({ mutationKey: SEND_MESSAGE_KEY }) > 1) return;
       queryClient.invalidateQueries(messagePageKey(conversationId));
       queryClient.invalidateQueries({ queryKey: ["conversations"] });
     }

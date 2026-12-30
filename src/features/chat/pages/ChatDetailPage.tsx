@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, type ReactNode } from "react";
 import { useStore } from "zustand";
 import { useNavigate, useParams } from "react-router";
-import { useConversation, useMessages, useSendMessage, useMarkConversationRead } from "@/features/chat/hooks/useConversations";
+import { nextTempId, useConversation, useMessages, useSendMessage, useMarkConversationRead } from "@/features/chat/hooks/useConversations";
 import { useMyProfile } from "@/hooks/queries/useProfiles";
 import { useCreateVisit } from "@/features/visits/hooks/useVisits";
 import { visitDateToUtcIso } from "@/features/visits/lib/schedule";
@@ -9,7 +9,7 @@ import { useReportUserMutation } from "@/hooks/queries/useReports";
 import { peerName } from "@/lib/api/peer-fields";
 import { userMessage } from "@/lib/api/errors";
 import { useBlockUser } from "@/features/settings/hooks/useBlocks";
-import { messageToChatBubbleProps } from "@/features/chat/lib/adapters";
+import { messageToChatBubbleProps, threadMessages } from "@/features/chat/lib/adapters";
 import type { ChatMessageData } from "@/features/chat/components/ChatMessageBubble";
 import { ChatThreadSkeleton } from "@/features/chat/components/ChatThreadSkeleton";
 import { ErrorState } from "@/components/ui/StateViews";
@@ -22,7 +22,7 @@ import { uiStore } from "@/lib/stores/ui-store";
 import { chatStore } from "@/features/chat/store";
 import type { MessageOut } from "@/lib/api/types";
 
-const NO_FAILED_SENDS: MessageOut[] = [];
+const NO_UNSENT: MessageOut[] = [];
 
 export function ChatDetailPage() {
   const { id } = useParams();
@@ -48,10 +48,7 @@ export function ChatDetailPage() {
 
   const blockUser = useBlockUser();
 
-  const failedSends = useStore(
-    chatStore,
-    (state) => state.failedSends[conversationId] ?? NO_FAILED_SENDS
-  );
+  const unsent = useStore(chatStore, (state) => state.unsent[conversationId] ?? NO_UNSENT);
 
   // Audit F6 #4: mark the conversation as read when it opens and whenever the
   // tab regains visibility. In the split view this page stays mounted between
@@ -74,29 +71,24 @@ export function ChatDetailPage() {
   }, [conversationId]);
 
   const myUserId = myProfile?.id ?? 0;
-  const messages = useMemo<ChatMessageData[]>(() => {
-    // Page 0 holds the newest messages and each next page is older, so read the
-    // pages from last to first. Inside a page the messages run oldest to newest.
-    const flat = messagesData ? [...messagesData.pages].reverse().flatMap((p) => p.items) : [];
-    const sent = flat.map((msg) => {
-      const base = messageToChatBubbleProps(msg, myUserId);
-      return msg.id < 0 ? { ...base, status: "sending" as const } : base;
-    });
-    const failed = failedSends.map((msg) => ({
-      ...messageToChatBubbleProps(msg, myUserId),
-      status: "failed" as const
-    }));
-    return [...sent, ...failed];
-  }, [messagesData, myUserId, failedSends]);
+  const messages = useMemo<ChatMessageData[]>(
+    () =>
+      threadMessages(messagesData?.pages ?? [], unsent).map((msg) => {
+        const base = messageToChatBubbleProps(msg, myUserId);
+        // A negative id is a message the server has not given an id yet.
+        return msg.id < 0 ? { ...base, status: msg.metadata?.__failed ? "failed" : "sending" } : base;
+      }),
+    [messagesData, myUserId, unsent]
+  );
 
   const sendBody = useCallback(
-    (body: string, retryTempId?: number) => {
+    (body: string, tempId = nextTempId()) => {
       if (!myUserId) return; // Send stays disabled until the profile loads.
       sendMessage.mutate({
         conversationId,
         payload: { body },
         senderId: myUserId,
-        ...(retryTempId !== undefined ? { tempId: retryTempId } : {})
+        tempId
       });
     },
     [conversationId, myUserId, sendMessage]
@@ -107,10 +99,10 @@ export function ChatDetailPage() {
   const handleRetryMessage = useCallback(
     (messageId: string) => {
       const tempId = Number(messageId);
-      const failed = failedSends.find((m) => m.id === tempId);
+      const failed = unsent.find((m) => m.id === tempId);
       if (failed?.body) sendBody(failed.body, tempId);
     },
-    [failedSends, sendBody]
+    [unsent, sendBody]
   );
 
   if (Number.isNaN(conversationId) || conversationId <= 0) {

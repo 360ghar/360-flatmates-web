@@ -1,36 +1,29 @@
 import { createStore } from "zustand/vanilla";
 import type { MessageOut } from "@/lib/api/types";
 
-/** Messages whose send failed, per conversation. Kept outside the query
- *  cache so a refetch or leaving the chat never drops the user's text. */
+/** Messages the server has not answered for yet, or refused (`metadata.__failed`),
+ *  per conversation. Kept outside the query cache so a refetch or leaving the
+ *  chat never drops the user's text. `threadMessages` joins them to the fetched pages. */
 export interface ChatStoreState {
-  failedSends: Record<number, MessageOut[]>;
-  addFailedSend: (message: MessageOut) => void;
-  removeFailedSend: (conversationId: number, tempId: number) => void;
+  unsent: Record<number, MessageOut[]>;
+  /** Add the message at the end, or replace the one with the same temp id. */
+  putUnsent: (message: MessageOut) => void;
+  removeUnsent: (conversationId: number, tempId: number) => void;
   reset: () => void;
 }
 
 export const chatStore = createStore<ChatStoreState>()((set) => ({
-  failedSends: {},
-  addFailedSend: (message) =>
+  unsent: {},
+  putUnsent: (message) =>
     set((state) => {
-      const list = (state.failedSends[message.conversation_id] ?? []).filter(
-        (m) => m.id !== message.id
-      );
-      return {
-        failedSends: { ...state.failedSends, [message.conversation_id]: [...list, message] }
-      };
+      const list = (state.unsent[message.conversation_id] ?? []).filter((m) => m.id !== message.id);
+      return { unsent: { ...state.unsent, [message.conversation_id]: [...list, message] } };
     }),
-  removeFailedSend: (conversationId, tempId) =>
+  removeUnsent: (conversationId, tempId) =>
     set((state) => {
-      const list = state.failedSends[conversationId];
+      const list = state.unsent[conversationId];
       if (!list?.some((m) => m.id === tempId)) return state;
-      return {
-        failedSends: {
-          ...state.failedSends,
-          [conversationId]: list.filter((m) => m.id !== tempId)
-        }
-      };
+      return { unsent: { ...state.unsent, [conversationId]: list.filter((m) => m.id !== tempId) } };
     }),
-  reset: () => set({ failedSends: {} })
+  reset: () => set({ unsent: {} })
 }));
