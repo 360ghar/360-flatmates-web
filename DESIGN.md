@@ -222,7 +222,8 @@ at one stroke weight (1.75 px web) with no container tile behind them.
   bar, which is not a heading. The `h1` hides there only when it says the same; a person's name or
   a listing's title stays on the page.
 - Public pages open with `PageBand`: a `paper-1` band with a torn bottom edge, the `h1` held to two
-  lines, one line of intro, and a small scene from 1024 px.
+  lines, one line of intro, and a small scene from 1024 px. Signed in, the same pages show the plain
+  `PageHeader`, so results start higher.
 - Focused tasks (post a listing, onboarding, role, location) use the focus layout: logo, Close, one
   column of 680, the town along the bottom, no navigation to wander off to.
 - Map and chat views fill the space under the top bar edge to edge. From 1024 px chats are a split

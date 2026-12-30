@@ -102,25 +102,22 @@ export interface PageBandProps extends PageHeaderProps {
 
 /**
  * A public page's header: a paper-1 band with a torn bottom edge across the
- * page. Inside the app shell it becomes an inset paper card instead.
+ * page. Inside the app shell it is the plain page header, so results start higher.
  */
 export function PageBand({ aside, above, className, ...header }: PageBandProps) {
   const { shell } = useContext(PageChromeContext);
-  const inner = (
-    <div className="flex items-center justify-between gap-10">
-      <div className="min-w-0 flex-1">
-        {above ? <div className="mb-4">{above}</div> : null}
-        <PageHeader back={false} {...header} />
-      </div>
-      {aside ? <div aria-hidden="true" className="hidden w-[220px] shrink-0 lg:block">{aside}</div> : null}
-    </div>
-  );
   if (shell) {
-    return <div className={cn("paper-grain mx-auto w-full max-w-[var(--page-max)] rounded-hand bg-paper-1 p-6 shadow-xs md:p-8", className)}>{inner}</div>;
+    return <PageHeader className={cn("mx-auto w-full max-w-[var(--page-max)]", className)} {...header} />;
   }
   return (
     <div className={cn("paper-edge-torn-bottom paper-grain bg-paper-1 pb-[calc(var(--torn-depth)+32px)] pt-10 md:pb-[calc(var(--torn-depth)+44px)] md:pt-14", className)}>
-      <div className="page-container">{inner}</div>
+      <div className="page-container flex items-center justify-between gap-10">
+        <div className="min-w-0 flex-1">
+          {above ? <div className="mb-4">{above}</div> : null}
+          <PageHeader back={false} {...header} />
+        </div>
+        {aside ? <div aria-hidden="true" className="hidden w-[220px] shrink-0 lg:block">{aside}</div> : null}
+      </div>
     </div>
   );
 }

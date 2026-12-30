@@ -8,9 +8,8 @@ import { useSwipeDeck } from "@/features/swipe/hooks/useSwipes";
 import { searchStore } from "@/lib/stores/search-store";
 import { propertyToListingCardProps } from "@/features/listings/lib/adapters";
 import { profileToProfileGridCardProps } from "@/features/matches/lib/adapters";
-import { PaperMiniScene } from "@/components/paper/PaperScene";
 import { chipClasses } from "@/components/ui/Chip";
-import { Page } from "@/components/ui/Layout";
+import { Page, PageHeader } from "@/components/ui/Layout";
 import { EmptyState } from "@/components/ui/StateViews";
 import { SearchBar } from "@/components/ui/SearchBar";
 import { HomeFeedSkeleton } from "@/features/home/components/HomeFeedSkeleton";
@@ -105,24 +104,23 @@ export function HomePage() {
 
   return (
     <Page width="wide">
-      <section className="paper-grain relative rounded-hand bg-paper-1 p-6 shadow-xs md:p-8 lg:grid lg:grid-cols-[minmax(0,1fr)_220px] lg:items-center lg:gap-12">
-        <div>
-          {/* The top bar greets the user; this heading says what is here. */}
-          <h1 className="text-h1 text-ink">{profile?.city ? `New for you in ${profile.city}` : "New for you"}</h1>
-          <p className="mt-2 max-w-[56ch] text-body-lg text-ink-2">Flatmates and rooms picked for how you live.</p>
-          <form role="search" className="mt-6 max-w-[560px]" onSubmit={handleSearch}>
-            <SearchBar name="q" aria-label="Search rooms and flatmates" placeholder="Search by area, name or landmark" />
-          </form>
-          <nav aria-label="Quick searches" className="mt-4 flex flex-wrap gap-2">
-            {QUICK_FILTERS.map((item) => (
-              <Link key={item} to={`/search${buildQuickFilterSearch(item)}`} className={chipClasses(false)}>
-                {item}
-              </Link>
-            ))}
-          </nav>
-        </div>
-        <PaperMiniScene prop="house" className="hidden lg:block" />
-      </section>
+      {/* The top bar greets the user; this heading says what is here. */}
+      <PageHeader
+        title={profile?.city ? `New for you in ${profile.city}` : "New for you"}
+        description="Flatmates and rooms picked for how you live."
+      />
+      <div className="flex flex-col gap-3">
+        <form role="search" className="max-w-[560px]" onSubmit={handleSearch}>
+          <SearchBar name="q" aria-label="Search rooms and flatmates" placeholder="Search by area, name or landmark" />
+        </form>
+        <nav aria-label="Quick searches" className="flex gap-2 overflow-x-auto scrollbar-none bleed-x py-1 md:mx-0 md:px-0">
+          {QUICK_FILTERS.map((item) => (
+            <Link key={item} to={`/search${buildQuickFilterSearch(item)}`} className={chipClasses(false)}>
+              {item}
+            </Link>
+          ))}
+        </nav>
+      </div>
 
       {anyLoading ? (
         <HomeFeedSkeleton />
