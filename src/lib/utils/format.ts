@@ -48,12 +48,11 @@ export function formatRent(amount: number): string {
   return `${formatCurrencyINR(amount)}/mo`;
 }
 
-/** Rent in a map-tag width: ₹22k, ₹1.5L. */
+/** Rent in a map-tag width: ₹22k, ₹1.5L. Cut, not rounded: ₹99,999 is ₹99.9k, never ₹100k. */
 export function formatRentShort(rent?: number | null): string {
   if (rent === undefined || rent === null || !Number.isFinite(rent) || rent <= 0) return "₹--";
-  const short = (value: number, unit: string) => `₹${Number.isInteger(value) ? value : value.toFixed(1)}${unit}`;
-  if (rent >= 100000) return short(rent / 100000, "L");
-  if (rent >= 1000) return short(rent / 1000, "k");
+  if (rent >= 100000) return `₹${Math.floor(rent / 10000) / 10}L`;
+  if (rent >= 1000) return `₹${Math.floor(rent / 100) / 10}k`;
   return `₹${rent}`;
 }
 
