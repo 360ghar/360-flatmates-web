@@ -1,5 +1,4 @@
-// The JavaScript that every page downloads before it can start (gzip). It was 346 kB
-// before the layouts, framer-motion, the scene art and Supabase realtime were split off.
+// The JavaScript that every page downloads before it can start (gzip).
 // When this fails, find what pulled a page-only library into the entry; do not raise it.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
