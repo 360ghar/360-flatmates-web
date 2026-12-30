@@ -175,7 +175,7 @@ const conversation = {
   matched_at: now,
 };
 
-const visit = {
+export const visit = {
   id: 301,
   user_id: 1,
   property_id: property.id,
