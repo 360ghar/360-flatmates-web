@@ -19,6 +19,7 @@ export interface ChatMessageData {
 export interface ChatMessageBubbleProps extends HTMLAttributes<HTMLDivElement> {
   message: ChatMessageData;
   showAvatar?: boolean;
+  /** Without it a failed message only says "Not sent". */
   onRetry?: (messageId: string) => void;
 }
 
@@ -63,12 +64,13 @@ export const ChatMessageBubble = memo(function ChatMessageBubble({
           {mine && message.status === "read" ? (
             <CheckCheck aria-hidden="true" className="h-3.5 w-3.5" aria-label="Read" />
           ) : null}
-          {mine && message.status === "failed" ? (
+          {mine && message.status === "failed" && !onRetry ? <span className="text-error">Not sent</span> : null}
+          {mine && message.status === "failed" && onRetry ? (
             <button
               type="button"
               aria-label="Retry sending message"
               className={cn("inline-flex items-center gap-1 rounded text-error hover:underline", focusRing)}
-              onClick={() => onRetry?.(message.id)}
+              onClick={() => onRetry(message.id)}
             >
               <AlertCircle aria-hidden="true" className="h-3.5 w-3.5" />
               Retry

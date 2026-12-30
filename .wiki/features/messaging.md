@@ -18,7 +18,7 @@ Each row in the inbox is a `ConversationRow` (`src/features/chat/components/Conv
 
 ## The thread view
 
-`ChatThread` (`src/features/chat/components/ChatThread.tsx`) is the presentational core of the thread. It is intentionally state-light: the page owns the data and the mutations, the component owns only the draft text, the scroll position, and the modal state for scheduling, blocking, and reporting. Its layout has four regions.
+`ChatThread` (`src/features/chat/components/ChatThread.tsx`) is the presentational core of the thread. It is intentionally state-light: the page owns the data and the mutations, the component owns only the draft text, the scroll position, and the modal state for scheduling, blocking, and reporting. Its layout has four regions. When the conversation status is not `active` (after an unmatch or a block) the page passes `closed`: a notice says the chat is closed, the composer is gone, and a failed message reads "Not sent" instead of offering Retry, because the backend refuses new messages and visits there.
 
 1. **Header.** Peer avatar, name, optional verified dot, mode badge, compatibility score pill, a `CloudOff` icon when `disconnected` is true, and a "Conversation options" menu with Report and Block items.
 2. **Context strip.** An optional `MatchContextCard` (the listing that sparked the match) and optional `QnACard` rows, both passed in as props.

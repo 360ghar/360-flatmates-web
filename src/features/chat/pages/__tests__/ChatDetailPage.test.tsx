@@ -22,7 +22,7 @@ const markedRead = () =>
 
 beforeEach(() => {
   request.mockReset().mockImplementation(async ({ path }: { path: string }) =>
-    path.endsWith("/messages") ? { items: [], has_more: false, next_cursor: null } : { id: 1, full_name: "Ravi", peer: { id: 7, full_name: "Aditi" }, context_property: { id: 101 } }
+    path.endsWith("/messages") ? { items: [], has_more: false, next_cursor: null } : { id: 1, status: "active", full_name: "Ravi", peer: { id: 7, full_name: "Aditi" }, context_property: { id: 101 } }
   );
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>

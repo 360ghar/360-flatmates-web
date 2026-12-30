@@ -656,6 +656,7 @@ Pill shape (999px radius), icon (16px) + text (12px semibold).
     - Attachment button: 24px, ink-3, opens file picker (images)
     - Send button: 48px circle, accent bg, send icon (white), disabled state: ink-4 bg
     - Enter = send, Shift+Enter = new line
+  - **Closed chat** (conversation status not `active`, after an unmatch or a block): no input bar, no schedule visit, no Retry; a soft notice under the header says the chat is closed
 
 **Mobile layout**: Full screen, same structure, header has back arrow.
 

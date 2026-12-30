@@ -140,6 +140,8 @@ export function ChatDetailPage() {
 
   // conversation is narrowed to non-null by the guard above
   const conv = conversation;
+  // After an unmatch or a block the backend refuses every message and visit.
+  const closed = conv.status !== "active";
 
   const participant: ChatThreadParticipant = {
     name: peerName(conv.peer),
@@ -234,8 +236,13 @@ export function ChatDetailPage() {
       loadingMore={isFetchingNextPage}
       sending={sendMessage.isPending || !myUserId}
       disconnected={!realtimeConnected}
+      closed={closed}
       notice={
-        profileError && !myUserId ? (
+        closed ? (
+          <p role="status" className="bg-surface-soft px-4 py-2 text-body-sm text-ink-2">
+            This chat is closed. You can read it, but you cannot send messages or schedule a visit.
+          </p>
+        ) : profileError && !myUserId ? (
           <div role="alert" className="flex items-center justify-between gap-3 bg-danger-soft px-4 py-2 text-body-sm text-ink">
             <span>Could not load your profile, so you cannot send messages yet.</span>
             <button type="button" onClick={() => void refetchProfile()} className="min-h-11 shrink-0 px-2 font-semibold text-danger">

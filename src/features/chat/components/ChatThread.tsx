@@ -21,6 +21,8 @@ export interface ChatThreadProps extends HTMLAttributes<HTMLElement> {
   matchContext?: MatchContextCardData;
   qna?: QnACardProps[];
   disconnected?: boolean;
+  /** The chat takes no new messages or visits: no message box, no Retry. Report and block stay. */
+  closed?: boolean;
   /** Inline strip under the header, e.g. why sending is unavailable. */
   notice?: ReactNode;
   /** True while the active send mutation is in flight (disables the send button). */
@@ -47,6 +49,7 @@ export function ChatThread({
   matchContext,
   qna = [],
   disconnected = false,
+  closed = false,
   notice,
   sending = false,
   loadingMore = false,
@@ -192,8 +195,8 @@ export function ChatThread({
         ) : null}
         {messages.length === 0 && !loadingMore ? (
           <EmptyState
-            title="Start the conversation"
-            description={`Send a message to ${participant.name} to get the conversation going.`}
+            title={closed ? "No messages" : "Start the conversation"}
+            description={closed ? undefined : `Send a message to ${participant.name} to get the conversation going.`}
             scene="chat"
             className="mt-8"
           />
@@ -208,27 +211,29 @@ export function ChatThread({
                 data-message-id={message.id}
                 message={message}
                 showAvatar={showAvatar}
-                onRetry={onRetryMessage}
+                onRetry={closed ? undefined : onRetryMessage}
               />
             );
           })
         )}
       </div>
-      <ChatComposer
-        footerRef={footerRef}
-        emojiPickerRef={emojiPickerRef}
-        draft={draft}
-        onDraftChange={setDraft}
-        showEmojiPicker={showEmojiPicker}
-        onToggleEmojiPicker={() => setShowEmojiPicker((open) => !open)}
-        onInsertEmoji={insertEmoji}
-        onScheduleVisit={() => setShowScheduleModal(true)}
-        sending={sending}
-        onSubmit={submit}
-      />
+      {closed ? null : (
+        <ChatComposer
+          footerRef={footerRef}
+          emojiPickerRef={emojiPickerRef}
+          draft={draft}
+          onDraftChange={setDraft}
+          showEmojiPicker={showEmojiPicker}
+          onToggleEmojiPicker={() => setShowEmojiPicker((open) => !open)}
+          onInsertEmoji={insertEmoji}
+          onScheduleVisit={() => setShowScheduleModal(true)}
+          sending={sending}
+          onSubmit={submit}
+        />
+      )}
 
       <ScheduleVisitModal
-        open={showScheduleModal}
+        open={showScheduleModal && !closed}
         participantName={participant.name}
         visitDate={visitDate}
         onVisitDateChange={setVisitDate}
