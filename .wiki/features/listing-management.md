@@ -29,7 +29,7 @@ A room poster's journey on 360 Flatmates is post, review, manage, edit. The post
 | 7 | `preferences` | none |
 | 8 | `review` | steps 1 and 2 |
 
-The backend takes photos as hosted URLs only. Each photo is uploaded when it is picked: `useListingPhotoUpload` (`src/features/hosting/hooks/useListingPhotoUpload.ts`) converts it to WebP and sends it to `POST /upload` with `folder_type=property_image`. The form keeps the returned `public_url` in `image_urls`, so the draft holds hosted URLs only. Publish waits until every upload is done. The backend makes the first URL the main photo. The listing edit page adds photos the same way and sends the new `image_urls` list.
+The backend takes photos as hosted URLs only. Each photo is uploaded when it is picked: `useListingPhotoUpload` (`src/features/hosting/hooks/useListingPhotoUpload.ts`) converts it to WebP and sends it to `POST /upload` with `folder_type=generic` (the route refuses `property_image`). The form keeps the returned `public_url` in `image_urls`, so the draft holds hosted URLs only. Publish waits until every upload is done. The backend makes the first URL the main photo. The listing edit page adds photos the same way and sends the new `image_urls` list.
 
 `toPropertyCreate` (`src/features/hosting/lib/listing-payload.ts`) builds the `POST /properties` body. It sends `base_price` equal to `monthly_rent` for a rent listing, sends the address as `full_address`, and sends only the keys that `PropertyCreate` declares. Any other key is a 422.
 

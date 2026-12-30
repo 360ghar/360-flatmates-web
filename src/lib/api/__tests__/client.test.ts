@@ -512,7 +512,7 @@ describe("HttpApiClient.request", () => {
   it("sends a FormData body as is, with no JSON Content-Type", async () => {
     mockFetch.mockResolvedValue(jsonResponse({ ok: true }, 201));
     const form = new FormData();
-    form.append("folder_type", "property_image");
+    form.append("folder_type", "generic");
     await createTestClient().request({ method: "POST", path: "/upload", body: form });
     const init = mockFetch.mock.calls[0][1] as RequestInit;
     expect(init.body).toBe(form);

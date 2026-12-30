@@ -220,6 +220,15 @@ export async function installApiMocks(page: Page) {
     const method = request.method();
     const path = pathFor(route);
 
+    if (path === "/upload") {
+      // As the backend (_FORM_FOLDER_TYPES in endpoints/upload.py): this route takes no property folder. The body is multipart.
+      const folder = /name="folder_type"\r\n\r\n([^\r]*)/.exec(request.postDataBuffer()?.toString("latin1") ?? "")?.[1];
+      if (!["avatar", "generic", "document_lease", "document_maintenance", "document_general"].includes(folder ?? "")) {
+        return json(route, { error: { code: "FOLDER_TYPE_NOT_ALLOWED", message: `folder_type '${folder}' is not allowed` } }, 422);
+      }
+      return json(route, { file_path: "generic/photo.webp", public_url: property.main_image_url, file_type: "image", file_size: 1, content_type: "image/webp" }, 201);
+    }
+
     if (method !== "GET") {
       const posted = request.postDataJSON() as Record<string, unknown> | null;
       if (path === "/flatmates/swipes") return json(route, { did_match: true, match_id: 501, conversation_id: conversation.id }, 201);

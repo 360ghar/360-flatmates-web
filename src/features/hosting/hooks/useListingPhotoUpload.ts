@@ -20,7 +20,8 @@ export async function uploadListingPhoto(file: File): Promise<string> {
   }
   const form = new FormData();
   form.append("file", blob, blob === file ? file.name : `photo.${blob.type.split("/")[1] || "jpg"}`);
-  form.append("folder_type", "property_image");
+  // POST /upload refuses "property_image": only POST /upload/presigned takes it.
+  form.append("folder_type", "generic");
   const result = await apiClient.request<Schemas["UploadResult"], FormData>({
     method: "POST",
     path: "/upload",

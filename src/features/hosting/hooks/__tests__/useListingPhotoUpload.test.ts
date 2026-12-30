@@ -20,12 +20,12 @@ describe("listing photo upload", () => {
     mockRequest.mockReset();
   });
 
-  it("posts the file to /upload as a property image and returns its hosted URL", async () => {
+  it("posts the file to /upload in the generic folder and returns its hosted URL", async () => {
     mockRequest.mockResolvedValue({ public_url: "https://cdn.test/a.webp" });
     await expect(uploadListingPhoto(photo("a.jpg"))).resolves.toBe("https://cdn.test/a.webp");
     const req = mockRequest.mock.calls[0][0] as { method: string; path: string; body: FormData };
     expect(req).toMatchObject({ method: "POST", path: "/upload" });
-    expect(req.body.get("folder_type")).toBe("property_image");
+    expect(req.body.get("folder_type")).toBe("generic");
     expect((req.body.get("file") as File).name).toBe("a.jpg");
   });
 

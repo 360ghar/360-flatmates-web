@@ -95,6 +95,10 @@ test("listing builder submits into moderation review", async ({ page }) => {
 
   for (const heading of ["Property Details", "Room Details", "Amenities", "Photos", "Preferences"]) {
     await expect(page.getByRole("heading", { name: heading })).toBeVisible();
+    if (heading === "Photos") {
+      await page.getByLabel("Listing photos", { exact: true }).setInputFiles("public/logo.webp");
+      await expect(page.getByRole("button", { name: "Remove photo 1" })).toBeVisible();
+    }
     await page.getByRole("button", { name: "Next", exact: true }).click();
   }
   await expect(page.getByRole("heading", { name: "Review & Publish" })).toBeVisible();
