@@ -12,8 +12,8 @@ const actionLabels: Record<ReportAction, string> = {
   escalate: "Escalate"
 };
 
-const actionVariantMap: Record<ReportAction, "primary" | "secondary" | "tertiary"> = {
-  suspend_user: "primary",
+const actionVariantMap: Record<ReportAction, "destructive" | "secondary" | "tertiary"> = {
+  suspend_user: "destructive",
   warn_user: "secondary",
   escalate: "secondary",
   dismiss: "tertiary",
@@ -86,6 +86,9 @@ export function ModerationReportActionModal({
       }
     >
       <div className="flex flex-col gap-4">
+        {report?.notes ? (
+          <blockquote className="whitespace-pre-line border-l-2 border-ink-4 pl-3 text-body-md text-ink">{report.notes}</blockquote>
+        ) : null}
         {isSuspend && report ? (
           <div className="rounded-cut-md border border-error/30 bg-error-soft p-3 text-caption text-error">
             <p className="font-semibold">

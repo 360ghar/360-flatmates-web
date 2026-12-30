@@ -43,6 +43,10 @@ export function ModerationReportRow({
           </Badge>
         </div>
 
+        {report.notes ? (
+          <p className="max-w-[65ch] whitespace-pre-line text-body-md text-ink">{report.notes}</p>
+        ) : null}
+
         <div className="flex items-center gap-3 text-caption text-ink-3">
           {report.created_at && (
             <span suppressHydrationWarning>{new Date(report.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</span>
@@ -86,7 +90,8 @@ export function ModerationReportRow({
           </Button>
           <Button
             size="compact"
-            variant="destructive"
+            variant="tertiary"
+            className="text-error"
             disabled={actionsDisabled}
             leadingIcon={<Ban aria-hidden="true" className="h-4 w-4" />}
             onClick={() => onAction("suspend_user")}
