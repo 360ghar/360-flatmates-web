@@ -48,6 +48,11 @@ const eslintConfig = tseslint.config(
   },
   // Layers (AGENTS.md "Project structure"): app -> features -> shared.
   {
+    files: ["src/app/**"],
+    ignores: ["**/__tests__/**", "**/*.test.*"],
+    rules: { "no-restricted-imports": ["error", { paths: [fullMotion] }] }
+  },
+  {
     files: ["src/components/**", "src/hooks/**", "src/lib/**"],
     ignores: ["**/__tests__/**", "**/*.test.*"],
     rules: {
