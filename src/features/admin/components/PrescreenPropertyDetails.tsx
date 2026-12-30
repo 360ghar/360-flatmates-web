@@ -1,10 +1,9 @@
-import { Flag } from "lucide-react";
 import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { NetworkImage } from "@/components/ui/NetworkImage";
 import { PriceText } from "@/components/ui/PriceText";
-import { humanizeSnakeCase, formatSharingType } from "@/lib/utils";
+import { formatFeature, humanizeSnakeCase, formatSharingType } from "@/lib/utils";
 import type { ListingModerationStatus } from "@/lib/data";
 import type { PropertyDetail } from "@/lib/api/types";
 import { ownerListingStatus, propertyImageUrls, readListingPreferences } from "@/lib/api/property-fields";
@@ -108,7 +107,7 @@ export function PrescreenPropertyDetails({ property }: { property: PropertyDetai
       {property.features && property.features.length > 0 && (
         <Card as="section" variant="compact">
           <h3 className="text-h3 text-ink">Features</h3>
-          <p className="mt-2 text-body-md text-ink-2">{property.features.map(humanizeSnakeCase).join(", ")}</p>
+          <p className="mt-2 text-body-md text-ink-2">{property.features.map(formatFeature).join(", ")}</p>
         </Card>
       )}
 
@@ -141,21 +140,11 @@ export function PrescreenPropertyDetails({ property }: { property: PropertyDetai
         </Card>
       ) : null}
 
-      {/* AI Pre-Screen Flags */}
+      {/* The owner's own tags, not a check result */}
       {property.tags && property.tags.length > 0 && (
         <Card as="section" variant="compact">
-          <h3 className="text-h3 text-ink">AI Flags</h3>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {property.tags.map((tag) => (
-              <Badge
-                key={tag}
-                tone="warning"
-                icon={<Flag aria-hidden="true" className="h-3 w-3" />}
-              >
-                {humanizeSnakeCase(tag)}
-              </Badge>
-            ))}
-          </div>
+          <h3 className="text-h3 text-ink">Tags</h3>
+          <p className="mt-2 text-body-md text-ink-2">{property.tags.map(formatFeature).join(", ")}</p>
         </Card>
       )}
 
