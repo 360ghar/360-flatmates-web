@@ -20,6 +20,7 @@ export function LoginPasswordStep({
 }: LoginPasswordStepProps) {
   return (
     <form
+      className="mt-4"
       onSubmit={(e) => {
         e.preventDefault();
         onSubmit();
@@ -31,7 +32,6 @@ export function LoginPasswordStep({
         autoComplete="current-password"
         value={password}
         onChange={(e) => onPasswordChange(e.target.value)}
-        className="mt-4"
         autoFocus
       />
       <div className="mt-2 flex justify-end">

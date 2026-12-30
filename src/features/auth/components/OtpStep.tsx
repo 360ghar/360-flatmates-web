@@ -36,6 +36,7 @@ export function OtpStep({
 }: OtpStepProps) {
   return (
     <form
+      className="mt-4"
       onSubmit={(e) => {
         e.preventDefault();
         onSubmit();
@@ -50,7 +51,6 @@ export function OtpStep({
         maxLength={EXPECTED_OTP_LENGTH}
         value={otp}
         onChange={(e) => onOtpChange(e.target.value.replace(/\D/g, "").slice(0, EXPECTED_OTP_LENGTH))}
-        className="mt-4"
         autoFocus
         helperText={`Sent to ${maskIdentifier(identifier)}`}
       />

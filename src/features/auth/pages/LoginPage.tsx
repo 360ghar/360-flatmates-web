@@ -106,9 +106,11 @@ export function LoginPage() {
           <p className="mt-2 text-body-md text-ink-2">
             Set a password to secure your account and finish signing in.
           </p>
-          <p className="mt-1 text-caption text-ink-3">
-            For <span className="font-semibold text-ink-2">{maskIdentifier(resolvedIdentifier)}</span>
-          </p>
+          {resolvedIdentifier ? (
+            <p className="mt-1 text-caption text-ink-3">
+              For <span className="font-semibold text-ink-2">{maskIdentifier(resolvedIdentifier)}</span>
+            </p>
+          ) : null}
           <SetPasswordStep
             passwordLabel="Create password"
             submitLabel="Set password & continue"

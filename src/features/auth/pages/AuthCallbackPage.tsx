@@ -85,5 +85,5 @@ export function AuthCallbackPage() {
     }
   }, [searchParams, navigate]);
 
-  return <PageSpinner />;
+  return <PageSpinner className="min-h-40 bg-transparent" />;
 }

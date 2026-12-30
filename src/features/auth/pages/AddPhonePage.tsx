@@ -161,18 +161,19 @@ export function AddPhonePage() {
             className="mt-5"
             disabled
           />
-          <Input
-            label="Verification code"
-            placeholder="6-digit code"
-            type="text"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            maxLength={6}
-            value={otp}
-            onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
-            className="mt-4"
-            autoFocus
-          />
+          <div className="mt-4">
+            <Input
+              label="Verification code"
+              placeholder="6-digit code"
+              type="text"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              value={otp}
+              onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
+              autoFocus
+            />
+          </div>
           <ResendOtp timer={resendTimer} onResend={handleResendOtp} loading={resending} />
           <div className="mt-5 flex gap-3">
             <Button

@@ -16,6 +16,7 @@ export function ForgotPasswordRequestStep({
 }) {
   return (
     <form
+      className="mt-5"
       onSubmit={(e) => {
         e.preventDefault();
         onSubmit();
@@ -29,7 +30,6 @@ export function ForgotPasswordRequestStep({
         placeholder="you@example.com or 98765 43210"
         value={input}
         onChange={(e) => onInputChange(e.target.value)}
-        className="mt-5"
         autoFocus
       />
       <Button

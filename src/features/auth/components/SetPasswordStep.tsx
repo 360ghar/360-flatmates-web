@@ -25,6 +25,7 @@ export function SetPasswordStep({
 }: SetPasswordStepProps) {
   return (
     <form
+      className="mt-4 flex flex-col gap-4"
       onSubmit={(e) => {
         e.preventDefault();
         onSubmit();
@@ -36,7 +37,6 @@ export function SetPasswordStep({
         autoComplete="new-password"
         value={password}
         onChange={(e) => onPasswordChange(e.target.value)}
-        className="mt-4"
         autoFocus
         helperText={PASSWORD_POLICY_HELPER_TEXT}
       />
@@ -46,12 +46,11 @@ export function SetPasswordStep({
         autoComplete="new-password"
         value={confirmPassword}
         onChange={(e) => onConfirmPasswordChange(e.target.value)}
-        className="mt-4"
       />
       <Button
         type="submit"
         fullWidth
-        className="mt-5"
+        className="mt-1"
         loading={submitting}
         disabled={!password || !confirmPassword}
       >
