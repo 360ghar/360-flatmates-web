@@ -4,7 +4,7 @@ Features are cross-cutting user-visible and developer-visible capabilities. They
 
 ## Compatibility and matching
 
-- [Compatibility matching](compatibility-matching/index.md) - the six-dimension lifestyle engine, scoring, and ranking. Includes a sub-page on the [swipe deck](compatibility-matching/swipe-deck.md).
+- [Compatibility matching](compatibility-matching/index.md) - the seven-dimension lifestyle engine, scoring, and ranking. Includes a sub-page on the [swipe deck](compatibility-matching/swipe-deck.md).
 - [Likes and matches](likes-and-matches.md) - the incoming-likes and matches inboxes, unmatch flow, Broadcast-driven refetch.
 
 ## Communication

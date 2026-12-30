@@ -5,7 +5,7 @@ The `.github/CODEOWNERS` file assigns `@saksham1991999` as the default owner for
 | Subsystem | Recent contributors | Last activity |
 | --- | --- | --- |
 | Auth (Supabase phone OTP, password, Google, Apple, gate-state guards) | Saksham | 2026-06-15 |
-| Compatibility engine (six-dimension scoring, weights, breakdown) | Saksham | 2026-06-15 |
+| Compatibility engine (seven-dimension scoring, weights, breakdown) | Saksham | 2026-06-15 |
 | Messaging (conversations, messages, Broadcast real-time, Q&A icebreakers) | Saksham | 2026-06-15 |
 | Visits (scheduling, reschedule, completion, feedback) | Saksham | 2026-06-15 |
 | Listings (property CRUD, moderation lifecycle, pause and resume) | Saksham | 2026-06-15 |

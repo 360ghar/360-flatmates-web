@@ -63,13 +63,13 @@ sequenceDiagram
     Adapter-->>Hook: parsed JSON
 ```
 
-## A weighted, six-dimension compatibility engine
+## A weighted, seven-dimension compatibility engine
 
-**Decision.** The core product differentiator, compatibility scoring, lives in `src/lib/compatibility/engine.ts` and scores two peers across six lifestyle dimensions: `sleep_schedule`, `cleanliness`, `food_habits`, `smoking_drinking`, `guests_policy`, and `work_style`. Each dimension has its own scoring function and a fixed weight; the overall score is the weighted sum.
+**Decision.** The core product differentiator, compatibility scoring, lives in `src/lib/compatibility/engine.ts` and scores two peers across seven lifestyle dimensions: `sleep_schedule`, `cleanliness`, `food_habits`, `smoking`, `drinking`, `guests_policy`, and `work_style`. Each dimension has its own scoring function and a fixed weight; the overall score is the weighted sum.
 
 **Alternatives considered.** A single "compatibility score" returned by the backend and displayed as-is. A pure tag-matching model (count overlapping preferences). A collaborative-filtering model trained on past matches.
 
-**Rationale.** Budget-only filtering is what every property portal already does, and it does not predict whether two people can actually live together. The six dimensions are the lifestyle factors that matter for cohabitation, and weighting them (rather than treating them equally) lets the score reflect that, for example, sleep schedule and cleanliness gaps are harder to live with than a guests-policy difference. Keeping the engine in the frontend, with per-dimension scoring functions that return 0 to 100, makes the breakdown explainable to the user: the `ProgressRing` and the per-dimension summaries are generated from the same result object as the headline percentage. This is also why the engine lives in its own module and is treated as load-bearing, it survived an unauthorized deletion on 2026-05-20 (see [lore](../lore.md)). See [compatibility matching](../features/compatibility-matching/index.md).
+**Rationale.** Budget-only filtering is what every property portal already does, and it does not predict whether two people can actually live together. The seven dimensions are the lifestyle factors that matter for cohabitation, and weighting them (rather than treating them equally) lets the score reflect that, for example, sleep schedule and cleanliness gaps are harder to live with than a guests-policy difference. Keeping the engine in the frontend, with per-dimension scoring functions that return 0 to 100, makes the breakdown explainable to the user: the `ProgressRing` and the per-dimension summaries are generated from the same result object as the headline percentage. This is also why the engine lives in its own module and is treated as load-bearing, it survived an unauthorized deletion on 2026-05-20 (see [lore](../lore.md)). See [compatibility matching](../features/compatibility-matching/index.md).
 
 ## Strict TypeScript, ES2022 target, bundler module resolution
 
@@ -98,7 +98,7 @@ sequenceDiagram
 | `src/hooks/useFlatmatesRealtime.ts` | Supabase Broadcast subscription; invalidates the QueryClient cache and surfaces toasts / realtime UI state |
 | `src/lib/api/client.ts` | `ApiAdapter` interface and `HttpApiClient` with single-refresh retry |
 | `src/lib/api/index.ts` | Module-level `apiClient` singleton and token getter wiring |
-| `src/lib/compatibility/engine.ts` | Weighted six-dimension compatibility scoring |
+| `src/lib/compatibility/engine.ts` | Weighted seven-dimension compatibility scoring |
 | `vite.config.ts` | Vite + `vite-plugin-pwa` (`autoUpdate`) config and dev proxy |
 | `tsconfig.json` | Strict mode, ES2022, bundler resolution, `@/*` alias |
 | `eslint.config.mjs` | `no-explicit-any: error`, `--max-warnings=0` enforcement |

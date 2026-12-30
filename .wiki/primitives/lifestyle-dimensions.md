@@ -2,18 +2,19 @@
 
 Active contributors: Saksham
 
-The six lifestyle dimensions are the axes the compatibility engine scores. They are defined in `src/lib/data/domain.ts` as `LIFESTYLE_DIMENSIONS` (the canonical list with labels, weights, and options) and scored in `src/lib/compatibility/dimensions.ts` (per-dimension scorer functions and the match threshold). Each dimension is a small multiple-choice question the user answers during onboarding. The engine compares two users' answers per dimension, and takes the weighted average of the dimensions both people answered. See [compatibility profile](compatibility-profile.md) for the result shape.
+The seven lifestyle dimensions are the axes the compatibility engine scores. They are defined in `src/lib/data/domain.ts` as `LIFESTYLE_DIMENSIONS` (the canonical list with labels, weights, and options) and scored in `src/lib/compatibility/dimensions.ts` (per-dimension scorer functions and the match threshold). Each dimension is a small multiple-choice question the user answers during onboarding. The engine compares two users' answers per dimension, and takes the weighted average of the dimensions both people answered. See [compatibility profile](compatibility-profile.md) for the result shape.
 
-## The six dimensions and their weights
+## The seven dimensions and their weights
 
-The weights are the `weight` fields of `LIFESTYLE_DIMENSIONS` in `src/lib/data/domain.ts` and sum to exactly 1.0. The three lifestyle-flashpoint dimensions (sleep, cleanliness, smoking and drinking) carry the most weight.
+The weights are the `weight` fields of `LIFESTYLE_DIMENSIONS` in `src/lib/data/domain.ts` and sum to exactly 1.0. Sleep and cleanliness carry the most weight.
 
 | Dimension | Key | Weight |
 | --- | --- | --- |
 | Sleep Schedule | `sleep_schedule` | 0.20 |
 | Cleanliness | `cleanliness` | 0.20 |
-| Smoking/Drinking | `smoking_drinking` | 0.20 |
 | Food Habits | `food_habits` | 0.15 |
+| Smoking | `smoking` | 0.10 |
+| Drinking | `drinking` | 0.10 |
 | Guests Policy | `guests_policy` | 0.15 |
 | Work Style | `work_style` | 0.10 |
 
@@ -47,14 +48,21 @@ Each dimension's allowed values and labels are listed in `LIFESTYLE_DIMENSIONS` 
 | `eggetarian` | Eggetarian |
 | `no_preference` | No Preference |
 
-### Smoking/Drinking (`SMOKING_DRINKING_VALUES`, weight 0.20)
+### Smoking (`SMOKING_VALUES`, weight 0.10)
 
 | Value | Label |
 | --- | --- |
-| `neither` | Neither |
-| `smoke_outside` | Smoke Outside |
-| `drink_occasionally` | Drink Occasionally |
-| `both_fine` | Both Fine |
+| `never` | Never |
+| `occasionally` | Occasionally |
+| `regularly` | Regularly |
+
+### Drinking (`DRINKING_VALUES`, weight 0.10)
+
+| Value | Label |
+| --- | --- |
+| `never` | Never |
+| `occasionally` | Occasionally |
+| `regularly` | Regularly |
 
 ### Guests Policy (`GUESTS_POLICY_VALUES`, weight 0.15)
 
@@ -78,23 +86,22 @@ Each dimension has a dedicated scorer of type `DimensionScorer<TValue>`, a funct
 
 ### Ordered-distance scorers
 
-`scoreSleepSchedule`, `scoreCleanliness`, and `scoreGuestsPolicy` use a shared `scoreOrdered` helper that treats the option list as an ordered spectrum and scores by the index distance between the two answers:
+`scoreSleepSchedule`, `scoreCleanliness`, `scoreGuestsPolicy`, `scoreSmoking`, and `scoreDrinking` use a shared `scoreOrdered` helper that treats the option list as an ordered spectrum and scores by the index distance between the two answers:
 
-| Distance | Sleep / Cleanliness | Guests |
-| --- | --- | --- |
-| 0 (same) | 100 | 100 |
-| 1 (adjacent) | 50 | 60 |
-| 2+ (distant) | 0 | 20 |
+| Distance | Sleep / Cleanliness | Guests | Smoking / Drinking |
+| --- | --- | --- | --- |
+| 0 (same) | 100 | 100 | 100 |
+| 1 (adjacent) | 50 | 60 | 70 |
+| 2+ (distant) | 0 | 20 | 40 |
 
 Guests Policy is slightly more forgiving at distance 1 and 2 than sleep and cleanliness, reflecting that guests are a softer preference than sleep timing.
 
 ### Custom-logic scorers
 
-`scoreFoodHabits`, `scoreSmokingDrinking`, and `scoreWorkStyle` use bespoke logic because their option semantics are not a clean spectrum:
+`scoreFoodHabits` and `scoreWorkStyle` use bespoke logic because their option semantics are not a clean spectrum:
 
 - **Food Habits**: identical answers score 100. Either side `no_preference` scores 70. Vegetarian and vegan are treated as mutually compatible (100) because vegan food is vegetarian-safe. One strict (vegetarian or vegan) and one non-strict scores 0. Two non-strict (non-vegetarian, eggetarian) score 80.
-- **Smoking/Drinking**: identical answers score 100. Either side `both_fine` scores 70. Both in the non-smoker set (`neither`, `drink_occasionally`) score 80. Otherwise (one smokes, the other does not) scores 30.
-- **Work Style**: identical answers score 100, anything else scores 70. Work style is the lowest-weight dimension and the most forgiving.
+- **Work Style**: identical answers score 100, anything else scores 70. Work style is the most forgiving dimension.
 
 ## Match threshold
 
@@ -111,6 +118,6 @@ Guests Policy is slightly more forgiving at distance 1 and 2 than sleep and clea
 | File | Role |
 | --- | --- |
 | `src/lib/data/domain.ts` | `LIFESTYLE_DIMENSIONS` (labels, weights, options), `LIFESTYLE_DIMENSION_VALUES`, per-dimension `*_VALUES` arrays and types |
-| `src/lib/compatibility/dimensions.ts` | `COMPATIBILITY_MATCH_THRESHOLD`, `scoreOrdered` helper, per-dimension scorers, `DIMENSION_SCORERS` map |
+| `src/lib/compatibility/dimensions.ts` | `COMPATIBILITY_MATCH_THRESHOLD`, `scoreOrdered` helper, per-dimension scorers |
 | `src/lib/compatibility/types.ts` | `DimensionScorer<TValue>` type |
 | `src/lib/compatibility/engine.ts` | `scoreDimension` dispatcher that routes a key to its scorer |

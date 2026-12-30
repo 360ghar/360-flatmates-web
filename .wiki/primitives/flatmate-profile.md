@@ -33,7 +33,7 @@ The onboarding flow and the gate-state guard (see [auth flows](../features/auth-
 
 ## Shape
 
-The full `FlatmatesProfile` carries identity fields, location, budget, move-in timeline, and the six lifestyle fields. Required fields are `id`, `full_name`, `mode`, and `onboarding_completed`; everything else is optional because onboarding fills it in incrementally.
+The full `FlatmatesProfile` carries identity fields, location, budget, move-in timeline, and the seven lifestyle fields. Required fields are `id`, `full_name`, `mode`, and `onboarding_completed`; everything else is optional because onboarding fills it in incrementally.
 
 ```mermaid
 erDiagram
@@ -54,13 +54,14 @@ erDiagram
         SleepSchedule sleep_schedule
         Cleanliness cleanliness
         FoodHabits food_habits
-        SmokingDrinking smoking_drinking
+        SmokingType smoking
+        DrinkingType drinking
         GuestsPolicy guests_policy
         WorkStyle work_style
     }
 ```
 
-The six lifestyle fields (`sleep_schedule`, `cleanliness`, `food_habits`, `smoking_drinking`, `guests_policy`, `work_style`) are the input to the compatibility engine. They are documented in detail in [lifestyle dimensions](lifestyle-dimensions.md).
+The seven lifestyle fields (`sleep_schedule`, `cleanliness`, `food_habits`, `smoking`, `drinking`, `guests_policy`, `work_style`) are the input to the compatibility engine. They are documented in detail in [lifestyle dimensions](lifestyle-dimensions.md).
 
 ## Move-in timeline
 
@@ -84,7 +85,7 @@ When a profile is shown to another user (in the swipe deck, in a match list, on 
 ## Related pages
 
 - [Compatibility profile](compatibility-profile.md) for the lifestyle-only subset the engine reads.
-- [Lifestyle dimensions](lifestyle-dimensions.md) for the six scored axes.
+- [Lifestyle dimensions](lifestyle-dimensions.md) for the seven scored axes.
 - [Profile onboarding](../features/profile-onboarding.md) for the step flow that builds this record.
 - [Auth flows](../features/auth-flows.md) for how the gate-state guard uses `profile_status`.
 

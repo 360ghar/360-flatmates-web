@@ -2,7 +2,7 @@
 
 360 Flatmates is a warm-editorial web platform for finding compatible flatmates and verified rooms across India. It is the web client of the 360ghar product family, built as a client-rendered Progressive Web App that talks to a shared FastAPI backend at `/api/v1`.
 
-The product's core differentiator is a **six-dimension lifestyle compatibility engine** (sleep schedule, cleanliness, food habits, smoking and drinking, guests policy, work style) that ranks potential flatmates by weighted fit, instead of relying on budget-only filtering. Every screen, from the swipe deck to the dashboard analytics, is built around that score.
+The product's core differentiator is a **seven-dimension lifestyle compatibility engine** (sleep schedule, cleanliness, food habits, smoking, drinking, guests policy, work style) that ranks potential flatmates by weighted fit, instead of relying on budget-only filtering. Every screen, from the swipe deck to the dashboard analytics, is built around that score.
 
 ![360 Flatmates landing page](../images/web-landing.png)
 

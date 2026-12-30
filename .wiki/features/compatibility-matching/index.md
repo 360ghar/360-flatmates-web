@@ -2,46 +2,46 @@
 
 Active contributors: Saksham
 
-The six-dimension lifestyle compatibility engine is the product's core differentiator. Instead of filtering flatmates by budget alone, the engine scores two people on six lifestyle preferences, weights each dimension, and produces a single percentage that ranks every potential flatmate. This page covers how the score is computed, how peers are ranked, and how the result is visualized. For the swipe UX that consumes it, see [Swipe deck](swipe-deck.md).
+The seven-dimension lifestyle compatibility engine is the product's core differentiator. Instead of filtering flatmates by budget alone, the engine scores two people on seven lifestyle preferences, weights each dimension, and produces a single percentage that ranks every potential flatmate. This page covers how the score is computed, how peers are ranked, and how the result is visualized. For the swipe UX that consumes it, see [Swipe deck](swipe-deck.md).
 
-## The six dimensions
+## The seven dimensions
 
-Every flatmate profile carries six optional lifestyle answers, defined as enums in `src/lib/data/domain.ts` and surfaced through the `LIFESTYLE_DIMENSIONS` array. Each dimension has a `key`, a human-readable `label`, a `weight`, and an ordered list of `options`:
+Every flatmate profile carries seven optional lifestyle answers, defined as enums in `src/lib/data/domain.ts` and surfaced through the `LIFESTYLE_DIMENSIONS` array. Each dimension has a `key`, a human-readable `label`, a `weight`, and an ordered list of `options`:
 
 | Dimension key | Label | Weight | Options |
 | --- | --- | --- | --- |
 | `sleep_schedule` | Sleep Schedule | 0.20 | Early Bird, Flexible, Night Owl |
 | `cleanliness` | Cleanliness | 0.20 | Minimal, Tidy, Spotless |
-| `smoking_drinking` | Smoking/Drinking | 0.20 | Neither, Smoke Outside, Drink Occasionally, Both Fine |
 | `food_habits` | Food Habits | 0.15 | Vegetarian, Vegan, Non-Vegetarian, Eggetarian, No Preference |
+| `smoking` | Smoking | 0.10 | Never, Occasionally, Regularly |
+| `drinking` | Drinking | 0.10 | Never, Occasionally, Regularly |
 | `guests_policy` | Guests Policy | 0.15 | No Overnight Guests, Occasional Guests OK, Open House |
 | `work_style` | Work Style | 0.10 | WFH, Office, Hybrid |
 
-The three heaviest dimensions (sleep, cleanliness, smoking and drinking, each 0.20) get the most influence on the final score. Food habits and guests policy sit at 0.15, and work style is the lightest at 0.10. Weights are the `weight` fields of `LIFESTYLE_DIMENSIONS` in `src/lib/data/domain.ts`. The raw option labels and their display strings are documented in [lifestyle dimensions](../../primitives/lifestyle-dimensions.md); the shape each profile exposes for scoring is documented in [compatibility profile](../../primitives/compatibility-profile.md).
+The two heaviest dimensions (sleep and cleanliness, each 0.20) get the most influence on the final score. Food habits and guests policy sit at 0.15, and smoking, drinking and work style are the lightest at 0.10 each. Weights are the `weight` fields of `LIFESTYLE_DIMENSIONS` in `src/lib/data/domain.ts`. The raw option labels and their display strings are documented in [lifestyle dimensions](../../primitives/lifestyle-dimensions.md); the shape each profile exposes for scoring is documented in [compatibility profile](../../primitives/compatibility-profile.md).
 
 ## Per-dimension scoring
 
 Each dimension has a dedicated scorer in `src/lib/compatibility/dimensions.ts`, all of type `DimensionScorer<TValue>` (defined in `src/lib/compatibility/types.ts`). A scorer takes the user's value and the peer's value and returns a number from 0 to 100. Missing data on either side returns 0, and the overall score leaves that dimension out.
 
-### Ordered dimensions (sleep, cleanliness, guests)
+### Ordered dimensions (sleep, cleanliness, guests, smoking, drinking)
 
-Sleep schedule, cleanliness, and guests policy use a shared `scoreOrdered` helper. It ranks the two answers by their index in the canonical value array and applies distance-based scoring:
+Sleep schedule, cleanliness, guests policy, smoking, and drinking use a shared `scoreOrdered` helper. It ranks the two answers by their index in the canonical value array and applies distance-based scoring:
 
 - **Distance 0** (exact match): full score.
 - **Distance 1** (one step apart): partial score.
 - **Distance 2+** (further apart): floor score.
 
-Sleep and cleanliness use the strict `(100, 50, 0)` curve, so a one-step gap costs half the score and a two-step gap (early bird vs night owl, minimal vs spotless) scores zero. Guests policy is more forgiving at `(100, 60, 20)`, because an occasional-guests policy is closer to either extreme.
+Sleep and cleanliness use the strict `(100, 50, 0)` curve, so a one-step gap costs half the score and a two-step gap (early bird vs night owl, minimal vs spotless) scores zero. Guests policy is more forgiving at `(100, 60, 20)`, because an occasional-guests policy is closer to either extreme. Smoking and drinking are scored one by one, each at `(100, 70, 40)`.
 
-### Categorical dimensions (food, smoking and drinking, work)
+### Categorical dimensions (food, work)
 
-Food habits, smoking and drinking, and work style do not sit on a simple ordinal scale, so each has a hand-tuned scorer:
+Food habits and work style do not sit on a simple ordinal scale, so each has a hand-tuned scorer:
 
 - **`scoreFoodHabits`**: exact match is 100. A `no_preference` partner adapts to anyone for 70. Vegetarian and vegan are mutually compatible at 100, but a strict dieter against a non-strict one scores 0 (a hard incompatibility). Two non-strict eaters (non-vegetarian, eggetarian) land at 80.
-- **`scoreSmokingDrinking`**: exact match is 100. A `both_fine` partner tolerates any preference for 70. Two non-smokers (`neither`, `drink_occasionally`) score 80. Any other mismatch (one smokes, the other does not) drops to 30.
-- **`scoreWorkStyle`**: exact match is 100, anything else is 70. Work style is the lowest-weight, most forgiving dimension, since a hybrid worker and an office worker can coexist.
+- **`scoreWorkStyle`**: exact match is 100, anything else is 70. Work style is the most forgiving dimension, since a hybrid worker and an office worker can coexist.
 
-The `DIMENSION_SCORERS` object maps each `LifestyleDimensionKey` to its scorer, which is how `scoreDimension` in `src/lib/compatibility/engine.ts` dispatches. The backend mirrors this engine in `app/services/flatmates/compatibility.py` so `match_percentage` on `FlatmatesPeer` results, `compatibility_score` on `Property` results, and the `GET /flatmates/profiles/{user_id}/compatibility` breakdown are all consistent with the client-side engine.
+`scoreDimension` in `src/lib/compatibility/engine.ts` picks the scorer for each `LifestyleDimensionKey`. The backend mirrors this engine in `app/services/flatmates/compatibility.py` so `match_percentage` on `FlatmatesPeer` results, `compatibility_score` on `Property` results, and the `GET /flatmates/profiles/{user_id}/compatibility` breakdown are all consistent with the client-side engine.
 
 ## The weighted overall score
 
@@ -80,12 +80,12 @@ The score is rendered two ways, both driven by the same `color` bucket:
 
 ```mermaid
 graph TD
-    A["LIFESTYLE_DIMENSIONS<br/>6 keys + weights"] --> B["calculateCompatibility"]
+    A["LIFESTYLE_DIMENSIONS<br/>7 keys + weights"] --> B["calculateCompatibility"]
     U["user CompatibilityProfile"] --> B
     P["peer CompatibilityProfile"] --> B
     B --> C["scoreDimension per key"]
-    C --> D1["scoreSleepSchedule<br/>scoreCleanliness<br/>scoreGuestsPolicy<br/>scoreOrdered"]
-    C --> D2["scoreFoodHabits<br/>scoreSmokingDrinking<br/>scoreWorkStyle<br/>categorical"]
+    C --> D1["scoreSleepSchedule<br/>scoreCleanliness<br/>scoreGuestsPolicy<br/>scoreSmoking<br/>scoreDrinking<br/>scoreOrdered"]
+    C --> D2["scoreFoodHabits<br/>scoreWorkStyle<br/>categorical"]
     D1 --> E["dimension scores 0-100"]
     D2 --> E
     E --> F["weighted sum<br/>score x weight"]
@@ -98,7 +98,7 @@ graph TD
 
 ## Source-of-truth docs
 
-This page summarizes the engine. For the product rationale behind the six dimensions and the non-negotiables that can override them, see [plans/prd.md](../../../plans/prd.md). For the page-by-page spec of the compatibility detail view and the swipe card layout, see [plans/ui_ux.md](../../../plans/ui_ux.md). For the color tokens and the "never color alone" accessibility rule, see [DESIGN.md](../../../DESIGN.md) section 3.7.
+This page summarizes the engine. For the product rationale behind the dimensions and the non-negotiables that can override them, see [plans/prd.md](../../../plans/prd.md). For the page-by-page spec of the compatibility detail view and the swipe card layout, see [plans/ui_ux.md](../../../plans/ui_ux.md). For the color tokens and the "never color alone" accessibility rule, see [DESIGN.md](../../../DESIGN.md) section 3.7.
 
 ## Key source files
 

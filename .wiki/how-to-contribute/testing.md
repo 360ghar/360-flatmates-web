@@ -46,15 +46,15 @@ it("renders the heading", () => {
 
 For hook tests, build a local wrapper with `QueryClientProvider` (see `src/hooks/queries/__tests__/useProfiles.test.tsx` for the canonical pattern) and use `renderHook` plus `waitFor` from RTL.
 
-### Integration tests
+### Contract tests
 
-The integration tests live under `tests/integration/` and exercise pure logic across modules, with no DOM:
+The contract tests live under `tests/contracts/` and exercise pure logic across modules, with no DOM:
 
 | File | What it verifies |
 | --- | --- |
-| `tests/integration/compatibility-engine.test.ts` | The six-dimension compatibility math and the DESIGN.md thresholds (70 green, 40 amber, 39 red). |
-| `tests/integration/query-keys.test.ts` | Every query hook uses a consistent query-key structure, and every mutation invalidates the correct keys. It walks each module's function bodies with regex to extract `queryKey:` and `invalidateQueries` literals, so a renamed key breaks the build. |
-| `tests/integration/route-contracts.test.ts` | Route-level contracts derived from `src/app/routes.tsx`. |
+| `tests/contracts/compatibility-engine.contract.test.ts` | The seven-dimension compatibility math and the DESIGN.md thresholds (70 green, 40 amber, 39 red). |
+| `tests/contracts/query-keys.contract.test.ts` | Every query hook uses a consistent query-key structure, and every mutation invalidates the correct keys. It walks each module's function bodies with regex to extract `queryKey:` and `invalidateQueries` literals, so a renamed key breaks the build. |
+| `tests/contracts/route-contracts.contract.test.ts` | Route-level contracts derived from `src/app/routes.tsx`. |
 
 ### Patterns
 
@@ -97,7 +97,7 @@ vi.mock("@/lib/supabase/client", () => ({
 
 Drive `subscribeHandler("SUBSCRIBED")` to assert status updates, invoke a captured Broadcast handler with `{ payload: { data: { conversation_id: 5 } } }`, and assert that `queryClient.invalidateQueries` was called with the right key. This proves the event-to-invalidation wiring without opening a real Supabase socket. For the production wiring, see [real-time](../features/real-time.md).
 
-**The query key conventions test.** `tests/integration/query-keys.test.ts` is the guardrail for the TanStack Query cache contract. When you add a new query hook, the test picks up its `queryKey` automatically by scanning the module. If a mutation should invalidate that key, add the invalidation and the test will verify the match. If you rename a key scope (for example `["profiles"]` to `["users"]`), update every invalidation in the same change or this test fails. See [server state](../systems/server-state.md) for the key conventions.
+**The query key conventions test.** `tests/contracts/query-keys.contract.test.ts` is the guardrail for the TanStack Query cache contract. When you add a new query hook, the test picks up its `queryKey` automatically by scanning the module. If a mutation should invalidate that key, add the invalidation and the test will verify the match. If you rename a key scope (for example `["profiles"]` to `["users"]`), update every invalidation in the same change or this test fails. See [server state](../systems/server-state.md) for the key conventions.
 
 ### Running
 
@@ -146,7 +146,7 @@ For common test failures and their fixes, see [debugging](debugging.md). For the
 | `src/__mocks__/framer-motion.tsx` | The Proxy mock that strips framer props and renders plain DOM. |
 | `src/hooks/__tests__/useFlatmatesRealtime.test.tsx` | Canonical realtime test pattern: mock Supabase Broadcast, drive subscription status and events. |
 | `src/hooks/queries/__tests__/useProfiles.test.tsx` | Canonical API mock pattern and hook test layout. |
-| `tests/integration/query-keys.test.ts` | The query-key contract guardrail. |
-| `tests/integration/compatibility-engine.test.ts` | The compatibility math and threshold contract. |
+| `tests/contracts/query-keys.contract.test.ts` | The query-key contract guardrail. |
+| `tests/contracts/compatibility-engine.contract.test.ts` | The compatibility math and threshold contract. |
 | `playwright.config.ts` | The two projects, the `webServer` auto-start, and the base URL. |
 | `e2e/auth-flow.spec.ts` | Login page structure and route-protection tests. |

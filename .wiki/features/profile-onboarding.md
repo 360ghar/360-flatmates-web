@@ -2,7 +2,7 @@
 
 Active contributors: Saksham
 
-A signed-in user is not a usable user until they have chosen a mode, filled in their profile, walked the onboarding wizard, and (optionally) verified. 360 Flatmates models that as a backend-computed gate progression: `active` then `profile_completion` then `app_onboarding` then `active`. The web app enforces it through `GateGuard` and a set of dedicated pages, and persists the onboarding draft locally so a half-finished wizard survives a refresh. This page covers the gate flow, the onboarding draft store, the profile edit form, the public profile view, and account deletion. For how the gate state is computed and fetched, see [Authentication flows](auth-flows.md). For the six-dimension compatibility engine that the profile feeds, see [Compatibility matching](compatibility-matching/index.md). For room poster mode (the `mode` field set during onboarding), see [Listing management](listing-management.md).
+A signed-in user is not a usable user until they have chosen a mode, filled in their profile, walked the onboarding wizard, and (optionally) verified. 360 Flatmates models that as a backend-computed gate progression: `active` then `profile_completion` then `app_onboarding` then `active`. The web app enforces it through `GateGuard` and a set of dedicated pages, and persists the onboarding draft locally so a half-finished wizard survives a refresh. This page covers the gate flow, the onboarding draft store, the profile edit form, the public profile view, and account deletion. For how the gate state is computed and fetched, see [Authentication flows](auth-flows.md). For the seven-dimension compatibility engine that the profile feeds, see [Compatibility matching](compatibility-matching/index.md). For room poster mode (the `mode` field set during onboarding), see [Listing management](listing-management.md).
 
 ## The gate progression
 
@@ -33,11 +33,11 @@ stateDiagram-v2
 
 ## The onboarding wizard
 
-The wizard is a 10-step flow driven by the `onboardingStore` (`src/features/onboarding/store.ts`). The steps are defined in `ONBOARDING_STEPS`:
+The wizard is a 12-step flow driven by the `onboardingStore` (`src/features/onboarding/store.ts`). The steps are defined in `ONBOARDING_STEPS`:
 
 ```
-splash, mode, location, basic_info, profile_photo, lifestyle,
-smoking_guests, work_style, budget_timeline, preferences
+splash, mode, location, basic_info, profile_photo, phase_transition,
+lifestyle, smoking_drinking, guests, work_style, budget_timeline, preferences
 ```
 
 Two pages render the wizard. `OnboardingPage` (`src/features/onboarding/pages/OnboardingPage.tsx`) is the canonical entry at `/onboarding`: it advances through steps by mutating the store, not the URL. `OnboardingStepPage` (`src/features/onboarding/pages/OnboardingPage.tsx`) is the deep-link entry at `/onboarding/:step`: on mount it syncs the URL step into the store, then renders from `currentStep` so the heading and nav stay in lockstep. Both render `OnboardingStepContent` (`src/features/onboarding/components/OnboardingStepContent.tsx`) inside a `Card` with a `StepProgress` bar.
@@ -64,7 +64,7 @@ Both pages redirect to `/home` once `profile.onboarding_completed` is true. This
 - **mode** uses a `SegmentedControl` over `FLATMATE_MODE_OPTIONS`.
 - **location** offers a "Use my current location" button that calls `navigator.geolocation` then `useReverseGeocode` to resolve the coords to a city and locality, patching `draft.location` with `lat` and `lng`.
 - **profile_photo** uploads via `useImageUpload`, stores the resulting data URL in `draft.profile_image_url`, and shows a live preview in an `Avatar`.
-- **lifestyle** and **smoking_guests** render the six compatibility dimensions as `Chip` selectors. These are the values that feed the compatibility engine (see [Compatibility matching](compatibility-matching/index.md)).
+- **lifestyle**, **smoking_drinking**, **guests** and **work_style** ask the seven compatibility questions as pick-one choices. These are the values that feed the compatibility engine (see [Compatibility matching](compatibility-matching/index.md)).
 - **budget_timeline** collects min and max budget plus a move-in timeline enum.
 
 On the last step (`preferences`), the "Complete Setup" button assembles a single payload from the draft (mode, basic info, location, profile image, lifestyle, budget and timeline, gender preference) plus `onboarding_completed: true`, then calls `updateProfile` (if a profile already exists) or `createProfile` (if it does not). On success it seeds the search filters from the draft (city, locality, budget range), clears the draft and navigates to `/home`. The save already put the `active` stage in the cache, so `GateGuard` does not bounce the user back.
@@ -101,7 +101,7 @@ Delete account is the destructive counterpart. The confirmation modal requires t
 
 ## Profile edit
 
-`ProfileEditPage` (`src/features/profile/pages/ProfileEditPage.tsx`) is a `react-hook-form` + Zod form over the full profile schema. The schema (`profileSchema` in the page) covers contact info, basic info, location and budget, and the six lifestyle preferences, with a refine that `budget_max >= budget_min`. The form populates from the profile once it loads (and only when not dirty, so an in-progress edit is not clobbered). On submit it strips empty fields, drops email and phone when already set (they are read-only on the form), normalizes a new phone to `+91XXXXXXXXXX`, and calls `updateProfile.mutate`. On success it resets the form to the submitted values (clearing `isDirty` so the unsaved-changes guard does not fire on the post-save nav), pushes a success toast, and navigates to `/profile`.
+`ProfileEditPage` (`src/features/profile/pages/ProfileEditPage.tsx`) is a `react-hook-form` + Zod form over the full profile schema. The schema (`profileSchema` in the page) covers contact info, basic info, location and budget, and the seven lifestyle preferences, with a refine that `budget_max >= budget_min`. The form populates from the profile once it loads (and only when not dirty, so an in-progress edit is not clobbered). On submit it strips empty fields, drops email and phone when already set (they are read-only on the form), normalizes a new phone to `+91XXXXXXXXXX`, and calls `updateProfile.mutate`. On success it resets the form to the submitted values (clearing `isDirty` so the unsaved-changes guard does not fire on the post-save nav), pushes a success toast, and navigates to `/profile`.
 
 ### Unsaved-changes guard
 

@@ -42,7 +42,7 @@ The tree shows the runtime routes. Not every node has a static file. The build s
 
 `HeroSection` (`src/features/landing/components/HeroSection.tsx`) is a full-bleed paper diorama: a Gambarino headline ("Find your flatmate, not a nightmare.") over a layered cut-paper neighbourhood (`PaperScene`) with scroll parallax, and a search card that overlaps the scene. The page also emits FAQ, Service, and Speakable JSON-LD so search engines can pull structured answers.
 
-`CompatibilitySection` (`src/features/landing/components/MatchDemo.tsx`) gives the 6-dimension compatibility story its own section. A `ProgressRing` draws an example 92% score when the section scrolls into view (collapsing to a static value under reduced motion), and a grid of the six dimensions (Sleep, Clean, Food, Guests, Work, Lifestyle) sits beside it. The copy argues the core positioning: budget and pin code do not make a home, lifestyle fit does.
+`CompatibilitySection` (`src/features/landing/components/MatchDemo.tsx`) gives the compatibility story its own section. The visitor answers three of the seven questions (sleep, tidiness, guests), and a `ProgressRing` shows the score against an example flatmate from the same `calculateCompatibility` engine. The copy argues the core positioning: budget and pin code do not make a home, lifestyle fit does.
 
 `FeatureBento` (`src/features/landing/components/MoveInStory.tsx`) renders the supporting features as a five-cell asymmetric grid with mixed treatments (one photo cell, two gradient cells, two plain cells). The feature copy and ordering live in `src/features/landing/lib/landing-data.ts`, alongside the dimensions, steps, stats, testimonials, cities, FAQs, and hero mini-card data. Editing any of this copy means editing that one data file.
 

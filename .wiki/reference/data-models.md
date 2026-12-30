@@ -16,7 +16,7 @@ The canonical source of truth is the OpenAPI spec at `openapi/openapi.json`. The
 | Profile status | `PROFILE_STATUS_VALUES` | `FlatmatesProfileStatus` | Onboarding, gate-state guard |
 | Move-in timeline | `MOVE_IN_TIMELINE_VALUES` | `MoveInTimeline` | Profile, search filters |
 | Lifestyle dimensions | `LIFESTYLE_DIMENSIONS` | `LifestyleDimensionKey` | Compatibility engine (weighted) |
-| Sleep / cleanliness / food / smoking / guests / work | `*_VALUES` | `SleepSchedule`, `Cleanliness`, `FoodHabits`, `SmokingDrinking`, `GuestsPolicy`, `WorkStyle` | Profile, peer, compatibility |
+| Sleep / cleanliness / food / smoking / drinking / guests / work | `*_VALUES` | `SleepSchedule`, `Cleanliness`, `FoodHabits`, `SmokingType`, `DrinkingType`, `GuestsPolicy`, `WorkStyle` | Profile, peer, compatibility |
 | Non-negotiables | `NON_NEGOTIABLE_VALUES` | `NonNegotiable` | Profile hard filters |
 | Property type / purpose | `PROPERTY_TYPE_VALUES`, `PROPERTY_PURPOSE_VALUES` | `PropertyType`, `PropertyPurpose` | Listings |
 | Listing sharing type | `LISTING_SHARING_TYPE_VALUES` | `ListingSharingType` | Listings, search, map pins |
@@ -35,7 +35,7 @@ The canonical source of truth is the OpenAPI spec at `openapi/openapi.json`. The
 | Report reason / status | `USER_REPORT_REASON_VALUES`, `USER_REPORT_STATUS_VALUES`, `REPORT_*_VALUES` | `UserReportReason`, `ReportStatus`, `ReportAction` | Reports, admin moderation |
 | Moderation action | `MODERATION_ACTION_VALUES` | `ModerationAction` | Admin moderation |
 
-The lifestyle dimensions deserve a callout: `LIFESTYLE_DIMENSIONS` lists six axes (`sleep_schedule`, `cleanliness`, `food_habits`, `smoking_drinking`, `guests_policy`, `work_style`) with weights that sum to 1.0 (0.2, 0.2, 0.15, 0.2, 0.15, 0.1). Those weights are what the compatibility engine multiplies against per-dimension scores. See [compatibility profile](../primitives/compatibility-profile.md) and [lifestyle dimensions](../primitives/lifestyle-dimensions.md).
+The lifestyle dimensions deserve a callout: `LIFESTYLE_DIMENSIONS` lists seven axes (`sleep_schedule`, `cleanliness`, `food_habits`, `smoking`, `drinking`, `guests_policy`, `work_style`) with weights that sum to 1.0 (0.2, 0.2, 0.15, 0.1, 0.1, 0.15, 0.1). Those weights are what the compatibility engine multiplies against per-dimension scores. See [compatibility profile](../primitives/compatibility-profile.md) and [lifestyle dimensions](../primitives/lifestyle-dimensions.md).
 
 ## Core entities and relationships
 
@@ -73,7 +73,7 @@ The key structural facts the diagram encodes: a `User` owns exactly one `Flatmat
 | `FlatmatesProfile.mode` | `FlatmatesMode` | Required; drives navigation |
 | `FlatmatesProfile.onboarding_completed` | `boolean` | Required; read by gate-state guard |
 | `FlatmatesProfile.profile_status` | `FlatmatesProfileStatus?` | `draft` to `active` lifecycle |
-| `FlatmatesProfile.{lifestyle}` | enums? | The six scored fields |
+| `FlatmatesProfile.{lifestyle}` | enums? | The seven scored fields |
 | `FlatmatesProfile.budget_min/max` | `number?` | `min <= max` enforced client-side |
 | `FlatmatesPeer.match_percentage` | `number?` | Computed server-side per viewer |
 

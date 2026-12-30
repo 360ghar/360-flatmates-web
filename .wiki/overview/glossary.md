@@ -28,7 +28,7 @@ Project-specific terms used across the codebase, design docs, and this wiki.
 
 | Term | Meaning |
 | --- | --- |
-| **Lifestyle dimension** | One of six axes scored by the compatibility engine: `sleep_schedule`, `cleanliness`, `food_habits`, `smoking_drinking`, `guests_policy`, `work_style`. |
+| **Lifestyle dimension** | One of seven axes scored by the compatibility engine: `sleep_schedule`, `cleanliness`, `food_habits`, `smoking`, `drinking`, `guests_policy`, `work_style`. |
 | **Compatibility profile** | The subset of a flatmate profile that the engine reads. Type: `CompatibilityProfile` in `src/lib/compatibility/types.ts`. |
 | **Match threshold** | The per-dimension cutoff (defined as `COMPATIBILITY_MATCH_THRESHOLD`) above which two values count as a "match" for that dimension. |
 | **Compatibility weight** | The multiplier applied to each dimension's score before summing. The `weight` of each entry of `LIFESTYLE_DIMENSIONS` in `src/lib/data/domain.ts`. |
