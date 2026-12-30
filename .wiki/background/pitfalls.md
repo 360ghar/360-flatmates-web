@@ -34,7 +34,7 @@ apiClient.request<CatalogEntry[]>({
 })
 ```
 
-The same `auth: false` appears in `useMapView.ts`, `useShareCard.ts`, `useSearch.ts`, and `useProperties.ts`. This was fixed on 2026-05-19 in commit 4c76ef3. When you add a new public query, set `auth: false`. If you are unsure whether an endpoint is public, check `openapi/openapi.json`.
+The same `auth: false` appears in `useMapView.ts` and `useBlog.ts`. This was fixed on 2026-05-19 in commit 4c76ef3. When you add a new public query, set `auth: false`. If you are unsure whether an endpoint is public, check `openapi/openapi.json`.
 
 ## Realtime bootstrap drift
 

@@ -11,13 +11,11 @@ Each schema file corresponds to a backend resource family. Field names use the b
 | Schema file | Mirrors | Used by |
 | --- | --- | --- |
 | `src/lib/schemas/enums.ts` | All backend enum unions | Every other schema file, form dropdowns |
-| `src/lib/schemas/common.ts` | Shared primitives: `PASSWORD_REGEX`, `optionalUrlSchema`, `minMaxRefine` | profile, onboarding, listing-builder, search |
+| `src/lib/schemas/common.ts` | Shared primitives: `PASSWORD_REGEX`, `optionalUrlSchema`, `minMaxRefine` | profile, onboarding |
 | `src/lib/schemas/profile.ts` | `FlatmatesProfile`, `FlatmatesProfileUpdate`, `FlatmatesPeer`, `Lifestyle` | Profile edit, swipe deck, compatibility |
 | `src/lib/schemas/onboarding.ts` | `OnboardingDraft`, `completedOnboardingSchema`, per-step schemas | Onboarding flow, `onboardingStore` |
-| `src/lib/schemas/listing-builder.ts` | `PropertyCreate`, `Property`, `ListingDraft`, per-step schemas | Listing builder, manage pages |
-| `src/lib/schemas/search.ts` | `SearchFilters`, `WebSearchResponse`, `SavedSearch`, `SearchAlert` | Search page, saved searches, alerts |
+| `src/lib/schemas/listing-builder.ts` | Storage key and version of the post wizard draft | Post wizard |
 | `src/features/listings/lib/search-params.ts` | nuqs parsers for `/search` and `/discover` URL state | Search and discover pages |
-| `src/lib/schemas/visit.ts` | `VisitCreate`, `VisitUpdate`, `Visit`, `VisitList` | Visit scheduling and management |
 
 ## Enum re-exports
 
@@ -38,12 +36,7 @@ Because the schema's inferred type is the form's value type, the data returned b
 
 ## Cross-field refinements
 
-`src/lib/schemas/common.ts` exports `minMaxRefine(minField, maxField, message)`, a small helper that returns a `.superRefine`-compatible check used wherever a minimum must not exceed a maximum. It is applied to:
-
-- `budget_min` / `budget_max` in `onboardingBudgetTimelineSchema`, and `searchFiltersSchema`,
-- `price_min` / `price_max` and `bedrooms_min` / `bedrooms_max` in `searchFiltersSchema`.
-
-The listing builder adds a domain-specific refinement of its own: `propertyCreateSchema` rejects a `security_deposit` greater than twelve times the `monthly_rent` ("Security deposit is unusually high"). The visit schema refines `visitCreateSchema` so that a `flatmate_meet` context requires both a `conversation_id` and a `counterparty_user_id` (see [Visits](../features/visits.md)).
+`src/lib/schemas/common.ts` exports `minMaxRefine(minField, maxField, message)`, a small helper that returns a `.superRefine`-compatible check used wherever a minimum must not exceed a maximum. It is applied to `budget_min` / `budget_max` in `onboardingBudgetTimelineSchema`.
 
 ## Step and draft schemas
 
@@ -53,7 +46,7 @@ Multi-step flows define a strict "completed" schema and a loose "draft" schema. 
 - `onboardingDraftSchema` composes every step as `.partial().optional()` plus a `current_step` counter, so a half-finished draft can be persisted and reloaded.
 - `completedOnboardingSchema` re-declares the same fields as required, and is what the final submit is validated against.
 
-The listing builder follows the same draft/completed split (`listingDraftSchema` vs the step schemas that compose into `propertyCreateSchema`). See [Profile and onboarding](../features/profile-onboarding.md) and [Listing management](../features/listing-management.md).
+The post wizard checks the fields of one step at a time against `listingSchema` (`src/features/hosting/lib/listing-form.ts`), which the edit form uses whole. See [Profile and onboarding](../features/profile-onboarding.md) and [Listing management](../features/listing-management.md).
 
 ## URL state with nuqs
 
@@ -71,8 +64,6 @@ The listing builder follows the same draft/completed split (`listingDraftSchema`
 | `src/lib/schemas/common.ts` | `PASSWORD_REGEX`, `optionalUrlSchema`, `minMaxRefine` |
 | `src/lib/schemas/profile.ts` | `flatmatesProfileSchema`, `flatmatesProfileUpdateSchema`, `flatmatesPeerSchema`, `lifestyleSchema` |
 | `src/lib/schemas/onboarding.ts` | `onboardingDraftSchema`, `completedOnboardingSchema`, per-step schemas, `ONBOARDING_DRAFT_STORAGE_KEY` |
-| `src/lib/schemas/listing-builder.ts` | `propertyCreateSchema`, `propertySchema`, `listingDraftSchema`, per-step schemas |
-| `src/lib/schemas/search.ts` | `searchFiltersSchema`, `webSearchResponseSchema`, `savedSearchSchema`, `searchAlertSchema` |
+| `src/lib/schemas/listing-builder.ts` | `LISTING_DRAFT_STORAGE_KEY`, `LISTING_DRAFT_VERSION` |
 | `src/features/listings/lib/search-params.ts` | `searchPageParams`, `discoverPageParams` (nuqs parsers) |
-| `src/lib/schemas/visit.ts` | `visitCreateSchema`, `visitUpdateSchema`, `visitSchema`, `visitListSchema` |
 | `src/lib/schemas/index.ts` | Barrel re-export of every schema and inferred type |

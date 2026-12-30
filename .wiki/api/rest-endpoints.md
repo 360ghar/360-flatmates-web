@@ -72,7 +72,7 @@ It exists for backward compatibility: older code imports domain types from `@/li
 
 ## How calls are made
 
-Every call is a TanStack Query hook in `src/hooks/queries/`. Each hook wraps `apiClient.request({ method, path, query, body })`, owns its query key, and returns typed data plus `isLoading`, `error`, and `refetch`. There is one hook file per domain (`useProfiles`, `useProperties`, `useConversations`, `useVisits`, `useSearch`, `useMatches`, `useNotifications`, `useAdmin`, `useSwipes`, `useBlocks`, `useReports`, `useCatalogs`, `useProfileViews`, `useMapView`, `useDashboard`, `useCompatibility`, `useShareCard`, `useBootstrap`). Server state is never mirrored into Zustand; see [Server state](../systems/server-state.md) for the cache contract and [data models](../reference/data-models.md) for the shapes themselves.
+Every call is a TanStack Query hook in `src/hooks/queries/`. Each hook wraps `apiClient.request({ method, path, query, body })`, owns its query key, and returns typed data plus `isLoading`, `error`, and `refetch`. There is one hook file per domain (`useProfiles`, `useProperties`, `useConversations`, `useVisits`, `useSearch`, `useMatches`, `useNotifications`, `useAdmin`, `useSwipes`, `useBlocks`, `useReports`, `useCatalogs`, `useProfileViews`, `useMapView`, `useDashboard`, `useCompatibility`, `useBootstrap`). Server state is never mirrored into Zustand; see [Server state](../systems/server-state.md) for the cache contract and [data models](../reference/data-models.md) for the shapes themselves.
 
 ## Public versus authenticated
 
@@ -92,7 +92,7 @@ The spec marks operations as `security: []` (public) or `security: [{ BearerAuth
 | --- | --- |
 | `openapi/openapi.json` | The OpenAPI 3.1 contract; source of truth for paths, bodies, responses, enums |
 | `src/lib/api/client.ts` | `HttpApiClient`, `buildApiUrl`, the `ApiAdapter` interface, the 401 refresh-and-retry loop |
-| `src/lib/api/errors.ts` | `ApiClientError`, `AppError`, `mapStatusToAppError`, `toAppError`, `isAppError` |
+| `src/lib/api/errors.ts` | `ApiClientError`, `AppError`, `mapStatusToAppError`, `toAppError` |
 | `src/lib/api/index.ts` | Module-level token/refresh singletons, the `apiClient` singleton, `setAccessToken` and `setRefreshTokenHandler` |
 | `src/features/*/lib/adapters.ts` | API-shape to component-prop mappers (`propertyToListingCardProps`, `visitToVisitCardProps`, etc.) |
 | `src/lib/api/auth.ts` | Auth-domain helpers: `checkIdentifierStatus`, `reportLastMethod`, `getAuthState` |

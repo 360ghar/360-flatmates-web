@@ -62,7 +62,6 @@ The scopes in use:
 | `blocks` | `useBlocks` | `["blocks"]` |
 | `matches`, `incoming-likes` | `useMatches` | `["matches"]`, `["incoming-likes", limit, offset]` |
 | `map` | `useMapView` | `["map", filters]` |
-| `share-card` | `useShareCard` | `["share-card", listingId, format]` |
 
 Because invalidation uses prefix matching, `invalidateQueries({ queryKey: ["visits"] })` refreshes both the list and every detail page, which is what you want after a status change.
 
@@ -70,7 +69,7 @@ Because invalidation uses prefix matching, `invalidateQueries({ queryKey: ["visi
 
 `src/hooks/queries/` re-exports every hook and the few types callers need (`AnalyticsPeriod`, `BlockedUser`, `ReverseGeocodeResult`). The hooks fall into three shapes:
 
-- **`useQuery` wrappers** for reads (`useMyProfile`, `useProperty`, `useWebSearch`, `useInfiniteConversations`, `useInfiniteVisits`, `useInfiniteNotifications`, `useMatches`, `useDashboardStats`, `useAdminListings`, `useCities`, `useMapView`, `useShareCard`, `useCompatibility`).
+- **`useQuery` wrappers** for reads (`useMyProfile`, `useProperty`, `useWebSearch`, `useInfiniteConversations`, `useInfiniteVisits`, `useInfiniteNotifications`, `useMatches`, `useDashboardStats`, `useAdminListings`, `useCities`, `useMapView`, `useCompatibility`).
 - **`useInfiniteQuery` wrappers** for paginated feeds (`useInfiniteWebSearch`).
 - **`useMutation` wrappers** for writes, which is where the interesting patterns live (next section).
 
@@ -144,6 +143,5 @@ Real-time events arrive over the Supabase private Broadcast channel from `/flatm
 | `src/hooks/queries/useReports.ts` | Fire-and-forget user report |
 | `src/features/profile/hooks/useProfileViews.ts` | Fire-and-forget profile-view recording |
 | `src/features/explore/hooks/useMapView.ts` | Map pins with `keepPreviousData` and signal-based cancellation |
-| `src/hooks/queries/useShareCard.ts` | Public share-card payload |
 | `src/features/onboarding/hooks/useReverseGeocode.ts` | Mutation wrapper over the Nominatim client |
 | `tests/integration/query-keys.test.ts` | Static query-key and invalidation contract tests |

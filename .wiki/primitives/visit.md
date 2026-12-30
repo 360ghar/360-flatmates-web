@@ -2,7 +2,7 @@
 
 Active contributors: Saksham
 
-A visit is a scheduled in-person or virtual viewing of a listing, or a meet between two flatmates. It is the step between a match in chat and an actual move-in. Its canonical type is `Visit` in `src/lib/api/visit.types.ts`, validated by `visitSchema` in `src/lib/schemas/visit.ts`, and its status and context enums live in `src/lib/data/domain.ts`. A visit crosses the visits surface, the chat surface (where it is usually proposed), the listing surface (its property anchor), and the Supabase Broadcast layer (which pushes status-update invalidations to both parties).
+A visit is a scheduled in-person or virtual viewing of a listing, or a meet between two flatmates. It is the step between a match in chat and an actual move-in. Its canonical type is `Visit` in `src/lib/api/visit.types.ts`, and its status and context enums live in `src/lib/data/domain.ts`. A visit crosses the visits surface, the chat surface (where it is usually proposed), the listing surface (its property anchor), and the Supabase Broadcast layer (which pushes status-update invalidations to both parties).
 
 ## Context
 
@@ -13,7 +13,7 @@ Every visit has a `visit_context` (defined by `VISIT_CONTEXT_VALUES`):
 | `property_tour` | A viewing of a specific listing, can stand alone against a property |
 | `flatmate_meet` | A meet between two matched flatmates, requires a conversation and counterparty |
 
-The schema enforces the distinction: `visitCreateSchema` in `src/lib/schemas/visit.ts` refines the payload so a `flatmate_meet` context requires both a `conversation_id` and a `counterparty_user_id`. You cannot book a flatmate meet without already being in a conversation with that flatmate. A `property_tour` can be created against just a `property_id`.
+The backend enforces the distinction: a `flatmate_meet` needs a `counterparty_user_id` and an active conversation or match with that person, and any other context with a `counterparty_user_id` is refused. A `property_tour` can be created against just a `property_id`.
 
 ## Lifecycle
 
@@ -100,6 +100,5 @@ The detail-cache seeding pattern means the detail view updates instantly on conf
 | File | Role |
 | --- | --- |
 | `src/lib/api/visit.types.ts` | `Visit`, `VisitCreate`, `VisitUpdate`, `VisitReschedule`, `VisitCancel`, `VisitFilters`, `VisitList` |
-| `src/lib/schemas/visit.ts` | `visitCreateSchema` (with flatmate-meet refinement), `visitUpdateSchema`, `visitSchema`, `visitListSchema` |
 | `src/lib/data/domain.ts` | `VisitContext`, `VisitStatus` |
 | `src/features/visits/hooks/useVisits.ts` | `useInfiniteVisits`, `useVisit`, `useCreateVisit`, `useUpdateVisit`, `useCancelVisit` |

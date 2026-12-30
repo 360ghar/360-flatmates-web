@@ -52,7 +52,7 @@ Pins are custom `L.DivIcon` rent badges (for example `₹18k`) for room listings
 https://nominatim.openstreetmap.org/reverse?lat=...&lon=...&format=json
 ```
 
-It returns a `{ city, locality }` pair extracted from the OSM address object (city, town, suburb, neighbourhood, quarter, in that fallback order). It is exposed as a TanStack Query mutation, so consumers get `geocode`, `geoLoading`, `geoError`, and `geoData` without managing their own loading state. The "locate me" affordance on the map uses it indirectly: `handleLocate` in `ExplorePage` reads `navigator.geolocation`, updates `mapStore` with the resulting lat/lng, and the viewport refetch picks up listings around the new center.
+It returns a `{ city, locality }` pair extracted from the OSM address object (city, town, suburb, neighbourhood, quarter, in that fallback order). It is exposed as a TanStack Query mutation, so consumers get `geocode` and `geoLoading` without managing their own loading state. The "locate me" affordance on the map uses it indirectly: `handleLocate` in `ExplorePage` reads `navigator.geolocation`, updates `mapStore` with the resulting lat/lng, and the viewport refetch picks up listings around the new center.
 
 ## Filter state
 

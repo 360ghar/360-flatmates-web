@@ -2,7 +2,7 @@
 
 Active contributors: Saksham
 
-A listing is a room or flat posted by a room poster. In the codebase the term "property" and "listing" are used interchangeably: the canonical type is `Property` in `src/lib/api/property.types.ts`, validated by `propertySchema` in `src/lib/schemas/listing-builder.ts`, and its enum values live in `src/lib/data/domain.ts`. A listing shows up on the discover surface, in the swipe deck, on the map, in the dashboard, in a visit, and in a conversation as context. It is the second-most-cross-referenced object after the flatmate profile.
+A listing is a room or flat posted by a room poster. In the codebase the term "property" and "listing" are used interchangeably: the canonical type is `Property` in `src/lib/api/property.types.ts`, and its enum values live in `src/lib/data/domain.ts`. A listing shows up on the discover surface, in the swipe deck, on the map, in the dashboard, in a visit, and in a conversation as context. It is the second-most-cross-referenced object after the flatmate profile.
 
 ## Property type and purpose
 
@@ -49,7 +49,7 @@ erDiagram
     }
 ```
 
-The full `Property` type also carries engagement counters (`interest_count`, `view_count`, `like_count`), the viewer's relationship to it (`liked`, `user_has_scheduled_visit`, `user_next_visit_date`), optional geo (`latitude`, `longitude`, `distance_km`), and the owner as `owner_id`, `owner_name` and `owner_contact` (for a viewer who is not the owner, `owner_contact` is the agent or company number). The create payload, `PropertyCreate`, is a strict subset (no counters, no status fields, no owner) and is validated by `propertyCreateSchema`, which refines the payload so `security_deposit` cannot exceed twelve months of rent.
+The full `Property` type also carries engagement counters (`interest_count`, `view_count`, `like_count`), the viewer's relationship to it (`liked`, `user_has_scheduled_visit`, `user_next_visit_date`), optional geo (`latitude`, `longitude`, `distance_km`), and the owner as `owner_id`, `owner_name` and `owner_contact` (for a viewer who is not the owner, `owner_contact` is the agent or company number). The create payload, `PropertyCreate`, is a strict subset (no counters, no status fields, no owner). The post wizard and the edit form check their fields with `listingSchema` in `src/features/hosting/lib/listing-form.ts`.
 
 ## Owner state and photos
 
@@ -57,7 +57,7 @@ The owner state of a listing is `listing_preferences.moderation_status` (`pendin
 
 ## Builder schema
 
-The listing builder (`src/lib/schemas/listing-builder.ts`) splits the create flow into six step schemas that map onto the builder UI: `listingLocationStepSchema`, `listingSocietyStepSchema`, `listingRoomStepSchema`, `listingFlatStepSchema`, `listingCostsStepSchema`, and `listingAboutStepSchema`. Each is partializable so the draft can be saved at any step. The assembled draft (`listingDraftSchema`) is persisted to `localStorage` under a storage key so a user can leave and resume. See [listing management](../features/listing-management.md) for the step flow.
+`listingSchema` holds the bounds of every listing field. The post wizard (`src/features/hosting/pages/PostPage.tsx`) checks the fields of one step at a time against it (`isStepValid`), and the edit form uses it whole. The draft is saved to `localStorage` under `LISTING_DRAFT_STORAGE_KEY` so a user can leave and resume. See [listing management](../features/listing-management.md) for the step flow.
 
 ## Related pages
 
@@ -71,6 +71,7 @@ The listing builder (`src/lib/schemas/listing-builder.ts`) splits the create flo
 | File | Role |
 | --- | --- |
 | `src/lib/api/property.types.ts` | `Property`, `PropertyCreate`, `PropertyUpdate`, generated-schema aliases and UI summary types |
-| `src/lib/schemas/listing-builder.ts` | `propertyCreateSchema`, `propertySchema`, per-step builder schemas, `listingDraftSchema` |
+| `src/features/hosting/lib/listing-form.ts` | `listingSchema`, shared by the post wizard and the edit form |
+| `src/lib/schemas/listing-builder.ts` | Storage key and version of the post wizard draft |
 | `src/lib/data/domain.ts` | `PropertyType`, `PropertyPurpose`, `ListingSharingType`, `SocietyType`, `PropertyStatus`, `ListingModerationStatus` |
 | `src/features/listings/hooks/useProperties.ts` | `useMyProperties`, `useCreateProperty`, `useUpdateProperty`, `useSetListingStatus`, `useDeleteProperty` |

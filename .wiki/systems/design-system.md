@@ -105,7 +105,7 @@ Pages compose these instead of re-implementing chrome or state handling. All liv
 | --- | --- | --- |
 | `Button` | `src/components/ui/Button.tsx` | primary, secondary, tertiary, icon, and google variants across compact, default, tall, and icon sizes; loading spinner; `shadow-cta` on primary |
 | `Card` | `src/components/ui/Card.tsx` | default, compact, and elevated containers; `interactive` adds hover-lift, press, and focus; `selected` is accent border + soft fill |
-| `Chip` | `src/components/ui/Chip.tsx` | filter, choice and info; selected spring |
+| `Chip` | `src/components/ui/Chip.tsx` | filter and choice; selected spring |
 | `Badge` | `src/components/ui/Badge.tsx` | default, mode, verified, status, and count; tone via `toneClasses`, **text uses `inkText`** for contrast on soft fill |
 | `Input`, `TextArea`, `SelectField` | `src/components/ui/Input.tsx` | labeled fields built on the `FieldWrapper` pattern (label above, helper or error below) |
 | `PhoneInput` | `src/components/ui/PhoneInput.tsx` | formatted phone field on shared field chrome |

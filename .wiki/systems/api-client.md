@@ -104,7 +104,7 @@ Every non-2xx response is converted to an `ApiClientError` carrying a tagged `Ap
 
 `readErrorBody` defensively parses the JSON body, accepting either `{ detail: string }` (FastAPI convention) or `{ message: string }`, plus an optional `{ fields: Record<string, string[]> }` for validation errors. Anything that fails to parse falls back to `response.statusText`. The result is `throw new ApiClientError(appError, status)`.
 
-Callers can branch on `error instanceof ApiClientError && error.appError.type === "validation"` to surface field-level errors, or use `toAppError`/`isAppError` from `src/lib/api/errors.ts` to normalize any thrown value. The `QueryClient` retry policy in `providers.tsx` reads `appError.type === "auth"` to decide whether a failed query is worth retrying (see [Server state](server-state.md)).
+Callers can branch on `error instanceof ApiClientError && error.appError.type === "validation"` to surface field-level errors, or use `toAppError` from `src/lib/api/errors.ts` to normalize any thrown value. The `QueryClient` retry policy in `providers.tsx` reads `appError.type === "auth"` to decide whether a failed query is worth retrying (see [Server state](server-state.md)).
 
 ## Auth flow helpers
 
@@ -121,7 +121,7 @@ Callers can branch on `error instanceof ApiClientError && error.appError.type ==
 | File | Role |
 | --- | --- |
 | `src/lib/api/client.ts` | `HttpApiClient`, `ApiAdapter`, `ApiRequest`, `buildApiUrl`, the 401 refresh-and-retry loop |
-| `src/lib/api/errors.ts` | `ApiClientError`, `AppError`, `mapStatusToAppError`, `toAppError`, `isAppError` |
+| `src/lib/api/errors.ts` | `ApiClientError`, `AppError`, `mapStatusToAppError`, `toAppError` |
 | `src/lib/api/index.ts` | Module-level token/refresh singletons, `apiClient` singleton, `setAccessToken` / `setRefreshTokenHandler` |
 | `src/features/*/lib/adapters.ts` | API-to-component-prop mappers (`propertyToListingCardProps`, `visitToVisitCardProps`, etc.) |
 | `src/lib/api/auth.ts` | `checkIdentifierStatus`, `reportLastMethod`, `getAuthState`, `AuthStage` |

@@ -121,7 +121,7 @@ The client never surfaces raw `TypeError` or unknown thrown values to the UI. `s
 | File | Role |
 | --- | --- |
 | `src/lib/api/client.ts` | `HttpApiClient`, `buildHeaders` (auth header injection), the 401 refresh-and-retry single-flight |
-| `src/lib/api/errors.ts` | `AppError` union, `ApiClientError`, `mapStatusToAppError`, `toAppError`, `isAppError` |
+| `src/lib/api/errors.ts` | `AppError` union, `ApiClientError`, `mapStatusToAppError`, `toAppError` |
 | `src/lib/api/auth.ts` | `checkIdentifierStatus` (public), `reportLastMethod`, `getAuthState` (gate stage) |
 | `src/hooks/useAuth.ts` | Supabase session bootstrap, the auth-state subscription, `isTokenExpired` |
 | `src/app/providers.tsx` | Pushes `session.access_token` into the client, wires the Supabase-backed refresh handler, runs the gate-state fetch, and starts realtime from bootstrap |

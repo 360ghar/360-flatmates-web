@@ -6,7 +6,7 @@ Visits are the in-person step between a match and a move-in. After two flatmates
 
 ## Visit states and contexts
 
-A visit moves through five statuses, defined in `src/lib/data/domain.ts` and validated by `visitStatusSchema` in `src/lib/schemas/visit.ts`:
+A visit moves through five statuses, defined in `src/lib/data/domain.ts`:
 
 | Status | Meaning |
 | --- | --- |
@@ -16,7 +16,7 @@ A visit moves through five statuses, defined in `src/lib/data/domain.ts` and val
 | `cancelled` | Either side called it off |
 | `completed` | The visit happened, feedback can be collected |
 
-A visit also carries a `visit_context`, which is either `property_tour` or `flatmate_meet`. The schema enforces a useful invariant here: `visitCreateSchema` in `src/lib/schemas/visit.ts` refines the payload so a `flatmate_meet` context requires both a `conversation_id` and a `counterparty_user_id`. In other words, you cannot book a flatmate meet without already being in a conversation with that flatmate. A `property_tour` can stand alone against a property.
+A visit also carries a `visit_context`, which is either `property_tour` or `flatmate_meet`. The backend enforces a useful invariant here: a `flatmate_meet` needs a `counterparty_user_id` and an active conversation or match with that person. In other words, you cannot book a flatmate meet without already being connected to that flatmate. A `property_tour` can stand alone against a property.
 
 ## The visits list and calendar
 
@@ -85,6 +85,5 @@ This page summarizes the visit implementation. For the page-by-page spec of the 
 | `src/features/visits/components/VisitCard.tsx` | Shared visit row with status-conditional action buttons |
 | `src/features/visits/hooks/useVisits.ts` | `useInfiniteVisits`, `useVisit`, `useCreateVisit`, `useUpdateVisit`, `useCancelVisit` |
 | `src/lib/api/visit.types.ts` | `Visit`, `VisitCreate`, `VisitUpdate`, `VisitCancel`, `VisitFilters` types |
-| `src/lib/schemas/visit.ts` | Zod schemas, flatmate-meet requires conversation and counterparty |
 | `src/lib/data/domain.ts` | `VISIT_STATUS_VALUES`, `VISIT_CONTEXT_VALUES`, `INTEREST_LEVEL_VALUES` enums |
 | `src/hooks/useFlatmatesRealtime.ts` | Supabase Broadcast hook, `visit_updated` invalidation of the visits query |
