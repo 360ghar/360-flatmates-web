@@ -1,7 +1,8 @@
 import { userMessage } from "@/lib/api/errors";
 import { useState } from "react";
 import { useParams, useNavigate } from "react-router";
-import { canTransitionVisitStatus, useVisit, useCancelVisit, useRescheduleVisit, useUpdateVisit } from "@/features/visits/hooks/useVisits";
+import { canTransitionVisitStatus, meetWaitsFor, useVisit, useCancelVisit, useRescheduleVisit, useUpdateVisit } from "@/features/visits/hooks/useVisits";
+import { useBootstrap } from "@/hooks/queries/useBootstrap";
 import { visitDateToUtcIso } from "@/features/visits/lib/schedule";
 import { visitToVisitCardProps, visitStatusToCardStatus } from "@/features/visits/lib/adapters";
 import { uiStore } from "@/lib/stores/ui-store";
@@ -53,6 +54,7 @@ export function VisitDetailPage() {
   const navigate = useNavigate();
 
   const { data: visit, isLoading, error, refetch } = useVisit(visitId);
+  const viewerId = useBootstrap().data?.profile.id;
   const cancelVisit = useCancelVisit(visitId);
   const updateVisit = useUpdateVisit(visitId);
   const rescheduleVisit = useRescheduleVisit(visitId);
@@ -196,6 +198,7 @@ export function VisitDetailPage() {
       visit.status === "confirmed" ||
       visit.status === "reschedule_suggested"
     : false;
+  const waitsFor = visit ? meetWaitsFor(visit) : null;
 
   const notes = visit
     ? ([
@@ -229,9 +232,13 @@ export function VisitDetailPage() {
         </Card>
       ) : null}
 
+      {waitsFor && viewerId && waitsFor.id !== viewerId ? (
+        <p className="text-body-md text-ink-2">Waiting for {waitsFor.name} to confirm</p>
+      ) : null}
+
       {isUpcoming ? (
         <div className="flex flex-col gap-3 sm:flex-row">
-          {canTransitionVisitStatus(visit.status, "confirmed") ? (
+          {canTransitionVisitStatus(visit.status, "confirmed") && (!waitsFor || waitsFor.id === viewerId) ? (
             <Button fullWidth onClick={handleConfirm} loading={updateVisit.isPending} disabled={isMutating}>
               Confirm visit
             </Button>

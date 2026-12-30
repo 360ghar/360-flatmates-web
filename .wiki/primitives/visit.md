@@ -23,7 +23,7 @@ A visit moves through five statuses, defined by `VISIT_STATUS_VALUES`:
 | --- | --- |
 | `requested` | One party proposed the visit, awaiting the other's confirmation |
 | `confirmed` | Both sides agreed, the visit is on the calendar |
-| `reschedule_suggested` | One side asked to move the date, awaiting agreement |
+| `reschedule_suggested` | The date was moved. On a flatmate meet the other person moved it, and the one who asked has to agree |
 | `cancelled` | Either side called it off |
 | `completed` | The visit happened, feedback can be collected |
 

@@ -36,7 +36,7 @@ A list-and-calendar toggle sits beside the tab bar. The list view renders one `V
 
 `src/features/visits/pages/VisitDetailPage.tsx` is the single-visit view. It loads one visit with `useVisit(id)` and wires three mutations: `useUpdateVisit(id)` for confirm, reschedule, and feedback, and `useCancelVisit(id)` for cancellation. The page renders the visit card, a details card showing the visit type badge, status badge, special requirements, and notes, and a row of action buttons that change with the status.
 
-- **Confirm** is only available when `status === "requested"`. It calls `updateVisit.mutate({ status: "confirmed" })`.
+- **Confirm** is available while the visit is `requested` or `reschedule_suggested`. Either person may confirm a property tour. A flatmate meet is confirmed by the one who did not propose the time (`meetWaitsFor`): `requested` waits for the counterparty, `reschedule_suggested` for the person who asked. The other one reads "Waiting for <name> to confirm" instead of the button. It calls `updateVisit.mutate({ status: "confirmed" })`.
 - **Reschedule** opens a modal with a date input (min set to today, validated against past dates) and calls `updateVisit.mutate({ scheduled_date: newDate })`.
 - **Cancel** opens a confirmation modal and calls `cancelVisit.mutate()`, navigating back to the visits list on success.
 - **Feedback** appears only when `status === "completed"` and feedback has not yet been submitted. A `StarRating` component (`role="radiogroup"`, one radio per star) captures a 1-5 rating, a textarea captures optional comments, and the submit maps the star count to an `interest_level` of `high` (4 or 5), `medium` (3), or `low` (1 or 2) before calling `updateVisit.mutate({ visitor_feedback, interest_level })`.
@@ -45,7 +45,7 @@ All mutations push a success or error toast via `uiStore`, and the page tracks a
 
 ## Host versus seeker views
 
-The same visit record is visible to both the host (the room poster who owns the listing) and the seeker (the co-hunter who requested the tour). The backend returns a single `Visit` shape to both, and the frontend does not branch the UI by role: both sides see the same card, the same status badge, and the same action set gated by status. The differentiation is in the data each side sees in their list, not in a separate component tree. A `counterparty_user_id` and optional `conversation_id` and `match_id` on the visit record tie it back to the chat and match that produced it, so navigating from a visit to the conversation (or vice versa) is a single hop.
+The same visit record is visible to both the host (the room poster who owns the listing) and the seeker (the co-hunter who requested the tour). The backend returns a single `Visit` shape to both, and the frontend branches the UI by role in one place only: who may confirm a flatmate meet. Both sides see the same card, the same status badge, and otherwise the same actions gated by status. The differentiation is in the data each side sees in their list, not in a separate component tree. A `counterparty_user_id` and optional `conversation_id` and `match_id` on the visit record tie it back to the chat and match that produced it, so navigating from a visit to the conversation (or vice versa) is a single hop.
 
 ## Create, update, cancel flows
 
@@ -56,7 +56,7 @@ The create flow lives in `src/features/chat/pages/ChatDetailPage.tsx`, not on th
 ```mermaid
 stateDiagram-v2
     [*] --> requested: create visit
-    requested --> confirmed: host or seeker confirms
+    requested --> confirmed: the other person confirms
     requested --> cancelled: either side cancels
     requested --> reschedule_suggested: propose new date
     confirmed --> reschedule_suggested: propose new date

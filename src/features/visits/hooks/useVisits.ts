@@ -70,6 +70,21 @@ export function canTransitionVisitStatus(
   return to === "confirmed" && (from === "requested" || from === "reschedule_suggested");
 }
 
+/**
+ * The person who has to confirm an open flatmate meet: the one of the two who did
+ * not propose the time. `requested` waits for the other person,
+ * `reschedule_suggested` for the one who asked. Null for a property tour, which
+ * the backend lets either person confirm.
+ */
+export function meetWaitsFor(visit: Visit): { id: number | null | undefined; name: string } | null {
+  if (visit.visit_context !== "flatmate_meet" || !canTransitionVisitStatus(visit.status, "confirmed")) return null;
+  const [id, person] =
+    visit.status === "requested"
+      ? [visit.counterparty_user_id, visit.counterparty_user]
+      : [visit.user_id, visit.user];
+  return { id, name: person?.display_name || "the other person" };
+}
+
 /** Extract the local YYYY-MM-DD key from a `scheduled_date` string. */
 function localDayKey(value: string): string | null {
   if (!value) return null;
