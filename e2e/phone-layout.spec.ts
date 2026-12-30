@@ -26,3 +26,13 @@ test("the visits calendar fits the screen beside a long listing title", async ({
   await expect(page.getByText(long.property.title)).toBeVisible();
   await expect(page.getByRole("button", { name: "Next month" })).toBeInViewport({ ratio: 1 });
 });
+
+test("the contact bar leaves the site footer free", async ({ page }) => {
+  await page.addInitScript(() => window.localStorage.removeItem("flatmates-playwright-auth"));
+  await page.goto("/discover/101");
+  const contact = page.getByRole("button", { name: "Contact owner" }).last();
+  await expect(contact).toBeInViewport({ ratio: 1 });
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  // A trial click fails when another element covers the link.
+  await page.getByRole("contentinfo").getByRole("link", { name: "Privacy" }).last().click({ trial: true, timeout: 5000 });
+});
