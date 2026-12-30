@@ -21,7 +21,7 @@ import type { CatalogCity, SearchFilters } from "@/lib/api/types";
 import { MONEY_MAX } from "@/lib/api/property-fields";
 import { readEnumList } from "@/lib/api/schema";
 import { FURNISHING_LEVEL_VALUES, KITCHEN_TYPE_VALUES } from "@/lib/data";
-import { formatBudgetRange, formatCurrencyINR, formatLocation, formatSharingType, humanizeSnakeCase } from "@/lib/utils/format";
+import { formatBudgetRange, formatCurrencyINR, formatFeature, formatLocation, formatSharingType } from "@/lib/utils/format";
 
 // ── Search page params ─────────────────────────────────────────
 // URL: /search?q=Delhi&city=1&bedrooms=2&amenities=WiFi,Parking&priceMin=3000&priceMax=15000
@@ -146,7 +146,7 @@ export function filtersSummary(filters: SearchFilters): string {
     roomsLabel(filters),
     formatSharingType(filters.sharing_type),
     gender && gender !== "any" && `${gender} only`,
-    ...words.map(humanizeSnakeCase)
+    ...words.map(formatFeature)
   ].filter(Boolean).map((part) => String(part).replace(/^./, (c) => c.toUpperCase())).join(" · ");
 }
 

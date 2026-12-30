@@ -94,6 +94,6 @@ it("sums up a saved search with what sets it apart first", () => {
       locality: "Koramangala",
       city: "Bangalore"
     })
-  ).toBe("Koramangala, Bangalore · Up to ₹25,000 · Private room · Female only · Wifi");
+  ).toBe("Koramangala, Bangalore · Up to ₹25,000 · Private room · Female only · WiFi");
   expect(filtersSummary({ property_type: ["flatmate"], purpose: "rent" })).toBe("");
 });

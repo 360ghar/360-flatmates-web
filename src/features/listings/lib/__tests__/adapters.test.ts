@@ -47,6 +47,7 @@ describe("propertyToListingCardProps", () => {
     expect(result.price).toBe(25000);
     expect(result.areaSqFt).toBe(800);
     expect(result.interestCount).toBe(5);
+    expect(result.features).toEqual(["WiFi"]);
     expect(result.imageUrl).toBe("https://example.com/img.jpg");
   });
 

@@ -2,7 +2,7 @@ import { Chip } from "@/components/ui/Chip";
 import { ChoiceChips } from "@/components/ui/ChoiceChips";
 import { readEnum } from "@/lib/api/schema";
 import { GENDER_PREFERENCE_VALUES, type GenderPreference } from "@/lib/data";
-import { humanizeSnakeCase } from "@/lib/utils";
+import { formatFeature } from "@/lib/utils";
 
 const GENDER_OPTIONS = [
   { value: "any", label: "Any" },
@@ -40,7 +40,7 @@ export function PostPreferencesStep({
                 selected={tags.includes(tag)}
                 onClick={() => onToggleTag(tag)}
               >
-                {humanizeSnakeCase(tag)}
+                {formatFeature(tag)}
               </Chip>
             ))}
           </div>

@@ -1,4 +1,5 @@
 import { readListingPreferences } from "@/lib/api/property-fields";
+import { formatFeature } from "@/lib/utils/format";
 import type { Property } from "@/lib/api/types";
 
 /** The building and the people in it: society type, shared amenities, vibe. */
@@ -25,7 +26,7 @@ export function ListingSocietyVibeCard({ property }: { property: Property }) {
         {amenities.length > 0 ? (
           <div className="sm:col-span-2">
             <dt className="text-caption text-ink-3">Shared amenities</dt>
-            <dd className="mt-0.5 text-body-lg text-ink-2">{amenities.join(", ")}</dd>
+            <dd className="mt-0.5 text-body-lg text-ink-2">{amenities.map(formatFeature).join(", ")}</dd>
           </div>
         ) : null}
       </dl>

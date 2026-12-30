@@ -121,6 +121,13 @@ export function humanizeSnakeCase(value: string): string {
   return value.replace(/_/g, " ");
 }
 
+const FEATURE_NAMES: Partial<Record<string, string>> = { wifi: "WiFi", ac: "AC", tv: "TV", cctv: "CCTV" };
+
+/** A stored listing feature, amenity or tag for display: `power_backup` is "Power backup", `wifi` is "WiFi". */
+export function formatFeature(value: string): string {
+  return FEATURE_NAMES[value] ?? humanizeSnakeCase(value).replace(/^./, (c) => c.toUpperCase());
+}
+
 export function formatLifestyleLabel(
   dimensionKey: string,
   value?: string | null

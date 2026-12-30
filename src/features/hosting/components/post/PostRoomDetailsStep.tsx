@@ -3,7 +3,7 @@ import { ChoiceChips } from "@/components/ui/ChoiceChips";
 import { FURNISHING_LEVEL_OPTIONS, LISTING_SHARING_TYPE_OPTIONS, LISTING_SHARING_TYPE_VALUES } from "@/lib/data";
 import type { FurnishingLevel, ListingSharingType } from "@/lib/data";
 import { readEnum } from "@/lib/api/schema";
-import { humanizeSnakeCase } from "@/lib/utils";
+import { formatFeature } from "@/lib/utils";
 
 const SHARING_TYPE_OPTIONS = LISTING_SHARING_TYPE_OPTIONS.map((o) => ({
   value: o.value,
@@ -48,7 +48,7 @@ export function PostRoomDetailsStep({
                 selected={featuresSet.has(tag)}
                 onClick={() => onToggleFeature(tag)}
               >
-                {humanizeSnakeCase(tag)}
+                {formatFeature(tag)}
               </Chip>
             ))}
           </div>

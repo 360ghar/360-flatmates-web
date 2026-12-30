@@ -1,5 +1,5 @@
 import { Chip } from "@/components/ui/Chip";
-import { humanizeSnakeCase } from "@/lib/utils";
+import { formatFeature } from "@/lib/utils";
 
 const SOCIETY_AMENITIES = ["gym", "pool", "parking", "security", "power_backup", "lift", "garden", "clubhouse", "intercom", "cctv", "nearby_parks"];
 const VIBE_TAGS = ["quiet", "social", "family_friendly", "pet_friendly", "young_crowd", "luxury", "budget_friendly"];
@@ -28,7 +28,7 @@ export function PostAmenitiesStep({
                 selected={societyAmenitiesSet.has(amenity)}
                 onClick={() => onToggleAmenity(amenity)}
               >
-                {humanizeSnakeCase(amenity)}
+                {formatFeature(amenity)}
               </Chip>
             ))}
           </div>
@@ -42,7 +42,7 @@ export function PostAmenitiesStep({
                 selected={vibeTags.includes(tag)}
                 onClick={() => onToggleVibeTag(tag)}
               >
-                {humanizeSnakeCase(tag)}
+                {formatFeature(tag)}
               </Chip>
             ))}
           </div>
