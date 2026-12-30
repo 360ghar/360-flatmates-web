@@ -112,8 +112,8 @@ export function ListingPhotoManager({
                 setMultiSelect((prev) => !prev);
               }}
               aria-pressed={multiSelect}
+              leadingIcon={<Trash2 aria-hidden="true" className="h-4 w-4" />}
             >
-              <Trash2 aria-hidden="true" className="mr-1 h-3.5 w-3.5" />
               {multiSelect ? "Exit select" : "Select to delete"}
             </Button>
           </div>

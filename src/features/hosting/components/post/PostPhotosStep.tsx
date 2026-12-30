@@ -1,6 +1,5 @@
 import { useRef } from "react";
 import { ImagePlus, X } from "lucide-react";
-import { Button } from "@/components/ui/Button";
 import { NetworkImage } from "@/components/ui/NetworkImage";
 import { Skeleton } from "@/components/ui/Skeleton";
 
@@ -25,16 +24,16 @@ export function PostPhotosStep({
         Add photos to make your listing stand out. You can add more after publishing.
       </p>
 
-      <Button
+      <button
+        type="button"
         aria-label="Choose listing photos"
-        variant="secondary"
         onClick={() => fileInputRef.current?.click()}
-        className="flex min-h-[160px] w-full flex-col items-center justify-center gap-2 rounded-cut-lg border-2 border-dashed border-line bg-surface-soft text-ink-3 hover:border-accent/50 hover:bg-accent-soft"
+        className="flex min-h-[160px] w-full flex-col items-center justify-center gap-2 rounded-cut-lg border-2 border-dashed border-line bg-surface-soft p-4 text-ink-3 hover:border-accent/50 hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         <ImagePlus aria-hidden="true" className="h-6 w-6" />
         <span className="text-body-md font-semibold text-ink">Add photos</span>
         <span className="text-caption text-ink-3">JPG or PNG. The first one is the main photo.</span>
-      </Button>
+      </button>
       <input
         ref={fileInputRef}
         type="file"
